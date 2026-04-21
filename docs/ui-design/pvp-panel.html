@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>武侠·剑心录 - 天梯对战</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(180deg, #0a0a1a 0%, #1a1a2e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* 顶部导航 */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .back-btn {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #D4A843;
+        }
+
+        /* 段位展示区 */
+        .rank-display {
+            text-align: center;
+            padding: 24px 16px;
+            background: linear-gradient(180deg, rgba(212, 168, 67, 0.1) 0%, transparent 100%);
+        }
+
+        .rank-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 16px;
+            background: linear-gradient(135deg, #D4A843, #FFD700);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            box-shadow: 0 0 30px rgba(212, 168, 67, 0.5);
+        }
+
+        .rank-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #D4A843;
+            margin-bottom: 8px;
+        }
+
+        .rank-stars {
+            font-size: 18px;
+            color: #FFD700;
+            margin-bottom: 12px;
+        }
+
+        .rank-progress {
+            max-width: 250px;
+            margin: 0 auto;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #D4A843, #FFD700);
+            border-radius: 4px;
+        }
+
+        .progress-text {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* 统计数据 */
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #D4A843;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* 匹配按钮 */
+        .match-section {
+            padding: 24px 16px;
+        }
+
+        .match-btn {
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
+            padding: 18px;
+            background: linear-gradient(135deg, #D4A843, #8B6914);
+            border: none;
+            border-radius: 16px;
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 8px 30px rgba(212, 168, 67, 0.3);
+            transition: all 0.3s;
+        }
+
+        .match-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(212, 168, 67, 0.4);
+        }
+
+        .match-btn .sub {
+            font-size: 13px;
+            opacity: 0.8;
+        }
+
+        /* 奖励预览 */
+        .rewards-section {
+            padding: 16px;
+        }
+
+        .section-title {
+            font-size: 15px;
+            color: #D4A843;
+            margin-bottom: 12px;
+        }
+
+        .rewards-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .reward-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .reward-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .reward-name {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* 底部链接 */
+        .bottom-links {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            padding: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .link-btn {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+        }
+
+        .link-btn:hover {
+            color: #D4A843;
+        }
+
+        /* 匹配中动画 */
+        .matching-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .matching-overlay.show {
+            display: flex;
+        }
+
+        .matching-spinner {
+            width: 80px;
+            height: 80px;
+            border: 4px solid rgba(212, 168, 67, 0.3);
+            border-top-color: #D4A843;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .matching-text {
+            font-size: 18px;
+            color: #D4A843;
+        }
+
+        .matching-time {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 8px;
+        }
+
+        .cancel-btn {
+            margin-top: 30px;
+            padding: 12px 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            color: #fff;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="header">
+        <div class="back-btn" onclick="goBack()">←</div>
+        <div class="header-title">天梯对战</div>
+        <div style="width: 36px;"></div>
+    </div>
+
+    <!-- 段位展示 -->
+    <div class="rank-display">
+        <div class="rank-icon">👑</div>
+        <div class="rank-name">黄金 III</div>
+        <div class="rank-stars">★★★☆☆</div>
+        <div class="rank-progress">
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 65%"></div>
+            </div>
+            <div class="progress-text">积分: 1850 / 2000</div>
+        </div>
+    </div>
+
+    <!-- 统计数据 -->
+    <div class="stats-row">
+        <div class="stat-item">
+            <div class="stat-value">68%</div>
+            <div class="stat-label">胜率</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value">42</div>
+            <div class="stat-label">胜场</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value">20</div>
+            <div class="stat-label">负场</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value">5</div>
+            <div class="stat-label">连胜</div>
+        </div>
+    </div>
+
+    <!-- 匹配按钮 -->
+    <div class="match-section">
+        <button class="match-btn" onclick="startMatch()">
+            <span>⚔️ 开始匹配</span>
+            <span class="sub">今日剩余次数: 5/10</span>
+        </button>
+    </div>
+
+    <!-- 奖励预览 -->
+    <div class="rewards-section">
+        <div class="section-title">🏆 段位奖励</div>
+        <div class="rewards-grid">
+            <div class="reward-item">
+                <div class="reward-icon">💎</div>
+                <div class="reward-name">钻石x200</div>
+            </div>
+            <div class="reward-item">
+                <div class="reward-icon">🎫</div>
+                <div class="reward-name">抽卡券x1</div>
+            </div>
+            <div class="reward-item">
+                <div class="reward-icon">💰</div>
+                <div class="reward-name">金币x10000</div>
+            </div>
+            <div class="reward-item">
+                <div class="reward-icon">🎁</div>
+                <div class="reward-name">随机碎片</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部链接 -->
+    <div class="bottom-links">
+        <span class="link-btn" onclick="showHistory()">对战记录</span>
+        <span class="link-btn" onclick="showRank()">排行榜</span>
+        <span class="link-btn" onclick="showRules()">规则说明</span>
+    </div>
+
+    <!-- 匹配中遮罩 -->
+    <div class="matching-overlay" id="matchingOverlay">
+        <div class="matching-spinner"></div>
+        <div class="matching-text">正在匹配对手...</div>
+        <div class="matching-time" id="matchTime">0:00</div>
+        <button class="cancel-btn" onclick="cancelMatch()">取消匹配</button>
+    </div>
+
+    <script>
+        let matchTimer;
+        let matchSeconds = 0;
+
+        function goBack() {
+            alert('返回主界面');
+        }
+
+        function startMatch() {
+            document.getElementById('matchingOverlay').classList.add('show');
+            matchSeconds = 0;
+            updateMatchTime();
+            matchTimer = setInterval(updateMatchTime, 1000);
+            
+            // 模拟匹配成功
+            setTimeout(() => {
+                cancelMatch();
+                alert('匹配成功！即将进入战斗...');
+            }, 3000);
+        }
+
+        function updateMatchTime() {
+            matchSeconds++;
+            const min = Math.floor(matchSeconds / 60);
+            const sec = matchSeconds % 60;
+            document.getElementById('matchTime').textContent = 
+                `${min}:${sec.toString().padStart(2, '0')}`;
+        }
+
+        function cancelMatch() {
+            clearInterval(matchTimer);
+            document.getElementById('matchingOverlay').classList.remove('show');
+        }
+
+        function showHistory() { alert('打开对战记录'); }
+        function showRank() { alert('打开排行榜'); }
+        function showRules() { alert('显示规则说明'); }
+    </script>
+</body>
+</html>

@@ -1,0 +1,451 @@
+.gacha-panel {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #0a0a1a 0%, #1a1a2e 50%, #0f0f2a 100%);
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  overflow-y: auto;
+}
+
+/* 顶部导航 */
+.gacha-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.4);
+  border-bottom: 1px solid rgba(212, 168, 67, 0.2);
+  position: relative;
+  z-index: 10;
+}
+
+.gacha-header .back-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.header-center {
+  flex: 1;
+  text-align: center;
+}
+
+.header-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: var(--color-gold);
+}
+
+.currency {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  background: rgba(212, 168, 67, 0.15);
+  border-radius: 12px;
+  border: 1px solid rgba(212, 168, 67, 0.3);
+}
+
+.currency-icon {
+  font-size: 14px;
+}
+
+.currency-value {
+  font-size: 14px;
+  font-weight: bold;
+  color: #D4A843;
+}
+
+/* 池切换 Tab */
+.pool-tabs {
+  display: flex;
+  background: rgba(0, 0, 0, 0.3);
+  border-bottom: 1px solid rgba(212, 168, 67, 0.1);
+}
+
+.pool-tab {
+  flex: 1;
+  padding: 12px;
+  text-align: center;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.pool-tab.active {
+  color: #D4A843;
+  font-weight: bold;
+}
+
+.pool-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 25%;
+  width: 50%;
+  height: 2px;
+  background: #D4A843;
+  border-radius: 1px;
+}
+
+.pool-tab:hover {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* Banner */
+.gacha-banner {
+  position: relative;
+  height: 200px;
+  margin: 16px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #1a1a2e, #2a1a3e, #1a2a3e);
+  border: 1px solid rgba(212, 168, 67, 0.2);
+}
+
+.banner-glow {
+  position: absolute;
+  top: -50%;
+  left: 25%;
+  width: 50%;
+  height: 200%;
+  background: radial-gradient(ellipse, rgba(212, 168, 67, 0.15), transparent 70%);
+  animation: bannerGlow 3s ease-in-out infinite;
+}
+
+@keyframes bannerGlow {
+  0%, 100% { opacity: 0.6; transform: translateX(-10%); }
+  50% { opacity: 1; transform: translateX(10%); }
+}
+
+.banner-content {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.banner-quality {
+  font-size: 12px;
+  color: #FF8C00;
+  background: rgba(255, 140, 0, 0.15);
+  padding: 4px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 140, 0, 0.3);
+  margin-bottom: 12px;
+}
+
+.banner-featured {
+  font-size: 28px;
+  font-weight: bold;
+  color: #D4A843;
+  margin-bottom: 8px;
+  text-shadow: 0 0 20px rgba(212, 168, 67, 0.3);
+}
+
+.banner-sub {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* 保底进度 */
+.pity-section {
+  padding: 0 16px 12px;
+}
+
+.pity-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.pity-count {
+  color: #D4A843;
+  font-weight: bold;
+}
+
+.pity-guaranteed {
+  margin-left: 6px;
+  color: #FF8C00;
+  font-size: 10px;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.pity-bar {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  position: relative;
+  overflow: visible;
+}
+
+.pity-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4169E1, #9932CC, #FF8C00);
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+.pity-marker {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 14px;
+  background: rgba(255, 140, 0, 0.5);
+  border-radius: 1px;
+}
+
+.pity-marker.active {
+  background: #FF8C00;
+  box-shadow: 0 0 6px rgba(255, 140, 0, 0.5);
+}
+
+.pity-info {
+  margin-top: 4px;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.3);
+  text-align: center;
+}
+
+/* 抽卡按钮 */
+.gacha-actions {
+  display: flex;
+  gap: 12px;
+  padding: 0 16px 24px;
+  margin-top: auto;
+}
+
+.gacha-btn {
+  flex: 1;
+  padding: 16px 12px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.gacha-btn.single {
+  background: linear-gradient(135deg, #2a3a5e, #3a4a7e);
+  border: 1px solid rgba(65, 105, 225, 0.4);
+}
+
+.gacha-btn.ten {
+  background: linear-gradient(135deg, #5a3a1e, #7a5a2e);
+  border: 1px solid rgba(212, 168, 67, 0.4);
+}
+
+.gacha-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+.gacha-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-label {
+  font-size: 16px;
+  font-weight: bold;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.btn-cost {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* 抽卡动画 */
+.pulling-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.pulling-animation {
+  text-align: center;
+}
+
+.pulling-circle {
+  width: 100px;
+  height: 100px;
+  border: 3px solid transparent;
+  border-top-color: #D4A843;
+  border-right-color: #FF8C00;
+  border-radius: 50%;
+  margin: 0 auto 16px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.pulling-text {
+  font-size: 18px;
+  color: #D4A843;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* 结果弹窗 */
+.result-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease;
+}
+
+.result-content {
+  background: linear-gradient(135deg, #1a1a2e, #2a2a4e);
+  border: 2px solid rgba(212, 168, 67, 0.4);
+  border-radius: 16px;
+  padding: 24px;
+  max-width: 360px;
+  width: 90%;
+  animation: scaleIn 0.3s ease;
+}
+
+.result-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: #D4A843;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.result-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.result-grid.single {
+  grid-template-columns: 1fr;
+  max-width: 140px;
+  margin: 0 auto;
+}
+
+.result-grid.multi {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.result-card {
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 8px;
+  padding: 12px 8px;
+  text-align: center;
+  position: relative;
+  animation: cardAppear 0.4s ease backwards;
+}
+
+.result-card.quality-legendary {
+  border: 2px solid #FF8C00;
+  box-shadow: 0 0 16px rgba(255, 140, 0, 0.3);
+}
+
+.result-card.quality-epic {
+  border: 2px solid #9932CC;
+  box-shadow: 0 0 12px rgba(153, 50, 204, 0.2);
+}
+
+.result-card.quality-rare {
+  border: 1px solid #4169E1;
+}
+
+.result-card.quality-common {
+  border: 1px solid #32CD32;
+}
+
+@keyframes cardAppear {
+  from { transform: scale(0.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.card-quality {
+  font-size: 10px;
+  margin-bottom: 4px;
+}
+
+.quality-legendary .card-quality { color: #FF8C00; }
+.quality-epic .card-quality { color: #9932CC; }
+.quality-rare .card-quality { color: #4169E1; }
+.quality-common .card-quality { color: #32CD32; }
+
+.card-icon {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+.card-name {
+  font-size: 11px;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-new {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  font-size: 8px;
+  background: #F44336;
+  color: #fff;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.result-close {
+  display: block;
+  margin: 16px auto 0;
+  min-width: 120px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}

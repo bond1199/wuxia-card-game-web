@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>武侠·剑心录 - 经脉系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(180deg, #0a0a1a 0%, #1a1a2e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* 顶部导航 */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .back-btn {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #D4A843;
+        }
+
+        /* 侠客选择 */
+        .hero-selector {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #2a2a4a, #1a1a2e);
+            border-radius: 10px;
+            border: 2px solid #D4A843;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .hero-info {
+            flex: 1;
+        }
+
+        .hero-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #D4A843;
+        }
+
+        .hero-level {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .switch-btn {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* 经脉图 */
+        .meridian-map {
+            padding: 20px 16px;
+            text-align: center;
+        }
+
+        .meridian-title {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 16px;
+        }
+
+        /* 穴位节点 */
+        .acupoint-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        .acupoint-node {
+            position: relative;
+            width: 70px;
+            height: 70px;
+            margin: 0 auto;
+        }
+
+        .node-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 0 auto;
+        }
+
+        .node-circle:hover {
+            border-color: rgba(212, 168, 67, 0.5);
+        }
+
+        .node-circle.active {
+            background: rgba(212, 168, 67, 0.2);
+            border-color: #D4A843;
+            box-shadow: 0 0 20px rgba(212, 168, 67, 0.4);
+        }
+
+        .node-circle.max {
+            background: linear-gradient(135deg, #D4A843, #8B6914);
+            border-color: #FFD700;
+        }
+
+        .node-circle.locked {
+            opacity: 0.4;
+        }
+
+        .node-icon {
+            font-size: 24px;
+        }
+
+        .node-level {
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 2px 8px;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 8px;
+            font-size: 10px;
+            white-space: nowrap;
+        }
+
+        /* 详情面板 */
+        .detail-panel {
+            margin: 16px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            border: 1px solid rgba(212, 168, 67, 0.2);
+        }
+
+        .detail-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .detail-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(212, 168, 67, 0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .detail-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #D4A843;
+        }
+
+        .detail-level {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* 属性加成 */
+        .stat-bonus {
+            margin-bottom: 16px;
+        }
+
+        .bonus-title {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 8px;
+        }
+
+        .bonus-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .bonus-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+
+        .bonus-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .bonus-value {
+            font-size: 12px;
+            color: #4CAF50;
+            font-weight: bold;
+        }
+
+        /* 升级消耗 */
+        .upgrade-cost {
+            margin-bottom: 16px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        .cost-title {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 8px;
+        }
+
+        .cost-items {
+            display: flex;
+            gap: 16px;
+        }
+
+        .cost-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .cost-icon {
+            font-size: 16px;
+        }
+
+        .cost-value {
+            font-size: 13px;
+        }
+
+        .cost-value.owned {
+            color: #4CAF50;
+        }
+
+        .cost-value.lack {
+            color: #F44336;
+        }
+
+        /* 升级按钮 */
+        .upgrade-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #D4A843, #8B6914);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .upgrade-btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="header">
+        <div class="back-btn" onclick="goBack()">←</div>
+        <div class="header-title">经脉系统</div>
+        <div style="width: 36px;"></div>
+    </div>
+
+    <!-- 侠客选择 -->
+    <div class="hero-selector">
+        <div class="hero-avatar">⚔️</div>
+        <div class="hero-info">
+            <div class="hero-name">张无忌</div>
+            <div class="hero-level">Lv.50 | 经脉等级 8</div>
+        </div>
+        <div class="switch-btn" onclick="switchHero()">切换侠客</div>
+    </div>
+
+    <!-- 经脉图 -->
+    <div class="meridian-map">
+        <div class="meridian-title">任督二脉 - 当前战力加成: +15,600</div>
+        <div class="acupoint-grid">
+            <div class="acupoint-node">
+                <div class="node-circle max" onclick="selectNode(1)">
+                    <span class="node-icon">💪</span>
+                </div>
+                <span class="node-level">Lv.10/10</span>
+            </div>
+            <div class="acupoint-node">
+                <div class="node-circle max" onclick="selectNode(2)">
+                    <span class="node-icon">❤️</span>
+                </div>
+                <span class="node-level">Lv.10/10</span>
+            </div>
+            <div class="acupoint-node">
+                <div class="node-circle active" onclick="selectNode(3)">
+                    <span class="node-icon">⚡</span>
+                </div>
+                <span class="node-level">Lv.5/10</span>
+            </div>
+            <div class="acupoint-node">
+                <div class="node-circle" onclick="selectNode(4)">
+                    <span class="node-icon">🛡️</span>
+                </div>
+                <span class="node-level">Lv.3/10</span>
+            </div>
+            <div class="acupoint-node">
+                <div class="node-circle" onclick="selectNode(5)">
+                    <span class="node-icon">🎯</span>
+                </div>
+                <span class="node-level">Lv.2/10</span>
+            </div>
+            <div class="acupoint-node">
+                <div class="node-circle locked">
+                    <span class="node-icon">🔒</span>
+                </div>
+                <span class="node-level">未解锁</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 详情面板 -->
+    <div class="detail-panel">
+        <div class="detail-header">
+            <div class="detail-icon">⚡</div>
+            <div>
+                <div class="detail-title">涌泉穴</div>
+                <div class="detail-level">速度增幅 - Lv.5/10</div>
+            </div>
+        </div>
+
+        <div class="stat-bonus">
+            <div class="bonus-title">📊 属性加成</div>
+            <div class="bonus-list">
+                <div class="bonus-item">
+                    <span class="bonus-label">速度</span>
+                    <span class="bonus-value">+25</span>
+                </div>
+                <div class="bonus-item">
+                    <span class="bonus-label">闪避</span>
+                    <span class="bonus-value">+5%</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="upgrade-cost">
+            <div class="cost-title">💎 升级消耗</div>
+            <div class="cost-items">
+                <div class="cost-item">
+                    <span class="cost-icon">📜</span>
+                    <span class="cost-value owned">经脉丹 x5</span>
+                </div>
+                <div class="cost-item">
+                    <span class="cost-icon">💰</span>
+                    <span class="cost-value owned">金币 x10,000</span>
+                </div>
+            </div>
+        </div>
+
+        <button class="upgrade-btn" onclick="upgradeNode()">升级穴位</button>
+    </div>
+
+    <script>
+        function goBack() { alert('返回侠客详情'); }
+        function switchHero() { alert('切换侠客'); }
+        
+        function selectNode(id) {
+            alert(`选择穴位 ${id}`);
+        }
+        
+        function upgradeNode() {
+            alert('穴位升级成功！');
+        }
+    </script>
+</body>
+</html>

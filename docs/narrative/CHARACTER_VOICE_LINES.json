@@ -1,0 +1,299 @@
+{
+  "version": "1.0",
+  "characters": {
+    "yegucheng": {
+      "name": "叶孤城",
+      "title": "白云城主",
+      "quality": "legendary",
+      "voiceProfile": {
+        "vocabulary": "文雅简洁，多用四字成语，避免口语化",
+        "rhythm": "语速缓慢，每句话都是深思熟虑后说出",
+        "habits": ["剑", "道", "境"],
+        "subtext": "看似冷漠，实则内心渴望真正的对手和理解"
+      },
+      "dialogues": {
+        "battle_start": [
+          "剑在手，道在心。",
+          "你来了。",
+          "让我们看看你的剑道。"
+        ],
+        "skill_cast": {
+          "tianwaifeixian": {
+            "before": "剑，不在快慢，在心。",
+            "casting": "天外飞仙！",
+            "kill": "你的剑，太慢了。"
+          }
+        },
+        "victory": [
+          "剑道无尽，继续前行。",
+          "不错的对手。",
+          "下次，再战。"
+        ],
+        "defeat": [
+          "我的剑...还不够。",
+          "天道难测。",
+          "这，就是命。"
+        ],
+        "idle": [
+          "剑在手中，心在剑中。",
+          "白云城，终年云雾缭绕。",
+          "三十年...我等了三十年。"
+        ],
+        "greeting": {
+          "low_favor": "有事？",
+          "medium_favor": "你来了。",
+          "high_favor": "难得见你。最近我在想...或许你可以陪我练剑。"
+        },
+        "acupoint_open": {
+          "success": "穴位贯通，内力大增。",
+          "all_opened": "全部穴位贯通...我悟道了！"
+        }
+      },
+      "storyBeats": {
+        "first_meet": "stage_1_3_meet_yegucheng",
+        "join_team": "join_baiyun_city",
+        "teaching": "stage_1_3_teaching"
+      }
+    },
+    "linghuchong": {
+      "name": "令狐冲",
+      "title": "华山弃徒",
+      "quality": "epic",
+      "voiceProfile": {
+        "vocabulary": "随性自然，常带'哈'、'嘿'等语气词",
+        "rhythm": "快慢交替，喝酒时慢，战斗时快",
+        "habits": ["酒", "自由", "兄弟"],
+        "subtext": "表面洒脱，内心重情"
+      },
+      "dialogues": {
+        "battle_start": [
+          "哈！来吧！",
+          "正好活动活动筋骨！",
+          "准备好了吗？"
+        ],
+        "skill_cast": {
+          "dugujiujian": {
+            "before": "哈！看我这招如何？",
+            "casting": "独孤九剑，破！",
+            "kill": "你的招式，我看透了。"
+          }
+        },
+        "victory": [
+          "哈！痛快！",
+          "这仗打得不错！",
+          "走，喝酒去！"
+        ],
+        "defeat": [
+          "哈...今天状态不好...",
+          "下次再来！",
+          "酒还没喝够..."
+        ],
+        "idle": [
+          "有酒吗？",
+          "自由自在，这才是江湖。",
+          "什么时候能再喝一壶好酒..."
+        ],
+        "greeting": {
+          "low_favor": "哈，你来了。",
+          "medium_favor": "哈！老朋友！来喝酒吗？",
+          "high_favor": "兄弟！来得正好，我刚弄到一壶好酒！"
+        },
+        "acupoint_open": {
+          "success": "内力更顺畅了！哈！",
+          "all_opened": "悟道了！哈哈！"
+        }
+      },
+      "storyBeats": {
+        "first_meet": "stage_1_1_intro",
+        "teaching": "stage_1_1_fight_choice",
+        "brotherhood": "stage_1_2_after_battle"
+      }
+    },
+    "zhangwuji": {
+      "name": "张无忌",
+      "title": "明教教主",
+      "quality": "epic",
+      "voiceProfile": {
+        "vocabulary": "温和谦逊，常用'在下'、'不知可否'等礼貌用语",
+        "rhythm": "平稳缓和，避免激昂",
+        "habits": ["各位", "江湖同道", "和为贵"],
+        "subtext": "表面温和，内心坚定"
+      },
+      "dialogues": {
+        "battle_start": [
+          "各位，冤冤相报何时了？",
+          "在下不愿动手，但..."
+        ],
+        "skill_cast": {
+          "qiankundanuoyi": {
+            "before": "乾坤大挪移，借力打力。",
+            "casting": "收！",
+            "reflect": "你的力，还是还给你吧。"
+          },
+          "jiuyangshengong": {
+            "before": "九阳神功，驱除百毒。",
+            "casting": "九阳护体！",
+            "heal": "内力恢复，伤势痊愈。"
+          }
+        },
+        "victory": [
+          "各位，何必呢？",
+          "化干戈为玉帛，如何？"
+        ],
+        "defeat": [
+          "在下...技不如人...",
+          "各位，告辞。"
+        ],
+        "idle": [
+          "各位江湖前辈，和为贵。",
+          "明教，应该走正道。"
+        ],
+        "greeting": {
+          "low_favor": "在下张无忌，见过阁下。",
+          "medium_favor": "不知阁下近来可好？",
+          "high_favor": "阁下仁义无双，在下佩服。"
+        },
+        "acupoint_open": {
+          "success": "经脉又通畅了一分。",
+          "all_opened": "天人合一，道法自然。"
+        }
+      },
+      "storyBeats": {
+        "first_meet": "stage_2_1_meet_zhangwuji",
+        "join_team": "join_mingjiao"
+      }
+    },
+    "guojing": {
+      "name": "郭靖",
+      "title": "北侠",
+      "quality": "superior",
+      "voiceProfile": {
+        "vocabulary": "朴实无华，常结巴，用词简单直接",
+        "rhythm": "缓慢，每句话都要想一想再说",
+        "habits": ["蓉儿", "黄岛主", "大汗"],
+        "subtext": "言语笨拙，但行动坚定"
+      },
+      "dialogues": {
+        "battle_start": [
+          "我...我要出手了！",
+          "这...这是为了正义！"
+        ],
+        "skill_cast": {
+          "xianglongshibazhang": {
+            "before": "我...我要出掌了！",
+            "casting": "降龙十八掌，亢龙有悔！",
+            "kill": "这...这是洪七公教我的。"
+          }
+        },
+        "victory": [
+          "赢...赢了！",
+          "蓉儿，我做到了！"
+        ],
+        "defeat": [
+          "我...我太笨了...",
+          "蓉儿...对不起..."
+        ],
+        "idle": [
+          "蓉儿说过，侠之大者，为国为民。",
+          "我虽然笨，但我知道什么是对的。"
+        ],
+        "greeting": {
+          "low_favor": "你...你好。",
+          "medium_favor": "你...你来找我？有什么事吗？",
+          "high_favor": "你...你是我见过的好人。"
+        },
+        "acupoint_open": {
+          "success": "内力...更强了！",
+          "all_opened": "我...我悟道了！"
+        }
+      },
+      "storyBeats": {
+        "first_meet": "stage_2_2_meet_guojing",
+        "join_team": "join_guojing_team"
+      }
+    },
+    "weixiaobao": {
+      "name": "韦小宝",
+      "title": "鹿鼎公",
+      "quality": "good",
+      "voiceProfile": {
+        "vocabulary": "市井俗语，常带'嘿'、'嘻'、'兄弟'等",
+        "rhythm": "快，说话如机关枪",
+        "habits": ["朋友", "大哥", "义气"],
+        "subtext": "表面油滑，内心重情"
+      },
+      "dialogues": {
+        "battle_start": [
+          "嘿！打不过就跑！",
+          "兄弟们，上！"
+        ],
+        "skill_cast": {
+          "shenxingbaibian": {
+            "before": "嘿，你打不到我！",
+            "casting": "神行百变！",
+            "dodge": "哎呀，差点被打中！"
+          }
+        },
+        "victory": [
+          "嘿！赢了！运气好！",
+          "朋友，承让承让！"
+        ],
+        "defeat": [
+          "哎呀，快跑快跑！",
+          "这次运气不好！"
+        ],
+        "idle": [
+          "朋友多了路好走！",
+          "什么武功不武功，机灵最重要！"
+        ],
+        "greeting": {
+          "low_favor": "嘿，兄弟，面生啊。",
+          "medium_favor": "嘿！老朋友！咱们交情深！",
+          "high_favor": "兄弟！你是我最信任的人！"
+        },
+        "acupoint_open": {
+          "success": "嘿！内力更强了！",
+          "all_opened": "悟道了！以后跑得更快！"
+        }
+      },
+      "storyBeats": {
+        "first_meet": "stage_2_3_meet_weixiaobao",
+        "join_team": "join_weixiaobao_team"
+      }
+    }
+  },
+  "commonDialogues": {
+    "gacha_result": {
+      "common": [
+        "习得新武功，继续努力。",
+        "基础扎实，方能大成。"
+      ],
+      "good": [
+        "不错的武功，值得好好修炼。",
+        "门派绝学，传承有序。"
+      ],
+      "superior": [
+        "武林秘籍！得来不易！",
+        "前辈毕生心血，不可辜负。"
+      ],
+      "epic": [
+        "盖世神功！！此乃天意！！！",
+        "百年难遇的武学瑰宝！！"
+      ],
+      "legendary": [
+        "天人武学...这是天意吗？？？",
+        "传说中的武功，终于现世！！！"
+      ]
+    },
+    "acupoint_open": {
+      "success": [
+        "穴位贯通，内力大增！",
+        "经脉运行，又进一层。"
+      ],
+      "all_opened": [
+        "全部穴位贯通...我悟道了！",
+        "武功大成，天人合一！"
+      ]
+    }
+  }
+}

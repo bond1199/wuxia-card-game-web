@@ -1,0 +1,430 @@
+.main-panel {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 场景背景 */
+.scene-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.sky {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #0a0a1a 0%, #0f1025 20%, #151835 40%, #1a1d40 60%, #202045 80%, #252550 100%);
+}
+
+.stars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 60%;
+}
+
+.star {
+  position: absolute;
+  background: #fff;
+  border-radius: 50%;
+  animation: twinkle 2s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+.moon {
+  position: absolute;
+  top: 5%;
+  right: 8%;
+  width: 50px;
+  height: 50px;
+  background: radial-gradient(circle at 30% 30%, #fffde8, #d4c47a);
+  border-radius: 50%;
+  box-shadow: 0 0 40px rgba(255, 253, 232, 0.4);
+}
+
+.mountains {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 50%;
+}
+
+.mountain-layer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+}
+
+.mountain-far {
+  height: 70%;
+  background: linear-gradient(180deg, #1a1a2e 0%, #0f0f1e 100%);
+  clip-path: polygon(0% 100%, 5% 75%, 15% 85%, 25% 65%, 35% 80%, 45% 50%, 55% 70%, 65% 45%, 75% 65%, 85% 55%, 95% 70%, 100% 60%, 100% 100%);
+}
+
+.mountain-mid {
+  height: 55%;
+  background: linear-gradient(180deg, #252540 0%, #151525 100%);
+  clip-path: polygon(0% 100%, 8% 70%, 18% 82%, 28% 58%, 38% 75%, 48% 52%, 58% 68%, 68% 48%, 78% 62%, 88% 52%, 100% 65%, 100% 100%);
+}
+
+.mountain-near {
+  height: 40%;
+  background: linear-gradient(180deg, #303050 0%, #202030 100%);
+  clip-path: polygon(0% 100%, 10% 65%, 20% 78%, 30% 55%, 40% 70%, 50% 50%, 60% 65%, 70% 45%, 80% 58%, 90% 48%, 100% 55%, 100% 100%);
+}
+
+.mist {
+  position: absolute;
+  bottom: 10%;
+  left: 0;
+  width: 200%;
+  height: 20%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0.03) 75%, transparent 100%);
+  animation: mistMove 30s linear infinite;
+}
+
+@keyframes mistMove {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* 主内容 */
+.main-content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* 顶部信息栏 */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, transparent 100%);
+}
+
+.player-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-gold), var(--color-gold-dark));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.player-name {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.player-level {
+  font-size: 11px;
+  color: rgba(255,255,255,0.6);
+}
+
+.resources {
+  display: flex;
+  gap: 8px;
+}
+
+.logout-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.logout-btn:hover {
+  background: rgba(244, 67, 54, 0.3);
+  border-color: #F44336;
+  transform: scale(1.05);
+}
+
+.resume-battle-banner {
+  margin: 8px 16px 0;
+  padding: 14px 16px;
+  border: 1px solid rgba(212, 168, 67, 0.38);
+  border-radius: 16px;
+  background:
+    linear-gradient(135deg, rgba(212, 168, 67, 0.18), rgba(80, 56, 18, 0.42)),
+    rgba(8, 10, 24, 0.88);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.resume-battle-banner:hover {
+  transform: translateY(-1px);
+  border-color: rgba(212, 168, 67, 0.58);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+}
+
+.resume-battle-copy {
+  min-width: 0;
+}
+
+.resume-battle-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #f4d58d;
+}
+
+.resume-battle-desc {
+  margin-top: 4px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+  line-height: 1.4;
+}
+
+.resume-battle-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 10px 14px;
+  background: linear-gradient(135deg, #d4a843, #b98718);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 8px 18px rgba(212, 168, 67, 0.28);
+}
+
+.resume-battle-btn:hover {
+  filter: brightness(1.05);
+}
+
+/* 战斗快捷入口 */
+.battle-quick-entry {
+  padding: 0 20px 20px;
+}
+
+.quick-title {
+  font-size: 14px;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.quick-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+.quick-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px;
+  border: 2px solid;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.quick-btn.pve {
+  background: rgba(76, 175, 80, 0.15);
+  border-color: rgba(76, 175, 80, 0.5);
+}
+
+.quick-btn.pve:hover {
+  background: rgba(76, 175, 80, 0.3);
+  border-color: #4CAF50;
+  transform: scale(1.02);
+}
+
+.quick-btn.pvp {
+  background: rgba(244, 67, 54, 0.15);
+  border-color: rgba(244, 67, 54, 0.5);
+}
+
+.quick-btn.pvp:hover {
+  background: rgba(244, 67, 54, 0.3);
+  border-color: #F44336;
+  transform: scale(1.02);
+}
+
+.quick-btn .btn-icon {
+  font-size: 28px;
+}
+
+.quick-btn .btn-text {
+  font-size: 16px;
+  font-weight: bold;
+  color: #fff;
+}
+
+.quick-btn .btn-desc {
+  font-size: 11px;
+  color: rgba(255,255,255,0.5);
+}
+
+@media (max-width: 640px) {
+  .resume-battle-banner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .resume-battle-btn {
+    width: 100%;
+  }
+}
+
+.resource-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(0,0,0,0.4);
+  padding: 4px 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 168, 67, 0.3);
+}
+
+.resource-icon {
+  font-size: 12px;
+}
+
+.resource-value {
+  font-size: 11px;
+  color: var(--color-gold);
+  font-weight: bold;
+}
+
+/* 功能按钮区 */
+.function-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px;
+}
+
+.function-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+.function-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 8px;
+  background: linear-gradient(180deg, rgba(30, 30, 50, 0.9) 0%, rgba(20, 20, 40, 0.95) 100%);
+  border-radius: 12px;
+  border: 1px solid rgba(212, 168, 67, 0.3);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.function-btn:hover {
+  transform: translateY(-3px);
+  border-color: rgba(212, 168, 67, 0.6);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4), 0 0 20px rgba(212, 168, 67, 0.2);
+}
+
+.function-btn.highlight {
+  background: linear-gradient(135deg, rgba(212, 168, 67, 0.3) 0%, rgba(139, 105, 20, 0.2) 100%);
+  border-color: rgba(212, 168, 67, 0.5);
+}
+
+.btn-icon {
+  font-size: 28px;
+  margin-bottom: 6px;
+}
+
+.btn-name {
+  font-size: 13px;
+  color: var(--color-gold);
+  font-weight: 500;
+}
+
+.red-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  background: var(--color-error);
+  border-radius: 50%;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+/* 底部导航 */
+.bottom-nav {
+  display: flex;
+  background: linear-gradient(180deg, rgba(20, 20, 40, 0.95) 0%, rgba(10, 10, 26, 0.98) 100%);
+  border-top: 1px solid rgba(212, 168, 67, 0.2);
+  padding: 8px 0;
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.nav-item.active {
+  background: linear-gradient(180deg, rgba(212, 168, 67, 0.2) 0%, transparent 100%);
+}
+
+.nav-icon {
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+
+.nav-text {
+  font-size: 11px;
+  color: rgba(255,255,255,0.6);
+}
+
+.nav-item.active .nav-text {
+  color: var(--color-gold);
+}

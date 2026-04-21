@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>武侠·剑心录 - 登录界面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Heiti SC', sans-serif;
+            background: linear-gradient(180deg, #0a0a1a 0%, #1a1a3a 50%, #2a2a4a 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 背景场景 */
+        .scene-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at 50% 20%, rgba(100, 80, 150, 0.3) 0%, transparent 50%),
+                linear-gradient(180deg, #0a0a1a 0%, #1a1a3a 50%, #2a2a4a 100%);
+            z-index: 0;
+        }
+
+        /* 远山层叠 */
+        .mountains {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40%;
+            z-index: 1;
+        }
+
+        .mountain {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            clip-path: polygon(0% 100%, 15% 60%, 30% 80%, 45% 45%, 60% 70%, 75% 40%, 90% 65%, 100% 50%, 100% 100%);
+        }
+
+        .mountain-1 {
+            height: 100%;
+            background: linear-gradient(180deg, #1a1a2e 0%, #0f0f1e 100%);
+            opacity: 0.8;
+        }
+
+        .mountain-2 {
+            height: 80%;
+            background: linear-gradient(180deg, #252540 0%, #151525 100%);
+            clip-path: polygon(0% 100%, 10% 70%, 25% 85%, 40% 55%, 55% 75%, 70% 50%, 85% 70%, 100% 45%, 100% 100%);
+        }
+
+        .mountain-3 {
+            height: 60%;
+            background: linear-gradient(180deg, #303050 0%, #202030 100%);
+            clip-path: polygon(0% 100%, 20% 75%, 35% 90%, 50% 60%, 65% 80%, 80% 55%, 100% 70%, 100% 100%);
+        }
+
+        /* 月亮 */
+        .moon {
+            position: absolute;
+            top: 8%;
+            right: 10%;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle at 30% 30%, #fffde8 0%, #f5e6a3 50%, #d4c47a 100%);
+            border-radius: 50%;
+            box-shadow: 
+                0 0 60px rgba(255, 253, 232, 0.5),
+                0 0 120px rgba(255, 253, 232, 0.3),
+                inset -10px -10px 20px rgba(200, 180, 100, 0.3);
+            z-index: 1;
+            animation: moonGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes moonGlow {
+            0%, 100% { box-shadow: 0 0 60px rgba(255, 253, 232, 0.5), 0 0 120px rgba(255, 253, 232, 0.3); }
+            50% { box-shadow: 0 0 80px rgba(255, 253, 232, 0.6), 0 0 150px rgba(255, 253, 232, 0.4); }
+        }
+
+        /* 星星 */
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle 2s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* 飘落粒子 */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle, rgba(212, 168, 67, 0.8) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* 主容器 */
+        .container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        /* 侠客展示卡片 */
+        .hero-showcase {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .hero-card {
+            position: relative;
+            width: 280px;
+            height: 420px;
+            background: linear-gradient(180deg, rgba(30, 30, 50, 0.9) 0%, rgba(20, 20, 40, 0.95) 100%);
+            border-radius: 16px;
+            border: 3px solid;
+            border-image: linear-gradient(180deg, #D4A843, #8B6914) 1;
+            overflow: hidden;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.5),
+                0 0 40px rgba(212, 168, 67, 0.2);
+            animation: cardFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .hero-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60%;
+            background: linear-gradient(180deg, rgba(212, 168, 67, 0.1) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        /* 品质标签 */
+        .quality-badge {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 50px 50px 0 0;
+            border-color: #FF8C00 transparent transparent transparent;
+            z-index: 5;
+        }
+
+        .quality-text {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+            z-index: 6;
+        }
+
+        /* 侠客头像区域 */
+        .hero-avatar {
+            width: 100%;
+            height: 260px;
+            background: linear-gradient(180deg, #2a2a4a 0%, #1a1a2e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-avatar::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(transparent, rgba(20, 20, 40, 0.95));
+        }
+
+        .avatar-placeholder {
+            font-size: 80px;
+            color: rgba(212, 168, 67, 0.3);
+        }
+
+        /* 侠客信息 */
+        .hero-info {
+            padding: 16px;
+            text-align: center;
+        }
+
+        .hero-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #D4A843;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+            margin-bottom: 4px;
+        }
+
+        .hero-title {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 12px;
+        }
+
+        /* 星级 */
+        .hero-stars {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .star-icon {
+            font-size: 18px;
+            color: #FFD700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        /* 游戏标题 */
+        .game-title {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .title-main {
+            font-family: 'STKaiti', 'KaiTi', serif;
+            font-size: 42px;
+            font-weight: bold;
+            background: linear-gradient(180deg, #FFD700 0%, #D4A843 50%, #8B6914 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+            letter-spacing: 8px;
+        }
+
+        .title-sub {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 8px;
+            letter-spacing: 4px;
+        }
+
+        /* 登录按钮区域 */
+        .login-section {
+            width: 100%;
+            max-width: 320px;
+            margin-bottom: 20px;
+        }
+
+        .login-btn {
+            width: 100%;
+            height: 50px;
+            background: linear-gradient(135deg, #07C160 0%, #06AD56 100%);
+            border: none;
+            border-radius: 25px;
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 20px rgba(7, 193, 96, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .login-btn:hover::before {
+            left: 100%;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(7, 193, 96, 0.5);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .wechat-icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* 底部信息 */
+        .footer-info {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 12px;
+        }
+
+        .footer-info a {
+            color: rgba(212, 168, 67, 0.6);
+            text-decoration: none;
+        }
+
+        /* 切换侠客指示器 */
+        .hero-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .indicator.active {
+            width: 24px;
+            border-radius: 4px;
+            background: #D4A843;
+        }
+
+        /* 装饰元素 */
+        .decoration {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212, 168, 67, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .decoration-1 {
+            top: 10%;
+            left: 5%;
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        .decoration-2 {
+            bottom: 20%;
+            right: 5%;
+            animation: pulse 4s ease-in-out infinite 2s;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+
+        /* 响应式 */
+        @media (max-width: 400px) {
+            .hero-card {
+                width: 240px;
+                height: 360px;
+            }
+            .title-main {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景场景 -->
+    <div class="scene-bg">
+        <div class="moon"></div>
+        <div class="stars" id="stars"></div>
+        <div class="mountains">
+            <div class="mountain mountain-1"></div>
+            <div class="mountain mountain-2"></div>
+            <div class="mountain mountain-3"></div>
+        </div>
+    </div>
+
+    <!-- 飘落粒子 -->
+    <div class="particles" id="particles"></div>
+
+    <!-- 装饰 -->
+    <div class="decoration decoration-1"></div>
+    <div class="decoration decoration-2"></div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 侠客展示 -->
+        <div class="hero-showcase">
+            <div class="hero-card">
+                <div class="quality-badge"></div>
+                <span class="quality-text">传说</span>
+                <div class="hero-avatar">
+                    <span class="avatar-placeholder">⚔️</span>
+                </div>
+                <div class="hero-info">
+                    <div class="hero-name">张无忌</div>
+                    <div class="hero-title">明教教主</div>
+                    <div class="hero-stars">
+                        <span class="star-icon">★</span>
+                        <span class="star-icon">★</span>
+                        <span class="star-icon">★</span>
+                        <span class="star-icon">★</span>
+                        <span class="star-icon">★</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 切换指示器 -->
+            <div class="hero-indicators">
+                <div class="indicator active"></div>
+                <div class="indicator"></div>
+                <div class="indicator"></div>
+            </div>
+        </div>
+
+        <!-- 游戏标题 -->
+        <div class="game-title">
+            <div class="title-main">武侠·剑心录</div>
+            <div class="title-sub">江湖路远 剑心不灭</div>
+        </div>
+
+        <!-- 登录按钮 -->
+        <div class="login-section">
+            <button class="login-btn" onclick="handleLogin()">
+                <svg class="wechat-icon" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088V8.89c-.135-.01-.269-.03-.407-.03zm-2.53 3.274c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.97-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.969-.982z"/>
+                </svg>
+                微信快捷登录
+            </button>
+        </div>
+
+        <!-- 底部信息 -->
+        <div class="footer-info">
+            <p>v1.0.0 | <a href="#">用户协议</a> | <a href="#">隐私政策</a></p>
+        </div>
+    </div>
+
+    <script>
+        // 生成星星
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 50; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 2 + 's';
+                star.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // 生成飘落粒子
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 10 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // 登录处理
+        function handleLogin() {
+            const btn = document.querySelector('.login-btn');
+            btn.innerHTML = '登录中...';
+            btn.disabled = true;
+            
+            // 模拟登录
+            setTimeout(() => {
+                alert('登录成功！即将进入游戏...');
+                btn.innerHTML = `
+                    <svg class="wechat-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348z"/>
+                    </svg>
+                    微信快捷登录
+                `;
+                btn.disabled = false;
+            }, 1500);
+        }
+
+        // 初始化
+        createStars();
+        createParticles();
+    </script>
+</body>
+</html>

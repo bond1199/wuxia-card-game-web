@@ -1,0 +1,355 @@
+.pvp-panel {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #0a0a1a 0%, #1a1a2e 100%);
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  overflow-y: auto;
+}
+
+.pvp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.4);
+  border-bottom: 1px solid rgba(212, 168, 67, 0.2);
+}
+
+.pvp-header .back-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.pvp-header .header-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--color-gold);
+}
+
+.rank-badge {
+  padding: 4px 12px;
+  background: rgba(212, 168, 67, 0.15);
+  border-radius: 10px;
+  font-size: 12px;
+  color: #D4A843;
+  font-weight: bold;
+  border: 1px solid rgba(212, 168, 67, 0.3);
+}
+
+/* 段位展示 */
+.rank-display {
+  text-align: center;
+  padding: 24px 16px;
+  background: linear-gradient(180deg, rgba(212, 168, 67, 0.1) 0%, transparent 100%);
+}
+
+.rank-icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  box-shadow: 0 0 20px rgba(212, 168, 67, 0.4);
+}
+
+.rank-name {
+  font-size: 22px;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.rank-stars {
+  font-size: 16px;
+  color: #FFD700;
+  margin-bottom: 12px;
+}
+
+.rank-progress {
+  max-width: 280px;
+  margin: 0 auto;
+}
+
+.progress-bar {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #D4A843, #FFD700);
+  border-radius: 4px;
+}
+
+.progress-text {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* Tab 切换 */
+.pvp-tabs {
+  display: flex;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.pvp-tab {
+  flex: 1;
+  padding: 12px;
+  text-align: center;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.pvp-tab.active {
+  color: #D4A843;
+  font-weight: bold;
+}
+
+.pvp-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 25%;
+  width: 50%;
+  height: 2px;
+  background: #D4A843;
+}
+
+/* 匹配区域 */
+.match-section {
+  flex: 1;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.match-info {
+  display: flex;
+  gap: 32px;
+  margin-bottom: 24px;
+}
+
+.info-item {
+  text-align: center;
+}
+
+.info-label {
+  display: block;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.4);
+  margin-bottom: 4px;
+}
+
+.info-value {
+  font-size: 18px;
+  font-weight: bold;
+  color: #D4A843;
+}
+
+.match-btn {
+  padding: 16px 48px;
+  font-size: 18px;
+  font-weight: bold;
+  background: linear-gradient(135deg, #D4A843, #c4942e);
+  border: none;
+  border-radius: 12px;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.match-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 20px rgba(212, 168, 67, 0.4);
+}
+
+.match-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 匹配动画 */
+.matching-animation {
+  margin-top: 32px;
+  text-align: center;
+}
+
+.match-circle {
+  width: 60px;
+  height: 60px;
+  border: 3px solid rgba(212, 168, 67, 0.2);
+  border-top-color: #D4A843;
+  border-radius: 50%;
+  margin: 0 auto 12px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.match-text {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* 对手卡片 */
+.opponent-card {
+  width: 100%;
+  max-width: 320px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 16px;
+  padding: 20px;
+  border: 1px solid rgba(212, 168, 67, 0.2);
+}
+
+.opponent-header {
+  text-align: center;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 16px;
+}
+
+.opponent-info {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.opponent-avatar {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 8px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+}
+
+.opponent-name {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.opponent-tier {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.opponent-stats {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin-bottom: 20px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-label {
+  display: block;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+  margin-bottom: 2px;
+}
+
+.stat-value {
+  font-size: 16px;
+  font-weight: bold;
+  color: #D4A843;
+}
+
+.opponent-actions {
+  display: flex;
+  gap: 12px;
+}
+
+/* 排行榜区域 */
+.rank-section {
+  flex: 1;
+  padding: 12px 16px;
+  overflow-y: auto;
+}
+
+.rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rank-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+}
+
+.rank-index {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(212, 168, 67, 0.15);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: bold;
+  color: #D4A843;
+}
+
+.rank-avatar {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 50%;
+  font-size: 20px;
+}
+
+.rank-info {
+  flex: 1;
+}
+
+.rank-player-name {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.rank-player-tier {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.rank-power {
+  font-size: 14px;
+  font-weight: bold;
+  color: #D4A843;
+}

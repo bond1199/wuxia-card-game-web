@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>武侠·剑心录 - 阵容编辑</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(180deg, #0a0a1a 0%, #1a1a2e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* 顶部导航 */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.4);
+            border-bottom: 1px solid rgba(212, 168, 67, 0.2);
+        }
+
+        .back-btn {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #D4A843;
+        }
+
+        .save-btn {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #D4A843, #8B6914);
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            color: #fff;
+        }
+
+        /* 当前阵容区 */
+        .formation-area {
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .section-title {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 12px;
+        }
+
+        .formation-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+
+        .formation-slot {
+            aspect-ratio: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .formation-slot:hover {
+            border-color: rgba(212, 168, 67, 0.5);
+            background: rgba(212, 168, 67, 0.1);
+        }
+
+        .formation-slot.filled {
+            border-style: solid;
+            border-color: rgba(212, 168, 67, 0.5);
+            background: rgba(30, 30, 50, 0.8);
+        }
+
+        .formation-slot.selected {
+            border-color: #D4A843;
+            box-shadow: 0 0 15px rgba(212, 168, 67, 0.4);
+        }
+
+        .slot-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #2a2a4a, #1a1a2e);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .slot-name {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .slot-level {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .slot-number {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: 18px;
+            height: 18px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #D4A843;
+        }
+
+        .slot-empty-text {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* 选中侠客武功 */
+        .selected-hero-martials {
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .martial-slots {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .martial-slot {
+            width: 80px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .martial-slot:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .martial-slot.filled {
+            border-color: rgba(212, 168, 67, 0.3);
+        }
+
+        .martial-slot.empty {
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+        }
+
+        .martial-icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .martial-name {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.8);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 侠客选择区 */
+        .hero-select-area {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .hero-card {
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            position: relative;
+        }
+
+        .hero-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .hero-card.in-formation {
+            border-color: #4CAF50;
+        }
+
+        .hero-card.selected {
+            border-color: #D4A843;
+            background: rgba(212, 168, 67, 0.15);
+        }
+
+        .hero-card-avatar {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #2a2a4a, #1a1a2e);
+            border-radius: 8px;
+            margin: 0 auto 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .hero-card-name {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .hero-card-stars {
+            font-size: 9px;
+            color: #FFD700;
+        }
+
+        .in-formation-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            font-size: 10px;
+            color: #4CAF50;
+        }
+
+        /* 战力显示 */
+        .power-display {
+            text-align: center;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .power-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #D4A843;
+        }
+
+        .power-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* 底部操作栏 */
+        .bottom-bar {
+            display: flex;
+            gap: 12px;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.4);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .bottom-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .bottom-btn.cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .bottom-btn.confirm {
+            background: linear-gradient(135deg, #D4A843, #8B6914);
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="header">
+        <div class="back-btn" onclick="goBack()">←</div>
+        <div class="header-title">阵容编辑</div>
+        <button class="save-btn" onclick="saveDeck()">保存</button>
+    </div>
+
+    <!-- 战力显示 -->
+    <div class="power-display">
+        <div class="power-value" id="totalPower">52,680</div>
+        <div class="power-label">阵容总战力</div>
+    </div>
+
+    <!-- 当前阵容 -->
+    <div class="formation-area">
+        <div class="section-title">当前阵容 (3/6)</div>
+        <div class="formation-grid" id="formationGrid">
+            <!-- 动态生成 -->
+        </div>
+    </div>
+
+    <!-- 选中侠客武功 -->
+    <div class="selected-hero-martials">
+        <div class="section-title">已装备武功 - <span id="selectedHeroName">张无忌</span></div>
+        <div class="martial-slots" id="martialSlots">
+            <!-- 动态生成 -->
+        </div>
+    </div>
+
+    <!-- 侠客选择 -->
+    <div class="hero-select-area">
+        <div class="section-title">选择侠客</div>
+        <div class="hero-grid" id="heroGrid">
+            <!-- 动态生成 -->
+        </div>
+    </div>
+
+    <!-- 底部操作 -->
+    <div class="bottom-bar">
+        <button class="bottom-btn cancel" onclick="resetDeck()">重置阵容</button>
+        <button class="bottom-btn confirm" onclick="saveDeck()">确认保存</button>
+    </div>
+
+    <script>
+        // 侠客数据
+        const heroes = [
+            { id: 1, name: '张无忌', stars: 5, level: 50, power: 18600, martials: ['九阳神功', '乾坤大挪移', ''] },
+            { id: 2, name: '赵敏', stars: 4, level: 48, power: 14200, martials: ['六脉神剑', '', ''] },
+            { id: 3, name: '周芷若', stars: 4, level: 45, power: 12800, martials: ['九阴白骨爪', '', ''] },
+            { id: 4, name: '杨过', stars: 5, level: 52, power: 19800, martials: ['独孤九剑', '玄铁剑法', ''] },
+            { id: 5, name: '小龙女', stars: 4, level: 46, power: 13500, martials: ['玉女心经', '', ''] },
+            { id: 6, name: '令狐冲', stars: 3, level: 38, power: 8500, martials: ['独孤九剑', '', ''] },
+            { id: 7, name: '郭靖', stars: 5, level: 55, power: 21200, martials: ['降龙十八掌', '九阴真经', ''] },
+            { id: 8, name: '黄蓉', stars: 4, level: 44, power: 11800, martials: ['打狗棒法', '', ''] },
+        ];
+
+        let formation = [1, 2, 3, null, null, null]; // 当前阵容（侠客ID）
+        let selectedSlot = 0; // 选中的槽位
+        let selectedHero = 1; // 选中的侠客
+
+        // 获取头像emoji
+        function getAvatar(name) {
+            const avatars = {
+                '张无忌': '⚔️', '赵敏': '👸', '周芷若': '🗡️',
+                '杨过': '🦅', '小龙女': '🧚', '令狐冲': '🍶',
+                '郭靖': '🛡️', '黄蓉': '🌸'
+            };
+            return avatars[name] || '👤';
+        }
+
+        // 渲染阵容
+        function renderFormation() {
+            const grid = document.getElementById('formationGrid');
+            grid.innerHTML = formation.map((heroId, index) => {
+                const hero = heroId ? heroes.find(h => h.id === heroId) : null;
+                return `
+                    <div class="formation-slot ${hero ? 'filled' : ''} ${selectedSlot === index ? 'selected' : ''}"
+                         onclick="selectSlot(${index})">
+                        <span class="slot-number">${index + 1}</span>
+                        ${hero ? `
+                            <div class="slot-avatar">${getAvatar(hero.name)}</div>
+                            <div class="slot-name">${hero.name}</div>
+                            <div class="slot-level">Lv.${hero.level}</div>
+                        ` : `
+                            <span class="slot-empty-text">空位</span>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 渲染武功槽
+        function renderMartialSlots() {
+            const container = document.getElementById('martialSlots');
+            const hero = heroes.find(h => h.id === selectedHero);
+            document.getElementById('selectedHeroName').textContent = hero.name;
+
+            container.innerHTML = hero.martials.map((m, i) => `
+                <div class="martial-slot ${m ? 'filled' : 'empty'}" onclick="editMartial(${i})">
+                    <div class="martial-icon">${m ? '🔥' : '+'}</div>
+                    <div class="martial-name">${m || '添加武功'}</div>
+                </div>
+            `).join('');
+        }
+
+        // 渲染侠客列表
+        function renderHeroGrid() {
+            const grid = document.getElementById('heroGrid');
+            grid.innerHTML = heroes.map(hero => {
+                const inFormation = formation.includes(hero.id);
+                return `
+                    <div class="hero-card ${inFormation ? 'in-formation' : ''} ${selectedHero === hero.id ? 'selected' : ''}"
+                         onclick="selectHeroCard(${hero.id})">
+                        ${inFormation ? '<span class="in-formation-badge">✓</span>' : ''}
+                        <div class="hero-card-avatar">${getAvatar(hero.name)}</div>
+                        <div class="hero-card-name">${hero.name}</div>
+                        <div class="hero-card-stars">${'★'.repeat(hero.stars)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 选择槽位
+        function selectSlot(index) {
+            selectedSlot = index;
+            if (formation[index]) {
+                selectedHero = formation[index];
+                renderMartialSlots();
+            }
+            renderFormation();
+        }
+
+        // 选择侠客
+        function selectHeroCard(id) {
+            selectedHero = id;
+            // 如果槽位为空，自动放入
+            if (formation[selectedSlot] === null) {
+                // 先检查是否已在阵容中
+                const existingIndex = formation.indexOf(id);
+                if (existingIndex !== -1) {
+                    // 交换位置
+                    formation[existingIndex] = null;
+                }
+                formation[selectedSlot] = id;
+                // 找下一个空槽位
+                const nextEmpty = formation.findIndex(f => f === null);
+                if (nextEmpty !== -1) selectedSlot = nextEmpty;
+            }
+            renderFormation();
+            renderHeroGrid();
+            renderMartialSlots();
+            updatePower();
+        }
+
+        // 编辑武功
+        function editMartial(index) {
+            alert(`打开武功选择面板，为第${index + 1}个武功槽选择武功`);
+        }
+
+        // 更新战力
+        function updatePower() {
+            const total = formation.reduce((sum, id) => {
+                if (id) {
+                    const hero = heroes.find(h => h.id === id);
+                    return sum + hero.power;
+                }
+                return sum;
+            }, 0);
+            document.getElementById('totalPower').textContent = total.toLocaleString();
+        }
+
+        function goBack() { alert('返回主界面'); }
+        function saveDeck() { alert('阵容已保存！'); }
+        function resetDeck() { 
+            formation = [null, null, null, null, null, null];
+            selectedSlot = 0;
+            renderFormation();
+            renderHeroGrid();
+            updatePower();
+        }
+
+        // 初始化
+        renderFormation();
+        renderMartialSlots();
+        renderHeroGrid();
+        updatePower();
+    </script>
+</body>
+</html>

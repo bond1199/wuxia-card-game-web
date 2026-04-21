@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>武侠·剑心录 - 帮派</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(180deg, #0a0a1a 0%, #1a1a2e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* 顶部导航 */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .back-btn {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .header-title {
+            font-size: 16px;
+            color: #D4A843;
+        }
+
+        .setting-btn {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        /* 帮派信息卡 */
+        .guild-info-card {
+            margin: 16px;
+            padding: 16px;
+            background: linear-gradient(135deg, rgba(30, 30, 50, 0.9), rgba(20, 20, 40, 0.95));
+            border-radius: 16px;
+            border: 1px solid rgba(212, 168, 67, 0.3);
+        }
+
+        .guild-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .guild-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #D4A843, #8B6914);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .guild-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #D4A843;
+        }
+
+        .guild-level {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .guild-stats {
+            display: flex;
+            gap: 20px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .guild-stat {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #D4A843;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* 功能入口 */
+        .function-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            padding: 0 16px;
+            margin-bottom: 16px;
+        }
+
+        .function-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .function-item:hover {
+            background: rgba(212, 168, 67, 0.2);
+        }
+
+        .function-icon {
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+
+        .function-name {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* 成员列表 */
+        .members-section {
+            padding: 16px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 15px;
+            color: #D4A843;
+        }
+
+        .member-count {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .member-list {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .member-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .member-item:last-child {
+            border-bottom: none;
+        }
+
+        .member-rank {
+            width: 24px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #D4A843;
+        }
+
+        .member-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #2a2a4a, #1a1a2e);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-right: 12px;
+        }
+
+        .member-info {
+            flex: 1;
+        }
+
+        .member-name {
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+
+        .member-title {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .member-contribution {
+            text-align: right;
+        }
+
+        .contribution-value {
+            font-size: 14px;
+            color: #D4A843;
+            font-weight: bold;
+        }
+
+        .contribution-label {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            background: #4CAF50;
+            border-radius: 50%;
+            margin-left: 8px;
+        }
+
+        .offline-dot {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* 公告 */
+        .notice-card {
+            margin: 0 16px 16px;
+            padding: 12px;
+            background: rgba(212, 168, 67, 0.1);
+            border-radius: 10px;
+            border-left: 3px solid #D4A843;
+        }
+
+        .notice-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #D4A843;
+            margin-bottom: 4px;
+        }
+
+        .notice-content {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="header">
+        <div class="back-btn" onclick="goBack()">←</div>
+        <div class="header-title">天下第一帮</div>
+        <div class="setting-btn" onclick="openSettings()">⚙️</div>
+    </div>
+
+    <!-- 帮派信息 -->
+    <div class="guild-info-card">
+        <div class="guild-header">
+            <div class="guild-icon">🏯</div>
+            <div>
+                <div class="guild-name">天下第一帮</div>
+                <div class="guild-level">Lv.15 | 排名 #128</div>
+            </div>
+        </div>
+        <div class="guild-stats">
+            <div class="guild-stat">
+                <div class="stat-value">48/50</div>
+                <div class="stat-label">成员</div>
+            </div>
+            <div class="guild-stat">
+                <div class="stat-value">1.2M</div>
+                <div class="stat-label">总战力</div>
+            </div>
+            <div class="guild-stat">
+                <div class="stat-value">85,600</div>
+                <div class="stat-label">帮派资金</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 公告 -->
+    <div class="notice-card">
+        <div class="notice-title">📢 帮派公告</div>
+        <div class="notice-content">
+            本周帮战将于周六晚8点开始，请各位侠客准时参加！周三晚上有帮派副本活动，奖励丰厚不要错过~
+        </div>
+    </div>
+
+    <!-- 功能入口 -->
+    <div class="function-grid">
+        <div class="function-item" onclick="openFunction('war')">
+            <div class="function-icon">⚔️</div>
+            <div class="function-name">帮战</div>
+        </div>
+        <div class="function-item" onclick="openFunction('dungeon')">
+            <div class="function-icon">🗺️</div>
+            <div class="function-name">帮派副本</div>
+        </div>
+        <div class="function-item" onclick="openFunction('shop')">
+            <div class="function-icon">🏪</div>
+            <div class="function-name">帮派商店</div>
+        </div>
+        <div class="function-item" onclick="openFunction('boss')">
+            <div class="function-icon">👹</div>
+            <div class="function-name">帮派Boss</div>
+        </div>
+    </div>
+
+    <!-- 成员列表 -->
+    <div class="members-section">
+        <div class="section-header">
+            <span class="section-title">👥 成员列表</span>
+            <span class="member-count">在线: 23/48</span>
+        </div>
+        <div class="member-list">
+            <div class="member-item">
+                <span class="member-rank">1</span>
+                <div class="member-avatar">👑</div>
+                <div class="member-info">
+                    <div class="member-name">龙战于野</div>
+                    <div class="member-title">帮主</div>
+                </div>
+                <div class="member-contribution">
+                    <div class="contribution-value">99,999</div>
+                    <div class="contribution-label">贡献</div>
+                </div>
+                <div class="online-dot"></div>
+            </div>
+            <div class="member-item">
+                <span class="member-rank">2</span>
+                <div class="member-avatar">⚔️</div>
+                <div class="member-info">
+                    <div class="member-name">剑心侠客</div>
+                    <div class="member-title">副帮主</div>
+                </div>
+                <div class="member-contribution">
+                    <div class="contribution-value">56,780</div>
+                    <div class="contribution-label">贡献</div>
+                </div>
+                <div class="online-dot"></div>
+            </div>
+            <div class="member-item">
+                <span class="member-rank">3</span>
+                <div class="member-avatar">🗡️</div>
+                <div class="member-info">
+                    <div class="member-name">无影剑</div>
+                    <div class="member-title">长老</div>
+                </div>
+                <div class="member-contribution">
+                    <div class="contribution-value">45,200</div>
+                    <div class="contribution-label">贡献</div>
+                </div>
+                <div class="online-dot offline-dot"></div>
+            </div>
+            <div class="member-item">
+                <span class="member-rank">4</span>
+                <div class="member-avatar">🌸</div>
+                <div class="member-info">
+                    <div class="member-name">落花有意</div>
+                    <div class="member-title">成员</div>
+                </div>
+                <div class="member-contribution">
+                    <div class="contribution-value">32,100</div>
+                    <div class="contribution-label">贡献</div>
+                </div>
+                <div class="online-dot"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function goBack() { alert('返回主界面'); }
+        function openSettings() { alert('打开帮派设置'); }
+        function openFunction(name) { alert(`打开${name}功能`); }
+    </script>
+</body>
+</html>

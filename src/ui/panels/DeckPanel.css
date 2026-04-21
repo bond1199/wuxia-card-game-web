@@ -1,0 +1,423 @@
+.deck-panel {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #0a0a1a 0%, #1a1a2e 100%);
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  overflow: hidden;
+}
+
+.deck-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.4);
+  border-bottom: 1px solid rgba(212, 168, 67, 0.2);
+}
+
+.deck-header .back-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.deck-header .header-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--color-gold);
+}
+
+.power-badge {
+  padding: 4px 12px;
+  background: rgba(212, 168, 67, 0.15);
+  border-radius: 10px;
+  font-size: 12px;
+  color: #D4A843;
+  font-weight: bold;
+  border: 1px solid rgba(212, 168, 67, 0.3);
+}
+
+.deck-type-tabs {
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px 0;
+}
+
+.deck-type-tab {
+  flex: 1;
+  height: 36px;
+  border: 1px solid rgba(212, 168, 67, 0.2);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.deck-type-tab:hover {
+  border-color: rgba(212, 168, 67, 0.45);
+  color: #fff;
+}
+
+.deck-type-tab.active {
+  background: rgba(212, 168, 67, 0.18);
+  border-color: rgba(212, 168, 67, 0.75);
+  color: #f6d58d;
+  box-shadow: inset 0 0 0 1px rgba(212, 168, 67, 0.15);
+}
+
+/* 阵容区域 */
+.deck-formation {
+  padding: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.formation-title {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 10px;
+}
+
+.formation-slots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.formation-slot {
+  min-height: 80px;
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 2px solid transparent;
+  position: relative;
+}
+
+.formation-slot.selected {
+  border-color: #D4A843;
+  background: rgba(212, 168, 67, 0.08);
+}
+
+.formation-slot.filled {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.formation-slot.empty {
+  border: 2px dashed rgba(255, 255, 255, 0.15);
+}
+
+.slot-avatar {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid;
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 4px;
+  overflow: hidden;
+}
+
+.slot-name {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.slot-empty {
+  font-size: 24px;
+  color: rgba(255, 255, 255, 0.2);
+}
+
+.slot-remove {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+}
+
+.slot-remove:hover {
+  color: #F44336;
+}
+
+/* 侠客选择列表 */
+.deck-hero-list {
+  flex: 1;
+  padding: 12px 16px;
+  overflow-y: auto;
+}
+
+.list-title {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 10px;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.hero-option {
+  padding: 10px 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+}
+
+.hero-option:hover {
+  background: rgba(255, 255, 255, 0.06);
+  transform: translateY(-2px);
+}
+
+.hero-option.quality-legendary { border-left: 3px solid #FF8C00; }
+.hero-option.quality-epic { border-left: 3px solid #9932CC; }
+.hero-option.quality-rare { border-left: 3px solid #4169E1; }
+.hero-option.quality-common { border-left: 3px solid #32CD32; }
+
+.hero-avatar {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid;
+  font-size: 14px;
+  font-weight: bold;
+  margin: 0 auto 4px;
+  overflow: hidden;
+}
+
+.hero-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.hero-name {
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.hero-level {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.3);
+}
+
+/* 底部操作 */
+.deck-actions {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.4);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* 武功槽位 */
+.martial-slots {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.martial-slot {
+  flex: 1;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  font-size: 10px;
+  position: relative;
+  transition: all 0.2s;
+}
+
+.martial-slot:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(212, 168, 67, 0.5);
+}
+
+.martial-slot.equipped {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.martial-icon {
+  margin-right: 2px;
+}
+
+.martial-type {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.martial-empty {
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 12px;
+}
+
+.martial-remove {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(244, 67, 54, 0.8);
+  border-radius: 50%;
+  font-size: 8px;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.martial-slot:hover .martial-remove {
+  opacity: 1;
+}
+
+/* 武功选择弹窗 */
+.martial-select-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.martial-select-content {
+  width: 90%;
+  max-width: 400px;
+  max-height: 80vh;
+  background: linear-gradient(180deg, #1a1a2e 0%, #0a0a1a 100%);
+  border-radius: 12px;
+  border: 1px solid rgba(212, 168, 67, 0.3);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modal-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: var(--color-gold);
+}
+
+.modal-close {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.martial-grid {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.martial-option {
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-left: 3px solid;
+}
+
+.martial-option:hover {
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateY(-2px);
+}
+
+.martial-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.martial-name {
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.martial-level {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.martial-type-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  background: rgba(212, 168, 67, 0.2);
+  border-radius: 4px;
+  font-size: 10px;
+  color: #D4A843;
+  margin-bottom: 4px;
+}
+
+.martial-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.no-martials {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 20px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 14px;
+}

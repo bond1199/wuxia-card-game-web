@@ -1,0 +1,308 @@
+.dungeon-panel {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #0a0a1a 0%, #1a1a2e 100%);
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  overflow: hidden;
+}
+
+.dungeon-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.4);
+  border-bottom: 1px solid rgba(212, 168, 67, 0.2);
+}
+
+.dungeon-header .back-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.dungeon-header .header-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--color-gold);
+}
+
+.stamina-display {
+  padding: 4px 12px;
+  background: rgba(76, 175, 80, 0.15);
+  border-radius: 10px;
+  font-size: 12px;
+  color: #4CAF50;
+  font-weight: bold;
+  border: 1px solid rgba(76, 175, 80, 0.3);
+}
+
+/* 章节列表 */
+.chapter-list {
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px;
+  overflow-x: auto;
+  background: rgba(0, 0, 0, 0.2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.chapter-item {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+}
+
+.chapter-item.active {
+  background: rgba(212, 168, 67, 0.1);
+  border-color: rgba(212, 168, 67, 0.3);
+}
+
+.chapter-item.locked {
+  opacity: 0.5;
+}
+
+.chapter-icon {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  font-size: 18px;
+}
+
+.chapter-info {
+  min-width: 80px;
+}
+
+.chapter-name {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.chapter-desc {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.chapter-complete {
+  color: #4CAF50;
+  font-size: 14px;
+}
+
+/* 关卡区域 */
+.stage-section {
+  flex: 1;
+  padding: 12px 16px;
+  overflow-y: auto;
+}
+
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #D4A843;
+}
+
+.stage-count {
+  font-size: 12px;
+  font-weight: normal;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.stage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.stage-card {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+}
+
+.stage-card:hover {
+  background: rgba(255, 255, 255, 0.06);
+  transform: translateY(-2px);
+}
+
+.stage-card.locked {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stage-card.completed {
+  border-color: rgba(76, 175, 80, 0.3);
+}
+
+.stage-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.difficulty {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.difficulty-normal {
+  background: rgba(76, 175, 80, 0.15);
+  color: #4CAF50;
+}
+
+.difficulty-hard {
+  background: rgba(255, 152, 0, 0.15);
+  color: #FF9800;
+}
+
+.difficulty-hell {
+  background: rgba(244, 67, 54, 0.15);
+  color: #F44336;
+}
+
+.stamina-cost {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.stage-name {
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.stage-reward {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 8px;
+}
+
+.stage-stars {
+  font-size: 12px;
+  color: #FFD700;
+}
+
+.stage-enter {
+  font-size: 12px;
+  color: #D4A843;
+  text-align: center;
+  padding: 4px;
+  background: rgba(212, 168, 67, 0.1);
+  border-radius: 6px;
+}
+
+.stage-locked {
+  text-align: center;
+  font-size: 16px;
+}
+
+/* 关卡详情弹窗 */
+.stage-detail-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.stage-detail {
+  width: 90%;
+  max-width: 320px;
+  background: linear-gradient(135deg, #1a1a2e, #2a2a4e);
+  border: 1px solid rgba(212, 168, 67, 0.3);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.detail-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: #D4A843;
+}
+
+.detail-close {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.detail-content {
+  padding: 16px;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.detail-label {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.detail-value {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.detail-value.reward {
+  color: #4CAF50;
+}
+
+.detail-actions {
+  padding: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.detail-actions .btn {
+  width: 100%;
+}

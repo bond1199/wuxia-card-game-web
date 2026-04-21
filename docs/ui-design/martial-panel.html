@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>武侠·剑心录 - 武功阁</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(180deg, #0a0a1a 0%, #1a1a2e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* 顶部导航 */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.4);
+            border-bottom: 1px solid rgba(212, 168, 67, 0.2);
+        }
+
+        .back-btn {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(212, 168, 67, 0.3);
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #D4A843;
+        }
+
+        .filter-btn {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* 主内容 */
+        .content {
+            display: flex;
+            height: calc(100vh - 56px);
+        }
+
+        /* 左侧武功列表 */
+        .martial-list {
+            width: 140px;
+            background: rgba(0, 0, 0, 0.3);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+        .martial-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .martial-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .martial-item.active {
+            border-color: #D4A843;
+            background: rgba(212, 168, 67, 0.1);
+        }
+
+        .martial-item.legendary { border-color: #FF8C00; }
+        .martial-item.epic { border-color: #9932CC; }
+        .martial-item.rare { border-color: #4169E1; }
+
+        .martial-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #2a2a4a, #1a1a2e);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+
+        .martial-name {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.9);
+            text-align: center;
+        }
+
+        .martial-stars {
+            font-size: 10px;
+            color: #FFD700;
+        }
+
+        /* 右侧详情 */
+        .martial-detail {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .detail-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .detail-icon {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 16px;
+            background: linear-gradient(135deg, #2a2a4a, #1a1a2e);
+            border-radius: 16px;
+            border: 3px solid #D4A843;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            position: relative;
+        }
+
+        .quality-tag {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            padding: 4px 10px;
+            background: linear-gradient(135deg, #FF8C00, #FFB347);
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .martial-type {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 4px;
+        }
+
+        .detail-name {
+            font-size: 26px;
+            font-weight: bold;
+            color: #D4A843;
+            margin-top: 12px;
+        }
+
+        .detail-stars {
+            font-size: 18px;
+            color: #FFD700;
+            margin: 8px 0;
+        }
+
+        /* 属性效果 */
+        .effects-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .panel-title {
+            font-size: 14px;
+            color: #D4A843;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .effect-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .effect-item:last-child {
+            border-bottom: none;
+        }
+
+        .effect-label {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .effect-value {
+            font-size: 14px;
+            color: #4CAF50;
+            font-weight: bold;
+        }
+
+        /* 技能描述 */
+        .skill-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .skill-name {
+            font-size: 15px;
+            color: #D4A843;
+            margin-bottom: 8px;
+        }
+
+        .skill-desc {
+            font-size: 13px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* 拥有信息 */
+        .ownership-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+
+        .ownership-item {
+            flex: 1;
+        }
+
+        .ownership-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #D4A843;
+        }
+
+        .ownership-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 4px;
+        }
+
+        /* 装备按钮 */
+        .action-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #D4A843, #8B6914);
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(212, 168, 67, 0.4);
+        }
+
+        .action-btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        /* 类型标签 */
+        .type-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding: 0 8px;
+        }
+
+        .type-tab {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .type-tab.active {
+            background: rgba(212, 168, 67, 0.3);
+            color: #D4A843;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="header">
+        <div class="back-btn" onclick="goBack()">←</div>
+        <div class="header-title">武功阁</div>
+        <div class="filter-btn">
+            <span>类型筛选</span>
+            <span>▼</span>
+        </div>
+    </div>
+
+    <!-- 主内容 -->
+    <div class="content">
+        <!-- 左侧列表 -->
+        <div class="martial-list">
+            <div class="type-tabs">
+                <div class="type-tab active">全部</div>
+                <div class="type-tab">内功</div>
+                <div class="type-tab">外功</div>
+            </div>
+            <div id="martialListContainer"></div>
+        </div>
+
+        <!-- 右侧详情 -->
+        <div class="martial-detail" id="martialDetail">
+            <!-- 动态生成 -->
+        </div>
+    </div>
+
+    <script>
+        // 武功数据
+        const martials = [
+            { id: 1, name: '九阳神功', type: '内功', quality: 'legendary', stars: 5, owned: 3,
+              effects: { atk: 25, hp: 15, crit: 10 },
+              skill: '九阳真气运转全身，每回合恢复5%最大生命值，且免疫所有负面状态一回合。',
+              desc: '天下至刚至阳的内功心法，练成后内力自生速度奇快，无穷无尽。' },
+            { id: 2, name: '乾坤大挪移', type: '内功', quality: 'legendary', stars: 5, owned: 1,
+              effects: { def: 30, spd: 20 },
+              skill: '激发潜能，复制对手上一次使用的武功，效果为原武功的70%。',
+              desc: '明教镇教之宝，运劲用力的法门，能将对手的攻击转移方向。' },
+            { id: 3, name: '降龙十八掌', type: '外功', quality: 'epic', stars: 4, owned: 5,
+              effects: { atk: 35, crit: 15 },
+              skill: '对敌方单体造成180%攻击伤害，若目标生命值低于30%则造成220%伤害。',
+              desc: '天下第一掌法，掌力刚猛无俦，每一掌都有龙吟之声。' },
+            { id: 4, name: '独孤九剑', type: '外功', quality: 'legendary', stars: 5, owned: 2,
+              effects: { atk: 40, crit: 20, spd: 10 },
+              skill: '攻击必定暴击，且无视目标50%防御，对速度低于自己的敌人伤害+20%。',
+              desc: '剑魔独孤求败所创，破尽天下武功，只攻不守，无招胜有招。' },
+            { id: 5, name: '六脉神剑', type: '外功', quality: 'epic', stars: 4, owned: 4,
+              effects: { atk: 30, spd: 15 },
+              skill: '对敌方全体造成120%攻击伤害，有30%概率封印目标武功1回合。',
+              desc: '大理段氏绝学，以无形剑气伤人，指力可及之处，剑气纵横。' },
+            { id: 6, name: '北冥神功', type: '内功', quality: 'epic', stars: 4, owned: 3,
+              effects: { hp: 20, atk: 15 },
+              skill: '每次攻击吸取目标10%最大生命值，转化为自身治疗。',
+              desc: '逍遥派绝学，以己为海，以人为江河，吸人内力为己用。' },
+        ];
+
+        let currentMartial = martials[0];
+
+        // 渲染列表
+        function renderMartialList() {
+            const container = document.getElementById('martialListContainer');
+            container.innerHTML = martials.map(m => `
+                <div class="martial-item ${m.quality} ${currentMartial.id === m.id ? 'active' : ''}"
+                     onclick="selectMartial(${m.id})">
+                    <div class="martial-icon">${getIcon(m.type)}</div>
+                    <div class="martial-name">${m.name}</div>
+                    <div class="martial-stars">${'★'.repeat(m.stars)}</div>
+                </div>
+            `).join('');
+        }
+
+        // 渲染详情
+        function renderMartialDetail() {
+            const detail = document.getElementById('martialDetail');
+            const m = currentMartial;
+            const qualityName = m.quality === 'legendary' ? '传说' : m.quality === 'epic' ? '史诗' : '稀有';
+
+            detail.innerHTML = `
+                <div class="detail-header">
+                    <div class="detail-icon">
+                        ${getIcon(m.type)}
+                        <span class="quality-tag">${qualityName}</span>
+                    </div>
+                    <div class="martial-type">${m.type} · 远程</div>
+                    <div class="detail-name">${m.name}</div>
+                    <div class="detail-stars">${'★'.repeat(m.stars)}</div>
+                </div>
+
+                <div class="effects-panel">
+                    <div class="panel-title">📈 属性加成</div>
+                    ${Object.entries(m.effects).map(([key, val]) => `
+                        <div class="effect-item">
+                            <span class="effect-label">${getEffectLabel(key)}</span>
+                            <span class="effect-value">+${val}%</span>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="skill-panel">
+                    <div class="panel-title">⚔️ 武功效果</div>
+                    <div class="skill-name">${m.name}</div>
+                    <p class="skill-desc">${m.skill}</p>
+                </div>
+
+                <div class="skill-panel">
+                    <div class="panel-title">📖 功法简介</div>
+                    <p class="skill-desc">${m.desc}</p>
+                </div>
+
+                <div class="ownership-panel">
+                    <div class="ownership-item">
+                        <div class="ownership-value">${m.owned}</div>
+                        <div class="ownership-label">已拥有</div>
+                    </div>
+                    <div class="ownership-item">
+                        <div class="ownership-value">${m.stars}</div>
+                        <div class="ownership-label">最高星级</div>
+                    </div>
+                </div>
+
+                <button class="action-btn" onclick="equipMartial()">
+                    装备到侠客
+                </button>
+            `;
+        }
+
+        function getIcon(type) {
+            return type === '内功' ? '🔥' : '⚔️';
+        }
+
+        function getEffectLabel(key) {
+            const labels = { atk: '攻击加成', def: '防御加成', hp: '生命加成', crit: '暴击加成', spd: '速度加成' };
+            return labels[key] || key;
+        }
+
+        function selectMartial(id) {
+            currentMartial = martials.find(m => m.id === id);
+            renderMartialList();
+            renderMartialDetail();
+        }
+
+        function goBack() {
+            alert('返回主界面');
+        }
+
+        function equipMartial() {
+            alert('请选择要装备的侠客');
+        }
+
+        // 初始化
+        renderMartialList();
+        renderMartialDetail();
+    </script>
+</body>
+</html>

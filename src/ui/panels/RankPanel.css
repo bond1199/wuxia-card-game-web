@@ -1,0 +1,234 @@
+.rank-panel {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #0a0a1a 0%, #1a1a2e 100%);
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  overflow: hidden;
+}
+
+.rank-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.4);
+  border-bottom: 1px solid rgba(212, 168, 67, 0.2);
+}
+
+.rank-header .back-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.rank-header .header-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--color-gold);
+}
+
+/* 排行榜类型 */
+.rank-types {
+  display: flex;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.rank-type {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.rank-type.active {
+  background: rgba(212, 168, 67, 0.1);
+}
+
+.rank-type.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 20%;
+  width: 60%;
+  height: 2px;
+  background: #D4A843;
+}
+
+.type-icon {
+  font-size: 20px;
+}
+
+.type-label {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.rank-type.active .type-label {
+  color: #D4A843;
+}
+
+/* Top 3 展示 */
+.top-three {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 20px 16px;
+  background: linear-gradient(180deg, rgba(212, 168, 67, 0.08), transparent);
+}
+
+.top-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.top-player.rank-1 { order: 2; }
+.top-player.rank-2 { order: 1; }
+.top-player.rank-3 { order: 3; }
+
+.top-icon {
+  font-size: 28px;
+  margin-bottom: -8px;
+  z-index: 1;
+}
+
+.top-avatar {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 50%;
+  font-size: 28px;
+  border: 3px solid;
+}
+
+.rank-1 .top-avatar { border-color: #FFD700; box-shadow: 0 0 20px rgba(255, 215, 0, 0.4); }
+.rank-2 .top-avatar { border-color: #C0C0C0; }
+.rank-3 .top-avatar { border-color: #CD7F32; }
+
+.top-name {
+  font-size: 13px;
+  font-weight: bold;
+  margin-top: 6px;
+  max-width: 70px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top-value {
+  font-size: 11px;
+  color: #D4A843;
+  margin-top: 2px;
+}
+
+/* 排行榜列表 */
+.rank-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 16px 16px;
+}
+
+.list-header {
+  display: flex;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.4);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.list-header span:nth-child(1) { width: 50px; text-align: center; }
+.list-header span:nth-child(2) { flex: 1; }
+.list-header span:nth-child(3) { width: 80px; text-align: right; }
+
+.rank-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 8px;
+  margin-bottom: 6px;
+}
+
+.item-rank {
+  width: 50px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.medal {
+  font-size: 20px;
+}
+
+.item-player {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.player-avatar {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 50%;
+  font-size: 18px;
+}
+
+.player-name {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.player-level {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.item-value {
+  width: 80px;
+  text-align: right;
+  font-size: 14px;
+  font-weight: bold;
+  color: #D4A843;
+}
+
+/* 当前玩家 */
+.current-player {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  background: rgba(212, 168, 67, 0.1);
+  border-radius: 10px;
+  margin-top: 12px;
+  border: 1px solid rgba(212, 168, 67, 0.3);
+}
+
+.current-player .item-rank {
+  color: #D4A843;
+}
+
+.current-player .item-value {
+  color: #4CAF50;
+}

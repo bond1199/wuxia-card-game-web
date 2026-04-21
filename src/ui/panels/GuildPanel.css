@@ -1,0 +1,343 @@
+.guild-panel {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #0a0a1a 0%, #1a1a2e 100%);
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  overflow-y: auto;
+}
+
+.guild-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.4);
+  border-bottom: 1px solid rgba(212, 168, 67, 0.2);
+}
+
+.guild-header .back-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.guild-header .header-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--color-gold);
+}
+
+.guild-rank {
+  padding: 4px 12px;
+  background: rgba(212, 168, 67, 0.15);
+  border-radius: 10px;
+  font-size: 12px;
+  color: #D4A843;
+  font-weight: bold;
+  border: 1px solid rgba(212, 168, 67, 0.3);
+}
+
+/* 帮派信息 */
+.guild-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: linear-gradient(135deg, rgba(212, 168, 67, 0.1), transparent);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.guild-icon {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(212, 168, 67, 0.15);
+  border-radius: 12px;
+  font-size: 28px;
+  border: 1px solid rgba(212, 168, 67, 0.3);
+}
+
+.guild-details {
+  flex: 1;
+}
+
+.guild-name {
+  font-size: 18px;
+  font-weight: bold;
+  color: #D4A843;
+}
+
+.guild-level {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.guild-members {
+  text-align: right;
+}
+
+.member-count {
+  font-size: 20px;
+  font-weight: bold;
+  color: #D4A843;
+}
+
+/* Tab 切换 */
+.guild-tabs {
+  display: flex;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.guild-tab {
+  flex: 1;
+  padding: 12px;
+  text-align: center;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.guild-tab.active {
+  color: #D4A843;
+  font-weight: bold;
+}
+
+.guild-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 25%;
+  width: 50%;
+  height: 2px;
+  background: #D4A843;
+}
+
+/* 信息区域 */
+.info-section {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.info-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+}
+
+.info-label {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.info-value {
+  font-size: 14px;
+  font-weight: bold;
+  color: #D4A843;
+}
+
+.notice-section {
+  margin-top: 8px;
+  padding: 12px 16px;
+  background: rgba(212, 168, 67, 0.08);
+  border-radius: 10px;
+  border: 1px solid rgba(212, 168, 67, 0.15);
+}
+
+.notice-title {
+  font-size: 13px;
+  color: #D4A843;
+  margin-bottom: 8px;
+}
+
+.notice-content {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+  line-height: 1.5;
+}
+
+.quick-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.action-btn {
+  flex: 1;
+  padding: 12px 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.action-btn:hover {
+  background: rgba(212, 168, 67, 0.1);
+  border-color: rgba(212, 168, 67, 0.3);
+}
+
+/* 成员列表 */
+.members-section {
+  flex: 1;
+  padding: 12px 16px;
+  overflow-y: auto;
+}
+
+.members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.member-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+}
+
+.member-rank {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(212, 168, 67, 0.15);
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: bold;
+  color: #D4A843;
+}
+
+.member-avatar {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 50%;
+  font-size: 18px;
+}
+
+.member-info {
+  flex: 1;
+}
+
+.member-name {
+  font-size: 14px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.member-position {
+  font-size: 10px;
+  padding: 1px 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+.member-level {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.member-contribution {
+  text-align: right;
+}
+
+.contribution-value {
+  font-size: 14px;
+  font-weight: bold;
+  color: #D4A843;
+}
+
+.contribution-label {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.3);
+}
+
+/* 帮派活动 */
+.activity-section {
+  flex: 1;
+  padding: 12px 16px;
+  overflow-y: auto;
+}
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.activity-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+  border-left: 3px solid;
+}
+
+.activity-item.status-ongoing {
+  border-left-color: #4CAF50;
+}
+
+.activity-item.status-upcoming {
+  border-left-color: #FFA000;
+}
+
+.activity-item.status-finished {
+  border-left-color: #666;
+  opacity: 0.6;
+}
+
+.activity-name {
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.activity-desc {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.activity-meta {
+  text-align: right;
+}
+
+.activity-reward {
+  font-size: 12px;
+  color: #4CAF50;
+  margin-bottom: 4px;
+}
+
+.activity-time {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+}
