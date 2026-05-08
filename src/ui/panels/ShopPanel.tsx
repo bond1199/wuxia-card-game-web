@@ -8,7 +8,7 @@ import { shopApi } from '../../net/api'
 import './ShopPanel.css'
 
 interface ShopItem {
-  id: number
+  id: string | number
   name: string
   desc: string
   price: number
@@ -19,6 +19,73 @@ interface ShopItem {
   originalPrice?: number
 }
 
+function normalizeCurrency(value: unknown): ShopItem['currency'] {
+  if (value === 'diamond' || value === 'gold') {
+    return value
+  }
+
+  if (value === 'ingot' || value === 'jade' || value === 'gem') {
+    return 'diamond'
+  }
+
+  return 'gold'
+}
+
+function normalizeShopItem(item: any): ShopItem | null {
+  const id = item?.id ?? item?.goods_id ?? item?.product_id ?? ''
+
+  if (!id) {
+    return null
+  }
+
+  return {
+    id,
+    name: item?.name || item?.title || '未命名商品',
+    desc: item?.desc || item?.description || '暂无说明',
+    price: Number(item?.price ?? item?.cost ?? 0),
+    currency: normalizeCurrency(item?.currency ?? item?.currencyType ?? item?.currency_type),
+    icon: item?.icon || item?.icon_emoji || item?.emoji || '📦',
+    tag: item?.tag || (item?.hot ? '热卖' : item?.limited ? '限时' : undefined),
+    discount: typeof item?.discount === 'number' ? item.discount : undefined,
+    originalPrice: item?.originalPrice ?? item?.original_price,
+  }
+}
+
+function extractShopItems(data: any, activeTab: 'hot' | 'resource' | 'limit') {
+  if (Array.isArray(data)) {
+    return data.map(normalizeShopItem).filter((item: ShopItem | null): item is ShopItem => Boolean(item))
+  }
+
+  if (Array.isArray(data?.goods)) {
+    return data.goods.map(normalizeShopItem).filter((item: ShopItem | null): item is ShopItem => Boolean(item))
+  }
+
+  if (Array.isArray(data?.list)) {
+    return data.list.map(normalizeShopItem).filter((item: ShopItem | null): item is ShopItem => Boolean(item))
+  }
+
+  if (Array.isArray(data?.categories)) {
+    const categoryMap: Record<string, string[]> = {
+      hot: ['hot', 'recommend', 'featured', 'daily', 'pack'],
+      resource: ['resource', 'material', 'currency', 'token', 'daily'],
+      limit: ['limit', 'limited', 'event', 'skin', 'pack'],
+    }
+    const targetKeys = categoryMap[activeTab] || [activeTab]
+    const category = data.categories.find((entry: any) => targetKeys.includes(String(entry?.id || entry?.key || entry?.category)))
+
+    if (Array.isArray(category?.goods)) {
+      return category.goods.map(normalizeShopItem).filter((item: ShopItem | null): item is ShopItem => Boolean(item))
+    }
+
+    return data.categories
+      .flatMap((entry: any) => Array.isArray(entry?.goods) ? entry.goods : [])
+      .map(normalizeShopItem)
+      .filter((item: ShopItem | null): item is ShopItem => Boolean(item))
+  }
+
+  return []
+}
+
 const MOCK_ITEMS: Record<string, ShopItem[]> = {
   hot: [
     { id: 1, name: '侠客招募令', desc: '可招募一名随机侠客', price: 160, currency: 'diamond', icon: '🎭', tag: '热卖' },
@@ -27,7 +94,7 @@ const MOCK_ITEMS: Record<string, ShopItem[]> = {
     { id: 4, name: '经验丹', desc: '侠客获得500经验', price: 1000, currency: 'gold', icon: '💊' },
   ],
   resource: [
-    { id: 5, name: '金币礼包', desc: '获得10000金币', price: 100, currency: 'diamond', icon: '💰' },
+    { id: 5, name: '铜钱礼包', desc: '获得10000铜钱', price: 100, currency: 'diamond', icon: '💰' },
     { id: 6, name: '体力礼包', desc: '获得120点体力', price: 80, currency: 'diamond', icon: '🧪' },
     { id: 7, name: '精炼石x10', desc: '武功精炼材料', price: 2000, currency: 'gold', icon: '💎' },
   ],
@@ -43,33 +110,14 @@ export default function ShopPanel() {
   const [activeTab, setActiveTab] = useState<'hot' | 'resource' | 'limit'>('hot')
   const [items, setItems] = useState<ShopItem[]>([])
   const [isLoading, setIsLoading] = useState(false)
+  const [buyingItemId, setBuyingItemId] = useState<string | number | null>(null)
 
   // 获取商品列表
   useEffect(() => {
     setIsLoading(true)
     shopApi.getProducts(activeTab).then((res: any) => {
       if (res.code === 0 && res.data) {
-        let shopItems: ShopItem[] = []
-        if (Array.isArray(res.data)) {
-          shopItems = res.data
-        } else if (res.data.categories) {
-          const categoryMap: Record<string, string> = { hot: 'hot', resource: 'material', limit: 'limit' }
-          const targetCategory = categoryMap[activeTab] || activeTab
-          const category = res.data.categories.find((c: any) => c.id === targetCategory)
-          if (category?.goods) {
-            shopItems = category.goods.map((item: any) => ({
-              id: item.id,
-              name: item.name,
-              desc: item.description,
-              price: item.price,
-              currency: item.currencyType,
-              icon: '📦',
-              tag: item.hot ? '热卖' : (item.limited ? '限时' : ''),
-              discount: item.discount,
-              originalPrice: item.originalPrice
-            }))
-          }
-        }
+        const shopItems = extractShopItems(res.data, activeTab)
         setItems(shopItems)
       }
     }).catch(() => {
@@ -81,21 +129,29 @@ export default function ShopPanel() {
 
   // 购买商品
   const handleBuy = async (item: ShopItem) => {
+    if (buyingItemId === item.id) {
+      return
+    }
+
     // 检查余额
     const balance = item.currency === 'diamond' ? (player?.diamond || 0) : (player?.gold || 0)
     if (balance < item.price) {
-      addToast({ message: `${item.currency === 'diamond' ? '钻石' : '金币'}不足`, type: 'warning' })
+      addToast({ message: `${item.currency === 'diamond' ? '玉珏' : '铜钱'}不足`, type: 'warning' })
       return
     }
     
+    setBuyingItemId(item.id)
+
     try {
       const res: any = await shopApi.buy(item.id, 1)
       if (res.code === 0 && res.data) {
         // 更新玩家货币
-        if (item.currency === 'diamond') {
-          setPlayer({ diamond: res.data.diamond || balance - item.price })
+        if (res.data.player) {
+          setPlayer(res.data.player)
+        } else if (item.currency === 'diamond') {
+          setPlayer({ diamond: res.data.diamond ?? balance - item.price })
         } else {
-          setPlayer({ gold: res.data.gold || balance - item.price })
+          setPlayer({ gold: res.data.gold ?? balance - item.price })
         }
         addToast({ message: '购买成功！', type: 'success' })
       } else {
@@ -103,6 +159,8 @@ export default function ShopPanel() {
       }
     } catch (error: any) {
       addToast({ message: error?.msg || '购买失败', type: 'error' })
+    } finally {
+      setBuyingItemId(null)
     }
   }
 
@@ -130,7 +188,11 @@ export default function ShopPanel() {
       </div>
 
       <div className="shop-list">
-        {items.map(item => (
+        {isLoading ? <div className="shop-state">商品整理中...</div> : null}
+
+        {!isLoading && items.length === 0 ? <div className="shop-state">当前分类暂无商品</div> : null}
+
+        {!isLoading ? items.map(item => (
           <div key={item.id} className="shop-item">
             <div className="item-icon">{item.icon}</div>
             <div className="item-info">
@@ -152,10 +214,17 @@ export default function ShopPanel() {
                   <span className="price-current">{item.price}</span>
                 )}
               </div>
-              <button className="btn-buy">购买</button>
+              <button
+                className="btn-buy"
+                type="button"
+                onClick={() => handleBuy(item)}
+                disabled={buyingItemId === item.id}
+              >
+                {buyingItemId === item.id ? '购买中...' : '购买'}
+              </button>
             </div>
           </div>
-        ))}
+        )) : null}
       </div>
     </div>
   )

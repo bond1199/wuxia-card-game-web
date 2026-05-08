@@ -1,0 +1,95 @@
+.service-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at top, rgba(216, 180, 107, 0.12), transparent 26%),
+    rgba(4, 8, 14, 0.8);
+  backdrop-filter: blur(12px);
+}
+
+.service-overlay-panel {
+  width: min(100%, 420px);
+  padding: 24px 22px;
+  border-radius: 28px;
+  border: 1px solid rgba(216, 180, 107, 0.2);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(216, 180, 107, 0.12), transparent 34%),
+    linear-gradient(180deg, rgba(15, 19, 30, 0.96), rgba(11, 15, 24, 0.94));
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.38);
+  color: #fff4dc;
+}
+
+.service-overlay-kicker {
+  color: rgba(216, 180, 107, 0.88);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.service-overlay-title {
+  margin-top: 8px;
+  color: #fff9ea;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.service-overlay-desc {
+  margin-top: 10px;
+  color: rgba(255, 244, 220, 0.74);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.service-overlay-status {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 244, 220, 0.7);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.service-overlay-status-detail {
+  color: rgba(255, 244, 220, 0.52);
+}
+
+.service-overlay-actions {
+  margin-top: 18px;
+}
+
+.service-overlay-btn {
+  min-width: 132px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #d0a152 0%, #f0deb4 100%);
+  color: #151821;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .service-overlay {
+    padding: 16px;
+  }
+
+  .service-overlay-panel {
+    padding: 22px 18px;
+    border-radius: 24px;
+  }
+
+  .service-overlay-title {
+    font-size: 24px;
+  }
+}

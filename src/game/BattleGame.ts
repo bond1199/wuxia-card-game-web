@@ -9,6 +9,7 @@ import { BattleScene } from './scenes/BattleScene'
 interface BattleUnit {
   id: number
   configId?: string  // 侠客配置ID（如 "hero_001"）
+  imagePath?: string
   heroId: number
   name: string
   hp: number
@@ -25,6 +26,7 @@ interface BattleUnit {
 interface BattleHandCard {
   id: number
   martialId: string  // 武功真实ID（如 "martial_001"）
+  imagePath?: string
   name: string
   cost: number
   desc: string
@@ -34,7 +36,7 @@ interface BattleHandCard {
 }
 
 export interface BattleData {
-  battleType?: 'pve' | 'pvp'
+  battleType?: 'pve' | 'pvp' | 'coop'
   onBattleEnd?: (result: 'win' | 'lose' | 'draw') => void
   onTurnSubmit?: (actions: any[]) => void
   playerUnits?: BattleUnit[]
@@ -43,11 +45,16 @@ export interface BattleData {
   maxRounds?: number
   round?: number
   turnTimeLeft?: number
+  playerCurrentNeili?: number
+  playerMaxNeili?: number
+  enemyCurrentNeili?: number
+  enemyMaxNeili?: number
 }
 
 export class BattleGame {
   private game: Phaser.Game | null = null
   private containerId: string
+  private resizeObserver: ResizeObserver | null = null
 
   constructor(containerId: string) {
     this.containerId = containerId
@@ -80,8 +87,7 @@ export class BattleGame {
       transparent: true,
       scene: [BattleScene],
       scale: {
-        mode: Phaser.Scale.FIT,
-        autoCenter: Phaser.Scale.CENTER_BOTH,
+        mode: Phaser.Scale.RESIZE,
         width,
         height,
       },
@@ -94,11 +100,37 @@ export class BattleGame {
       this.game.scene.start('BattleScene', battleData)
     }
 
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver((entries) => {
+        const nextEntry = entries[0]
+        if (!nextEntry || !this.game) return
+
+        const nextWidth = Math.max(1, Math.round(nextEntry.contentRect.width))
+        const nextHeight = Math.max(1, Math.round(nextEntry.contentRect.height))
+
+        if (
+          nextWidth === this.game.scale.width &&
+          nextHeight === this.game.scale.height
+        ) {
+          return
+        }
+
+        this.game.scale.resize(nextWidth, nextHeight)
+      })
+
+      this.resizeObserver.observe(container)
+    }
+
     return this.game
   }
 
   /** 销毁 Phaser 实例 */
   destroy() {
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect()
+      this.resizeObserver = null
+    }
+
     if (this.game) {
       this.game.destroy(true)
       this.game = null

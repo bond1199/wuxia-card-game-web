@@ -15,3 +15,14 @@ export function getBattleRoutePath(battle?: BattleState | null): string {
   const battleType = battle?.battleType || 'pve'
   return `/battle/${battleType}`
 }
+
+export function getBattleRoutePathForType(
+  battle: BattleState | null | undefined,
+  battleType: BattleState['battleType'],
+): string | null {
+  if (!isBattleInProgress(battle) || battle?.battleType !== battleType) {
+    return null
+  }
+
+  return getBattleRoutePath(battle)
+}

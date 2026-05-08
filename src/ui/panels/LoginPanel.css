@@ -1,413 +1,699 @@
-.login-panel {
+/* ============================================================
+ * LoginPanel.css — 水墨风登录页
+ *
+ * 设计语言：完全对齐主城（MainPanel）水墨风设计系统
+ * 配色：--ink-* / --gold-* / --paper-* 变量体系
+ * 背景：多层水墨山水（远山/中山/近山/雾气）
+ * ============================================================ */
+
+/* ════════════════════════════════════════════
+   1. 页面容器 + 背景层
+   ════════════════════════════════════════════ */
+
+.login-page {
+  position: relative;
   width: 100%;
   height: 100%;
-  position: relative;
+  min-height: 100dvh;
   overflow: hidden;
-  background: linear-gradient(180deg, #0a0a1a 0%, #1a1a3a 50%, #2a2a4a 100%);
+  isolation: isolate;
+
+  /* 水墨风底色 */
+  background:
+    linear-gradient(180deg,
+      #d4cfc4 0%,
+      #c4b8a8 10%,
+      #a89b88 22%,
+      #7a6d5e 42%,
+      #4a3f32 62%,
+      #2d241c 82%,
+      #1a1410 95%,
+      var(--ink-black) 100%
+    );
 }
 
-/* 背景场景 */
-.scene-bg {
+/* ── 多层山水背景（与主城 bg-city 同源但更简洁） ── */
+
+.login-bg {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
+  pointer-events: none;
   z-index: 0;
 }
 
-.moon {
-  position: absolute;
+/* 远山层 — 最淡最远 */
+.login-bg-far {
+  background:
+    radial-gradient(ellipse 120% 45% at 50% 52%, rgba(140,125,110,0.25) 0%, transparent 65%),
+    radial-gradient(ellipse 80% 35% at 25% 55%, rgba(120,105,90,0.18) 0%, transparent 55%),
+    radial-gradient(ellipse 80% 35% at 75% 54%, rgba(115,100,85,0.17) 0%, transparent 55%);
+  opacity: 0.7;
+}
+
+/* 中山层 */
+.login-bg-mid {
+  background:
+    radial-gradient(ellipse 100% 40% at 35% 58%, rgba(90,78,62,0.3) 0%, transparent 58%),
+    radial-gradient(ellipse 100% 40% at 68% 57%, rgba(85,73,58,0.28) 0%, transparent 58%);
+}
+
+/* 近山层 — 最深最近 */
+.login-bg-near {
+  background:
+    radial-gradient(ellipse 70% 30% at 20% 65%, rgba(60,50,38,0.4) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 30% at 82% 64%, rgba(56,46,34,0.38) 0%, transparent 55%);
+}
+
+/* 雾气/水面反射层 */
+.login-bg-mist {
+  background:
+    linear-gradient(180deg, transparent 58%, rgba(74,90,100,0.06) 68%, rgba(60,76,86,0.10) 82%, transparent 98%),
+    linear-gradient(180deg, transparent 72%, rgba(10,8,6,0.7) 100%);
+}
+
+/* ── 飞鸟剪影位置调整（登录页偏左上） ── */
+.login-page .birds-deco {
   top: 8%;
-  right: 10%;
-  width: 60px;
-  height: 60px;
-  background: radial-gradient(circle at 30% 30%, #fffde8 0%, #f5e6a3 50%, #d4c47a 100%);
-  border-radius: 50%;
-  box-shadow: 0 0 60px rgba(255, 253, 232, 0.5), 0 0 120px rgba(255, 253, 232, 0.3);
-  animation: moonGlow 4s ease-in-out infinite;
+  left: 8%;
 }
 
-@keyframes moonGlow {
-  0%, 100% { box-shadow: 0 0 60px rgba(255, 253, 232, 0.5), 0 0 120px rgba(255, 253, 232, 0.3); }
-  50% { box-shadow: 0 0 80px rgba(255, 253, 232, 0.6), 0 0 150px rgba(255, 253, 232, 0.4); }
-}
-
-.stars {
+/* ── 环境光粒子 ── */
+.login-particles {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 50%;
-}
-
-.star {
-  position: absolute;
-  width: 2px;
-  height: 2px;
-  background: #fff;
-  border-radius: 50%;
-  animation: twinkle 2s ease-in-out infinite;
-}
-
-@keyframes twinkle {
-  0%, 100% { opacity: 0.3; }
-  50% { opacity: 1; }
-}
-
-.mountains {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 40%;
-}
-
-.mountain {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-}
-
-.mountain-1 {
-  height: 100%;
-  background: linear-gradient(180deg, #1a1a2e 0%, #0f0f1e 100%);
-  clip-path: polygon(0% 100%, 15% 60%, 30% 80%, 45% 45%, 60% 70%, 75% 40%, 90% 65%, 100% 50%, 100% 100%);
-}
-
-.mountain-2 {
-  height: 80%;
-  background: linear-gradient(180deg, #252540 0%, #151525 100%);
-  clip-path: polygon(0% 100%, 10% 70%, 25% 85%, 40% 55%, 55% 75%, 70% 50%, 85% 70%, 100% 45%, 100% 100%);
-}
-
-.mountain-3 {
-  height: 60%;
-  background: linear-gradient(180deg, #303050 0%, #202030 100%);
-  clip-path: polygon(0% 100%, 20% 75%, 35% 90%, 50% 60%, 65% 80%, 80% 55%, 100% 70%, 100% 100%);
-}
-
-/* 飘落粒子 */
-.particles {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
+  inset: 0;
   pointer-events: none;
-}
-
-.particle {
-  position: absolute;
-  width: 4px;
-  height: 4px;
-  background: radial-gradient(circle, rgba(212, 168, 67, 0.8) 0%, transparent 70%);
-  border-radius: 50%;
-  animation: fall linear infinite;
-}
-
-@keyframes fall {
-  0% { transform: translateY(-10px); opacity: 0; }
-  10% { opacity: 1; }
-  90% { opacity: 1; }
-  100% { transform: translateY(100vh); opacity: 0; }
-}
-
-/* 主容器 */
-.container {
-  position: relative;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 100%;
-  padding: 40px 20px;
-}
-
-/* 侠客展示卡片 */
-.hero-showcase {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  margin-top: 20px;
-}
-
-.hero-card {
-  position: relative;
-  width: 280px;
-  background: linear-gradient(180deg, rgba(30, 30, 50, 0.9) 0%, rgba(20, 20, 40, 0.95) 100%);
-  border-radius: 16px;
-  border: 3px solid var(--color-gold);
+  z-index: 1;
   overflow: hidden;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(212, 168, 67, 0.2);
-  animation: cardFloat 3s ease-in-out infinite;
 }
-
-.hero-card.quality-legendary {
-  border-color: var(--quality-legendary);
-}
-
-.hero-card.quality-epic {
-  border-color: var(--quality-epic);
-}
-
-@keyframes cardFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-
-.quality-badge {
+.lp-particle {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-  border-style: solid;
-  border-width: 50px 50px 0 0;
-  border-color: var(--quality-legendary) transparent transparent transparent;
+  left: var(--lp-x);
+  top: var(--lp-y);
+  width: var(--lp-size);
+  height: var(--lp-size);
+  border-radius: 50%;
+  background: rgba(232,212,139,0.5);
+  box-shadow: 0 0 8px rgba(201,162,39,0.25);
+  animation: lp-drift 6s ease-in-out infinite;
+  animation-delay: var(--lp-delay);
+}
+@keyframes lp-drift {
+  0% { opacity: 0; transform: translateY(0) scale(0); }
+  20% { opacity: 0.7; transform: translateY(-16px) scale(1.15); }
+  60% { opacity: 0.35; transform: translateY(-40px) scale(0.6); }
+  100% { opacity: 0; transform: translateY(-60px) scale(0); }
 }
 
-.quality-epic .quality-badge {
-  border-color: var(--quality-epic) transparent transparent transparent;
-}
 
-.quality-text {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  font-size: 12px;
-  font-weight: bold;
-  color: #fff;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
-}
+/* ════════════════════════════════════════════
+   2. 主内容区（居中布局）
+   ════════════════════════════════════════════ */
 
-.hero-avatar {
+.login-main {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(24px, 5vh, 48px) clamp(16px, 4vw, 32px);
+  padding-top: calc(env(safe-area-inset-top) + clamp(24px, 5vh, 48px));
+  padding-bottom: calc(env(safe-area-inset-bottom) + clamp(16px, 3vh, 32px));
+  min-height: 100%;
   width: 100%;
-  height: 200px;
-  background: linear-gradient(180deg, #2a2a4a 0%, #1a1a2e 100%);
+  max-width: 420px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+
+/* ════════════════════════════════════════════
+   3. 标题区（游戏名 + 副标题 + 分隔线）
+   ════════════════════════════════════════════ */
+
+.login-header {
+  text-align: center;
+  margin-bottom: clamp(20px, 4vh, 32px);
+  /* 标题区呼吸光效 */
+  position: relative;
+}
+
+/* 游戏标题 — 四字书法 */
+.login-title {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: clamp(6px, 1.5vw, 14px);
+  font-family: var(--font-brush);
+  font-size: clamp(28px, 8vw, 44px);
+  font-weight: 900;
+  color: var(--gold-ancient);
+  letter-spacing: 0.12em;
+  text-shadow:
+    0 2px 12px rgba(0,0,0,0.7),
+    0 0 28px rgba(201,162,39,0.25),
+    0 0 56px rgba(201,162,39,0.08);
+  line-height: 1.2;
+  margin: 0;
+  /* 每个字独立动画 */
 }
 
-.avatar-placeholder {
-  font-size: 60px;
+.title-char {
+  display: inline-block;
+  animation: title-char-enter 0.6s ease-out both;
+  /* 错开入场时间 */
+}
+.title-char:nth-child(1) { animation-delay: 0.05s; }
+.title-char:nth-child(2) { animation-delay: 0.2s; }
+.title-char:nth-child(3) { animation-delay: 0.35s; }
+.title-char:nth-child(4) { animation-delay: 0.5s; }
+
+@keyframes title-char-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.75);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
 }
 
-.hero-info {
-  padding: 16px;
-  text-align: center;
+/* 副标题 */
+.login-subtitle {
+  margin: clamp(8px, 1.5vh, 14px) 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(11px, 2.8vw, 14px);
+  color: var(--ink-light);
+  letter-spacing: 0.2em;
+  opacity: 0.8;
+  animation: fade-in-up 0.7s ease-out 0.65s both;
 }
 
-.hero-name {
-  font-size: 24px;
-  font-weight: bold;
-  color: var(--color-gold);
-  margin-bottom: 4px;
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.hero-title {
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.7);
-  margin-bottom: 12px;
-}
-
-.hero-stars {
-  display: flex;
-  justify-content: center;
-  gap: 4px;
-}
-
-.star-icon {
-  font-size: 18px;
-  color: var(--color-gold-light);
-}
-
-/* 切换指示器 */
-.hero-indicators {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 20px;
-}
-
-.indicator {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.3);
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.indicator.active {
-  width: 24px;
-  border-radius: 4px;
-  background: var(--color-gold);
-}
-
-/* 游戏标题 */
-.game-title {
-  text-align: center;
-  margin: 30px 0;
-}
-
-.title-main {
-  font-family: 'STKaiti', 'KaiTi', serif;
-  font-size: 36px;
-  font-weight: bold;
-  background: linear-gradient(180deg, var(--color-gold-light) 0%, var(--color-gold) 50%, var(--color-gold-dark) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  letter-spacing: 6px;
-}
-
-.title-sub {
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.5);
-  margin-top: 8px;
-  letter-spacing: 4px;
-}
-
-/* 登录按钮 */
-.login-section {
-  width: 100%;
-  max-width: 280px;
-  margin-bottom: 20px;
-}
-
-.login-btn {
-  width: 100%;
-  height: 50px;
-  background: linear-gradient(135deg, #07C160 0%, #06AD56 100%);
-  border: none;
-  border-radius: 25px;
-  color: #fff;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
+/* 品质色分隔线 */
+.login-divider {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  box-shadow: 0 4px 20px rgba(7, 193, 96, 0.4);
+  margin-top: clamp(10px, 2vh, 16px);
+  animation: fade-in-up 0.7s ease-out 0.8s both;
+}
+.divider-line {
+  width: clamp(36px, 10vw, 60px);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--gold-ancient) 50%,
+    transparent 100%
+  );
+  opacity: 0.4;
+}
+.divider-glyph {
+  font-size: clamp(11px, 2.5vw, 13px);
+  color: var(--gold-ancient);
+  opacity: 0.35;
+}
+
+
+/* ════════════════════════════════════════════
+   4. 登录表单面板（毛玻璃卡片）
+   ════════════════════════════════════════════ */
+
+.login-form {
+  width: 100%;
+  padding: clamp(20px, 4vw, 28px) clamp(18px, 4vw, 26px);
+  animation: form-enter 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+}
+
+@keyframes form-enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+
+/* ════════════════════════════════════════════
+   5. Tab 切换栏（验证码 / 密码 / 微信）
+   ════════════════════════════════════════════ */
+
+.login-tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: clamp(16px, 3vh, 24px);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: rgba(0,0,0,0.25);
+  border: 1px solid rgba(201,162,39,0.08);
+  padding: 3px;
+}
+
+.login-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: clamp(8px, 1.8vh, 11px) 0;
+  font-family: var(--font-body);
+  font-size: clamp(12px, 2.8vw, 14px);
+  font-weight: 500;
+  color: var(--ink-faint);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  white-space: nowrap;
+  position: relative;
+}
+
+.tab-icon {
+  font-size: 13px;
+  line-height: 1;
+  filter: grayscale(0.5) brightness(0.8);
+  transition: filter var(--transition-normal);
+}
+
+.login-tab:hover:not(.active) {
+  color: var(--paper-warm);
+  background: rgba(255,255,255,0.04);
+}
+.login-tab:hover:not(.active) .tab-icon {
+  filter: none;
+}
+
+.login-tab.active {
+  color: var(--paper-white);
+  background: linear-gradient(
+    180deg,
+    rgba(201,162,39,0.2) 0%,
+    rgba(201,162,39,0.08) 100%
+  );
+  box-shadow: 0 0 12px rgba(201,162,39,0.1), inset 0 1px 0 rgba(255,255,255,0.06);
+  font-weight: 600;
+}
+.login-tab.active .tab-icon {
+  filter: none;
+}
+
+
+/* ════════════════════════════════════════════
+   6. 输入框组件
+   ════════════════════════════════════════════ */
+
+.input-group {
+  margin-bottom: clamp(12px, 2.5vh, 18px);
+}
+
+.input-label {
+  display: block;
+  font-family: var(--font-body);
+  font-size: clamp(11px, 2.4vw, 13px);
+  font-weight: 600;
+  color: var(--ink-light);
+  margin-bottom: 6px;
+  letter-spacing: 0.04em;
+}
+
+/* 水墨输入框 */
+.ink-input {
+  width: 100%;
+  padding: clamp(10px, 2.2vh, 13px) clamp(12px, 3vw, 15px);
+  font-family: var(--font-body);
+  font-size: clamp(14px, 3.5vw, 16px);
+  color: var(--paper-white);
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(201,162,39,0.12);
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition: all var(--transition-fast);
+  box-sizing: border-box;
+  -webkit-appearance: none;
+}
+
+.ink-input::placeholder {
+  color: var(--ink-faint);
+  opacity: 0.45;
+}
+
+.ink-input:focus {
+  border-color: var(--gold-ancient);
+  box-shadow:
+    0 0 0 2px rgba(201,162,39,0.1),
+    0 0 16px rgba(201,162,39,0.08);
+  background: rgba(0,0,0,0.4);
+}
+
+/* 带按钮的输入框组合（验证码） */
+.input-with-btn {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.input-with-btn .flex-1 { flex:  1; }
+
+/* 验证码按钮 */
+.sms-code-btn {
+  flex-shrink: 0;
+  padding: 0 clamp(10px, 2.5vw, 14px);
+  font-family: var(--font-body);
+  font-size: clamp(11px, 2.5vw, 13px);
+  font-weight: 500;
+  color: var(--gold-light);
+  background: rgba(201,162,39,0.1);
+  border: 1px solid rgba(201,162,39,0.25);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+}
+
+.sms-code-btn:hover:not(.cooldown):not(:disabled) {
+  background: rgba(201,162,39,0.18);
+  border-color: rgba(201,162,39,0.4);
+  box-shadow: 0 0 10px rgba(201,162,39,0.12);
+}
+.sms-code-btn:active:not(.cooldown):not(:disabled) {
+  transform: scale(0.96);
+}
+.sms-code-btn.cooldown,
+.sms-code-btn:disabled {
+  color: var(--ink-mid);
+  background: transparent;
+  border-color: rgba(255,255,255,0.06);
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+
+/* ════════════════════════════════════════════
+   7. 提交按钮（复用 seal-btn-ink + 自定义增强）
+   ════════════════════════════════════════════ */
+
+.login-submit {
+  width: 100%;
+  padding: clamp(12px, 2.5vh, 15px) 0;
+  margin-top: clamp(6px, 1.5vh, 12px);
+  font-family: var(--font-brush);
+  font-size: clamp(15px, 3.5vw, 17px);
+  letter-spacing: 0.3em;
+  border-radius: var(--radius-md);
+  position: relative;
+  overflow: hidden;
   transition: all 0.3s ease;
 }
 
-.login-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 30px rgba(7, 193, 96, 0.5);
+.login-submit:hover:not(:disabled):not(.submitting) {
+  transform: translateY(-1px);
+  box-shadow:
+    0 6px 28px rgba(194,58,58,0.4),
+    0 0 40px rgba(194,58,58,0.15),
+    inset 0 1px 0 rgba(255,255,255,0.12);
 }
-
-.login-btn:disabled {
-  opacity: 0.7;
+.login-submit:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+.login-submit.submitting {
+  opacity: 0.85;
+  cursor: wait;
+}
+.login-submit:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
-.wechat-icon {
-  width: 24px;
-  height: 24px;
+/* 微信提交按钮变体（绿色调） */
+.wechat-submit {
+  background: linear-gradient(135deg, rgba(61,122,95,0.92) 0%, rgba(45,90,68,0.92) 100%) !important;
+  border-color: rgba(126,179,145,0.3) !important;
+  box-shadow: 0 4px 20px rgba(61,122,95,0.35), inset 0 1px 0 rgba(255,255,255,0.1) !important;
+}
+.wechat-submit:hover:not(:disabled) {
+  box-shadow:
+    0 6px 28px rgba(61,122,95,0.4),
+    0 0 40px rgba(61,122,95,0.15),
+    inset 0 1px 0 rgba(255,255,255,0.12) !important;
 }
 
-/* 手机号登录按钮 */
-.phone-btn {
-  margin-top: 12px;
-  background: linear-gradient(135deg, #4A90D9 0%, #357ABD 100%);
-  box-shadow: 0 4px 20px rgba(74, 144, 217, 0.4);
+/* 加载中状态 */
+.btn-loading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.25);
+  border-top-color: var(--paper-white);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  vertical-align: middle;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
-.phone-btn:hover:not(:disabled) {
-  box-shadow: 0 6px 30px rgba(74, 144, 217, 0.5);
-}
 
-.phone-icon {
-  font-size: 18px;
-}
+/* ════════════════════════════════════════════
+   8. 微信登录内容
+   ════════════════════════════════════════════ */
 
-/* 手机号登录表单 */
-.phone-login-form {
-  width: 100%;
+.wechat-login-content {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  align-items: center;
+  padding: clamp(16px, 3vh, 24px) 0 4px;
 }
 
-.form-title {
-  font-size: 18px;
-  font-weight: bold;
-  color: #fff;
+.wechat-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: clamp(14px, 2.5vh, 20px);
+}
+
+.wechat-icon-large {
+  font-size: clamp(40px, 10vw, 56px);
+  line-height: 1;
+  opacity: 0.7;
+  animation: wechat-bounce 2s ease-in-out infinite;
+}
+
+@keyframes wechat-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.wechat-hint {
+  font-family: var(--font-body);
+  font-size: clamp(12px, 2.8vw, 14px);
+  color: var(--ink-light);
+  margin: 0;
+}
+
+.wechat-note {
+  font-family: var(--font-body);
+  font-size: clamp(10px, 2.2vw, 11px);
+  color: var(--ink-mid);
+  margin: clamp(10px, 2vh, 14px) 0 0;
+  opacity: 0.65;
   text-align: center;
-  margin-bottom: 8px;
 }
 
-.form-input-group {
-  width: 100%;
-}
 
-.form-input {
-  width: 100%;
-  height: 44px;
-  padding: 0 16px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 22px;
-  color: #fff;
-  font-size: 14px;
-  outline: none;
-  transition: all 0.3s ease;
-}
+/* ════════════════════════════════════════════
+   9. 协议链接 + 页脚
+   ════════════════════════════════════════════ */
 
-.form-input::placeholder {
-  color: rgba(255, 255, 255, 0.4);
-}
-
-.form-input:focus {
-  border-color: #4A90D9;
-  background: rgba(255, 255, 255, 0.15);
-}
-
-.phone-submit-btn {
-  margin-top: 8px;
-  background: linear-gradient(135deg, #4A90D9 0%, #357ABD 100%);
-  box-shadow: 0 4px 20px rgba(74, 144, 217, 0.4);
-}
-
-.phone-submit-btn:hover:not(:disabled) {
-  box-shadow: 0 6px 30px rgba(74, 144, 217, 0.5);
-}
-
-.back-btn {
-  width: 100%;
-  height: 40px;
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 20px;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  margin-top: 8px;
-}
-
-.back-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.5);
-  color: #fff;
-}
-
-/* 底部信息 */
-.footer-info {
+.login-agreement {
   text-align: center;
-  color: rgba(255, 255, 255, 0.4);
-  font-size: 12px;
+  margin-top: clamp(12px, 2vh, 16px);
+  font-family: var(--font-body);
+  font-size: clamp(9px, 2vw, 10.5px);
+  color: var(--ink-mid);
+  opacity: 0.55;
+  line-height: 1.5;
 }
 
-.footer-info a {
-  color: rgba(212, 168, 67, 0.6);
+.link-gold {
+  color: var(--gold-light);
   text-decoration: none;
+  transition: all var(--transition-fast);
+}
+.link-gold:hover {
+  color: var(--paper-white);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 页脚版本信息 */
+.login-footer {
+  margin-top: clamp(16px, 3vh, 24px);
+  text-align: center;
+  animation: fade-in-up 0.7s ease-out 1s both;
+}
+
+.version-tag {
+  display: inline-block;
+  font-family: var(--font-serif);
+  font-size: 10px;
+  color: var(--ink-mid);
+  opacity: 0.3;
+  letter-spacing: 0.06em;
+  padding: 3px 10px;
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 999px;
+}
+
+
+/* ════════════════════════════════════════════
+   10. 响应式适配
+   ════════════════════════════════════════════ */
+
+/* 小屏手机 (< 380px) */
+@media (max-width: 379px) {
+  .login-main {
+    max-width: 100%;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .login-form {
+    padding: 16px 14px;
+  }
+
+  .login-tabs {
+    gap: 2px;
+  }
+
+  .login-tab {
+    font-size: 11px;
+    padding: 7px 4px;
+    gap: 2px;
+  }
+
+  .tab-icon {
+    font-size: 11px;
+  }
+
+  .login-title {
+    font-size: 26px;
+    gap: 6px;
+  }
+}
+
+/* 超小屏横屏（如 SE 横屏） */
+@media (max-height: 520px) and (orientation: landscape) {
+  .login-main {
+    justify-content: flex-start;
+    padding-top: calc(env(safe-area-inset-top) + 16px);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .login-header {
+    margin-bottom: 12px;
+  }
+
+  .login-subtitle {
+    display: none;
+  }
+
+  .login-divider {
+    margin-top: 6px;
+  }
+
+  .login-form {
+    padding: 14px 18px;
+  }
+
+  .input-group {
+    margin-bottom: 8px;
+  }
+}
+
+/* 大屏平板/桌面 (> 768px)：居中展示 + 最大宽度限制 */
+@media (min-width: 768px) {
+  .login-page::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: radial-gradient(
+      ellipse 50% 60% at 50% 45%,
+      rgba(201,162,39,0.03) 0%,
+      transparent 60%
+    );
+    pointer-events: none;
+  }
+
+  .login-main {
+    max-width: 400px;
+  }
+
+  .login-form {
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(201,162,39,0.15);
+  }
+}
+
+/* 安全区域适配（iPhone 刘海/底部横条） */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .login-main {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}
+
+
+/* ════════════════════════════════════════════
+   11. 无障碍 & 减弱动效
+   ════════════════════════════════════════════ */
+
+/* 焦点可见性 */
+.login-tab:focus-visible,
+.ink-input:focus-visible,
+.sms-code-btn:focus-visible,
+.login-submit:focus-visible {
+  outline: 2px solid var(--gold-ancient);
+  outline-offset: 2px;
+}
+
+/* 减少动画偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .title-char,
+  .login-form,
+  .login-subtitle,
+  .login-divider,
+  .wechat-icon-large,
+  .login-footer,
+  .lp-particle {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .spinner {
+    animation-duration: 1.5s;
+  }
 }

@@ -142,6 +142,8 @@ export default function PvpPanel() {
   const [activeTab, setActiveTab] = useState<'match' | 'rank'>('match')
   const [rankList, setRankList] = useState<RankPlayer[]>([])
   const [playerRank, setPlayerRank] = useState<number>(0)
+  const [playerScore, setPlayerScore] = useState<number>(0)
+  const [playerBestScore, setPlayerBestScore] = useState<number>(0)
   const [isConnecting, setIsConnecting] = useState(false)
   
   // 匹配超时计时器
@@ -150,11 +152,6 @@ export default function PvpPanel() {
 
   // 使用 ref 跟踪匹配状态，避免闭包问题
   const isMatchedRef = useRef(false)
-  
-  // 玩家段位数据（从后端获取或使用默认值）
-  const playerScore = 2150
-  const playerTier = RANK_TIERS[2] // 黄金
-  const playerStars = 2150
 
   // 获取玩家段位
   const getPlayerTier = (score: number): RankTier => {
@@ -286,7 +283,7 @@ export default function PvpPanel() {
     }).catch((err) => {
       console.error('[PVP] 匹配请求发送失败:', err)
       setIsMatching(false)
-      alert('匹配请求发送失败，请重试')
+      alert('论剑传讯失败，请重试')
     })
   }, [player, isMatching, formation, heroes, playerScore, token, connectionState, clearMatchTimeout])
 
@@ -380,6 +377,22 @@ export default function PvpPanel() {
     }
   }, [navigate, matchedRoom, clearMatchTimeout])
 
+  // 获取玩家自己的 PVP 排名与积分
+  useEffect(() => {
+    if (!_hydrated || !isLoggedIn) return
+
+    rankApi.getPlayerRank('pvp').then((res: any) => {
+      if (res.code === 0 && res.data) {
+        const nextScore = Number(res.data.score ?? res.data.pvp_score ?? 0)
+        setPlayerRank(Number(res.data.rank ?? 0))
+        setPlayerScore(nextScore)
+        setPlayerBestScore(Number(res.data.best_score ?? res.data.highest_score ?? nextScore))
+      }
+    }).catch((error) => {
+      console.error('[PVP] 获取玩家排名失败:', error)
+    })
+  }, [_hydrated, isLoggedIn])
+
   // 加载阵容数据 - 从后端获取最新阵容
   useEffect(() => {
     if (!_hydrated || !isLoggedIn || !token) return
@@ -422,12 +435,7 @@ export default function PvpPanel() {
           setRankList(list)
         }
       }).catch(() => {
-        // 失败时使用 mock 数据
-        setRankList([
-          { player_id: '1', name: '江湖传奇', avatar: '🦁', score: 9800, rank: 1, tier: 6 },
-          { player_id: '2', name: '少林寺主持', avatar: '🙏', score: 8500, rank: 2, tier: 6 },
-          { player_id: '3', name: '华山论剑', avatar: '⚔️', score: 7200, rank: 3, tier: 5 },
-        ])
+        setRankList([])
       })
     }
   }, [activeTab, _hydrated, isLoggedIn])
@@ -485,7 +493,7 @@ export default function PvpPanel() {
                 </div>
                 <div className="info-item">
                   <span className="info-label">历史最高</span>
-                  <span className="info-value">{currentTier.icon} {currentTier.name}</span>
+                  <span className="info-value">{getPlayerTier(playerBestScore || playerScore).icon} {getPlayerTier(playerBestScore || playerScore).name}</span>
                 </div>
               </div>
               
@@ -511,7 +519,7 @@ export default function PvpPanel() {
               <div className="opponent-header">匹配到对手</div>
               <div className="opponent-info">
                 <div className="opponent-avatar">🥷</div>
-                <div className="opponent-name">江湖高手</div>
+                <div className="opponent-name">{matchedRoom.opponent_name || `对手 ${matchedRoom.opponent_id.slice(0, 6)}`}</div>
                 <div className="opponent-tier">
                   {getPlayerTier(matchedRoom.opponent_rank).icon} {getPlayerTier(matchedRoom.opponent_rank).name}
                 </div>

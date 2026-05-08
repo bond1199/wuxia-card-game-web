@@ -1,10 +1,21 @@
 /**
  * 抽卡面板 - 侠客池/武功池
  */
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useGameStore } from '../../store/gameStore'
 import { gachaApi } from '../../net/api'
+import { loadHeroConfigs, type HeroConfig } from '../../config/heroConfig'
+import { loadMartialConfigs, type MartialConfig } from '../../config/martialConfig'
+import {
+  getGachaSkipPreference,
+  getHasSeenGachaCeremony,
+  markGachaCeremonySeen,
+  orderGachaResultsForReveal,
+  resolveGachaResultImagePath,
+  setGachaSkipPreference,
+  shouldPlayGachaCeremony,
+} from './gachaPanelState'
 import './GachaPanel.css'
 
 // 品质名称映射
@@ -15,12 +26,24 @@ const QUALITY_NAMES: Record<string, string> = {
   common: '普通',
 }
 
+type GachaQuality = 'legendary' | 'epic' | 'rare' | 'common'
+type GachaPhase = 'idle' | 'requesting' | 'ceremony' | 'result'
+
 interface GachaResult {
-  id: number
+  id: string | number
   name: string
-  quality: 'legendary' | 'epic' | 'rare' | 'common'
+  quality: GachaQuality
   type: 'hero' | 'martial'
   isNew?: boolean
+  imagePath?: string
+}
+
+const normalizeQuality = (quality: unknown): GachaQuality => {
+  const value = String(quality || '').toUpperCase()
+  if (value === 'UR' || value === 'SSR' || value === 'LEGENDARY' || value === 'DIVINE') return 'legendary'
+  if (value === 'SR' || value === 'EPIC') return 'epic'
+  if (value === 'R' || value === 'RARE' || value === 'SUPERB') return 'rare'
+  return 'common'
 }
 
 // 模拟抽卡结果（API 失败时使用）
@@ -44,16 +67,54 @@ export default function GachaPanel() {
   const navigate = useNavigate()
   const { player, setPlayer, gacha, setGachaPity, setHeroes, setMartials, addToast } = useGameStore()
   const [activePool, setActivePool] = useState<'hero' | 'martial'>('hero')
-  const [isPulling, setIsPulling] = useState(false)
-  const [showResult, setShowResult] = useState(false)
+  const [phase, setPhase] = useState<GachaPhase>('idle')
   const [results, setResults] = useState<GachaResult[]>([])
+  const [pityLimit, setPityLimit] = useState(gacha.pityLimit || 90)
+  const [hasSeenCeremony, setHasSeenCeremony] = useState(false)
+  const [skipCeremony, setSkipCeremony] = useState(false)
+  const [lastPullCount, setLastPullCount] = useState<1 | 10>(1)
+  const [heroConfigs, setHeroConfigs] = useState<HeroConfig[]>([])
+  const [martialConfigs, setMartialConfigs] = useState<MartialConfig[]>([])
+  const ceremonyTimerRef = useRef<number | null>(null)
   
   const pityCount = gacha.pityCount
-  const pityGuaranteed = gacha.pityCount >= gacha.pityLimit
+  const pityGuaranteed = gacha.pityCount >= pityLimit
+  const isBusy = phase === 'requesting' || phase === 'ceremony'
+  const showResult = phase === 'result'
 
-  const poolTitle = activePool === 'hero' ? '侠客池·风云际会' : '武功池·绝学出世'
+  const poolTitle = activePool === 'hero' ? '侠客池·群侠名册' : '武功池·武学秘卷'
   const singleCost = activePool === 'hero' ? 160 : 160
   const tenCost = activePool === 'hero' ? 1440 : 1440
+  const featuredName = activePool === 'hero' ? '群侠名册' : '武学秘卷'
+  const featuredSub = activePool === 'hero' ? '一帖入册，群豪赴约' : '秘卷开封，绝学现世'
+  const ceremonyTitle = activePool === 'hero' ? '名帖入册' : '秘卷启封'
+
+  useEffect(() => {
+    setHasSeenCeremony(getHasSeenGachaCeremony())
+    setSkipCeremony(getGachaSkipPreference())
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+
+    Promise.all([loadHeroConfigs(), loadMartialConfigs()]).then(([loadedHeroes, loadedMartials]) => {
+      if (cancelled) return
+      setHeroConfigs(loadedHeroes)
+      setMartialConfigs(loadedMartials)
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (ceremonyTimerRef.current !== null) {
+        window.clearTimeout(ceremonyTimerRef.current)
+      }
+    }
+  }, [])
 
   // 获取保底进度
   useEffect(() => {
@@ -61,7 +122,9 @@ export default function GachaPanel() {
       try {
         const res: any = await gachaApi.getPity(activePool)
         if (res.code === 0 && res.data) {
-          setGachaPity(res.data.pity_count || 0)
+          const basePool = activePool === 'martial' ? 'martial' : 'hero'
+          setGachaPity(Number(res.data[`${basePool}_pity`] ?? 0))
+          setPityLimit(Number(res.data[`${basePool}_hard`] ?? gacha.pityLimit ?? 90))
         }
       } catch (err) {
         console.error('获取保底进度失败:', err)
@@ -70,70 +133,105 @@ export default function GachaPanel() {
     loadPity()
   }, [activePool, setGachaPity])
 
+  const revealResults = (nextResults: GachaResult[], count: 1 | 10) => {
+    const orderedResults = orderGachaResultsForReveal(nextResults)
+    const shouldPlay = shouldPlayGachaCeremony({
+      hasSeenCeremony,
+      skipPreferred: skipCeremony,
+    })
+
+    setResults(orderedResults)
+    setLastPullCount(count)
+
+    if (!shouldPlay) {
+      setPhase('result')
+      return
+    }
+
+    setPhase('ceremony')
+    ceremonyTimerRef.current = window.setTimeout(() => {
+      finishCeremony()
+    }, count === 10 ? 3200 : 2400)
+  }
+
+  const finishCeremony = () => {
+    if (ceremonyTimerRef.current !== null) {
+      window.clearTimeout(ceremonyTimerRef.current)
+      ceremonyTimerRef.current = null
+    }
+
+    markGachaCeremonySeen()
+    setHasSeenCeremony(true)
+    setPhase('result')
+  }
+
+  const handleSkipPreferenceChange = () => {
+    const nextValue = !skipCeremony
+    setSkipCeremony(nextValue)
+    setGachaSkipPreference(undefined, nextValue)
+  }
+
   const handlePull = async (count: 1 | 10) => {
-    if (isPulling) return
+    if (isBusy) return
     
-    // 检查钻石是否足够
+    // 检查玉珏是否足够
     const cost = count === 1 ? singleCost : tenCost
     if ((player?.diamond || 0) < cost) {
-      addToast({ message: '钻石不足，请前往商店购买', type: 'warning' })
+      addToast({ message: '玉珏不足，请前往商店购买', type: 'warning' })
       return
     }
     
-    setIsPulling(true)
+    setPhase('requesting')
 
     try {
-      // 调用真实抽卡 API
       const res: any = await gachaApi.pull(activePool, count)
       
       if (res.code === 0 && res.data) {
-        // 转换后端数据格式
-        const gachaResults: GachaResult[] = (res.data.rewards || []).map((item: any) => ({
-          id: item.id,
+        const gachaResults: GachaResult[] = (res.data.results || []).map((item: any) => ({
+          id: item.config_id || item.id,
           name: item.name,
-          quality: item.quality,
-          type: item.type,
-          isNew: item.is_new
+          quality: normalizeQuality(item.quality),
+          type: activePool === 'martial' ? 'martial' : 'hero',
+          isNew: item.is_new,
+          imagePath: resolveGachaResultImagePath(
+            { ...item, type: activePool === 'martial' ? 'martial' : 'hero' },
+            { heroes: heroConfigs, martials: martialConfigs },
+          ),
         }))
-        setResults(gachaResults)
         
-        // 更新保底计数
-        setGachaPity(res.data.pity_count || 0)
+        setGachaPity(Number(res.data.new_pity ?? 0))
         
-        // 更新玩家资源
         if (res.data.player) {
           setPlayer(res.data.player)
         }
         
-        // 更新侠客/武功列表
         if (res.data.heroes) setHeroes(res.data.heroes)
         if (res.data.martials) setMartials(res.data.martials)
         
-        // 提示获得传说
         const hasLegendary = gachaResults.some(r => r.quality === 'legendary')
         if (hasLegendary) {
-          addToast({ message: '恭喜获得传说侠客！', type: 'success', duration: 3000 })
+          addToast({ message: activePool === 'hero' ? '传说侠客入册！' : '传说绝学现世！', type: 'success', duration: 3000 })
         }
+
+        revealResults(gachaResults, count)
       } else {
-        // API 返回错误
-        addToast({ message: res.msg || '抽卡失败', type: 'error' })
-        setIsPulling(false)
+        addToast({ message: res.message || res.msg || '寻访失败', type: 'error' })
+        setPhase('idle')
         return
       }
     } catch (error) {
-      // API 调用失败，使用 mock 数据（开发模式）
-      console.error('抽卡失败，使用模拟数据:', error)
-      const mockResult = count === 1 ? MOCK_RESULTS[0] : MOCK_RESULTS[1]
-      setResults(mockResult)
+      console.error('寻访失败，使用模拟数据:', error)
+      const mockResult = (count === 1 ? MOCK_RESULTS[0] : MOCK_RESULTS[1]).map((item) => ({
+        ...item,
+        imagePath: resolveGachaResultImagePath(item, { heroes: heroConfigs, martials: martialConfigs }),
+      }))
       setGachaPity(pityCount + count)
+      revealResults(mockResult, count)
     }
-
-    setIsPulling(false)
-    setShowResult(true)
   }
 
   const handleCloseResult = () => {
-    setShowResult(false)
+    setPhase('idle')
     setResults([])
   }
 
@@ -146,7 +244,7 @@ export default function GachaPanel() {
           <span className="header-title">{poolTitle}</span>
         </div>
         <div className="currency">
-          <span className="currency-icon">💎</span>
+          <span className="currency-icon">玉</span>
           <span className="currency-value">{player?.diamond ?? 0}</span>
         </div>
       </div>
@@ -155,51 +253,50 @@ export default function GachaPanel() {
       <div className="pool-tabs">
         <div
           className={`pool-tab ${activePool === 'hero' ? 'active' : ''}`}
-          onClick={() => setActivePool('hero')}
+          onClick={() => !isBusy && setActivePool('hero')}
         >
           侠客池
         </div>
         <div
           className={`pool-tab ${activePool === 'martial' ? 'active' : ''}`}
-          onClick={() => setActivePool('martial')}
+          onClick={() => !isBusy && setActivePool('martial')}
         >
           武功池
         </div>
       </div>
 
-      {/* Banner 区域 */}
-      <div className="gacha-banner">
-        <div className="banner-glow" />
-        <div className="banner-content">
-          <div className="banner-quality">传说概率UP</div>
-          <div className="banner-featured">
-            {activePool === 'hero' ? '令狐冲' : '独孤九剑'}
-          </div>
-          <div className="banner-sub">
-            {activePool === 'hero'
-              ? '华山派大弟子，独孤九剑传人'
-              : '天下武学，唯快不破'}
+      <div className={`gacha-scroll-stage ${activePool}`}>
+        <div className="scroll-aura" />
+        <div className="scroll-ribbon left" />
+        <div className="scroll-ribbon right" />
+        <div className="scroll-sheet">
+          <div className="scroll-seal">{activePool === 'hero' ? '侠' : '武'}</div>
+          <div className="scroll-kicker">招贤纳士</div>
+          <div className="scroll-title">{featuredName}</div>
+          <div className="scroll-subtitle">{featuredSub}</div>
+          <div className="scroll-featured">
+            <span>{activePool === 'hero' ? '令狐冲' : '独孤九剑'}</span>
+            <small>{activePool === 'hero' ? '概率提升' : '绝学现世'}</small>
           </div>
         </div>
       </div>
 
-      {/* 保底进度 */}
       <div className="pity-section">
         <div className="pity-header">
           <span>保底进度</span>
           <span className="pity-count">
-            {pityCount}/90
-            {pityGuaranteed && <span className="pity-guaranteed">即将触发保底!</span>}
+            {pityCount}/{pityLimit}
+            {pityGuaranteed && <span className="pity-guaranteed">保底将至</span>}
           </span>
         </div>
         <div className="pity-bar">
           <div
             className="pity-fill"
-            style={{ width: `${Math.min(100, (pityCount / 90) * 100)}%` }}
+            style={{ width: `${Math.min(100, (pityCount / pityLimit) * 100)}%` }}
           />
           <div
             className={`pity-marker ${pityCount >= 70 ? 'active' : ''}`}
-            style={{ left: `${(70 / 90) * 100}%` }}
+            style={{ left: `${Math.min(100, (70 / pityLimit) * 100)}%` }}
           />
         </div>
         <div className="pity-info">
@@ -207,42 +304,72 @@ export default function GachaPanel() {
         </div>
       </div>
 
-      {/* 抽卡按钮 */}
+      <div className="gacha-skip-row">
+        {hasSeenCeremony ? (
+          <label className="skip-toggle">
+            <input type="checkbox" checked={skipCeremony} onChange={handleSkipPreferenceChange} />
+            <span />
+            略过演出
+          </label>
+        ) : (
+          <div className="first-ceremony-note">初次寻访需观礼</div>
+        )}
+      </div>
+
       <div className="gacha-actions">
         <button
           className="gacha-btn single"
           onClick={() => handlePull(1)}
-          disabled={isPulling}
+          disabled={isBusy}
         >
-          <div className="btn-label">单抽</div>
-          <div className="btn-cost">💎 {singleCost}</div>
+          <div className="btn-label">访贤一次</div>
+          <div className="btn-cost">玉珏 {singleCost}</div>
         </button>
         <button
           className="gacha-btn ten"
           onClick={() => handlePull(10)}
-          disabled={isPulling}
+          disabled={isBusy}
         >
-          <div className="btn-label">十连抽</div>
-          <div className="btn-cost">💎 {tenCost}</div>
+          <div className="btn-label">十帖同邀</div>
+          <div className="btn-cost">玉珏 {tenCost}</div>
         </button>
       </div>
 
-      {/* 抽卡动画 */}
-      {isPulling && (
-        <div className="pulling-overlay">
-          <div className="pulling-animation">
-            <div className="pulling-circle" />
-            <div className="pulling-text">召唤中...</div>
+      {phase === 'requesting' && (
+        <div className="pulling-overlay requesting">
+          <div className="requesting-card">
+            <div className="requesting-brush" />
+            <div className="pulling-text">递送名帖...</div>
           </div>
         </div>
       )}
 
-      {/* 抽卡结果 */}
+      {phase === 'ceremony' && (
+        <div className={`pulling-overlay ceremony count-${lastPullCount}`}>
+          <div className="ceremony-stage">
+            <div className="ceremony-scroll">
+              <div className="ceremony-ink" />
+              <div className="ceremony-title">{ceremonyTitle}</div>
+              <div className="ceremony-subtitle">{lastPullCount === 10 ? '十帖同开' : '一帖入册'}</div>
+            </div>
+            <div className="slip-field">
+              {Array.from({ length: lastPullCount === 10 ? 10 : 5 }).map((_, index) => (
+                <span key={index} style={{ animationDelay: `${index * 0.12}s` }} />
+              ))}
+            </div>
+            <div className="ceremony-flash" />
+            <button className="ceremony-skip" type="button" onClick={finishCeremony}>
+              略过
+            </button>
+          </div>
+        </div>
+      )}
+
       {showResult && (
         <div className="result-overlay" onClick={handleCloseResult}>
           <div className="result-content" onClick={e => e.stopPropagation()}>
             <div className="result-title">
-              {results.length === 1 ? '召唤结果' : '十连结果'}
+              {results.length === 1 ? '名帖揭晓' : '群英入册'}
             </div>
             <div className={`result-grid ${results.length === 1 ? 'single' : 'multi'}`}>
               {results.map((item, i) => (
@@ -252,11 +379,14 @@ export default function GachaPanel() {
                   style={{ animationDelay: `${i * 0.1}s` }}
                 >
                   <div className="card-quality">{QUALITY_NAMES[item.quality]}</div>
-                  <div className="card-icon">
-                    {item.type === 'hero' ? '👤' : '📜'}
+                  <div className={`card-portrait ${item.type}`}>
+                    {item.imagePath ? (
+                      <img src={`/images/${item.imagePath}`} alt={item.name} onError={(event) => { event.currentTarget.style.display = 'none' }} />
+                    ) : null}
+                    <span>{item.type === 'hero' ? '侠' : '武'}</span>
                   </div>
                   <div className="card-name">{item.name}</div>
-                  {item.isNew && <div className="card-new">NEW</div>}
+                  {item.isNew && <div className="card-new">新得</div>}
                 </div>
               ))}
             </div>

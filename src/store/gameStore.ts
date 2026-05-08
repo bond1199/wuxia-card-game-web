@@ -24,6 +24,16 @@ export interface Hero {
   exp: number
   expToNext?: number
   fragments?: number
+  levelUpCost?: unknown
+  level_up_cost?: unknown
+  upgradeCost?: unknown
+  upgrade_cost?: unknown
+  starUpCost?: unknown
+  star_up_cost?: unknown
+  nextUpgrade?: unknown
+  next_upgrade?: unknown
+  nextStar?: unknown
+  next_star?: unknown
   // 属性（支持两种格式）
   hp?: number
   atk?: number
@@ -40,28 +50,47 @@ export interface Hero {
   equippedMartials?: string[]
   story?: string
   imagePath?: string
+  equippedSkinId?: string
   exclusiveMartialId?: string
   acupointOpened?: Record<string, number>
 }
 
 // 武功
 export interface Martial {
-  id: number
+  id: string | number
+  configId?: string
   name: string
-  type: 'internal' | 'external'
+  type: 'internal' | 'external' | 'instant_damage' | 'delayed_damage' | 'heal' | 'buff' | 'debuff'
   quality: Quality
+  qualityNum?: number
+  qualityName?: string
+  qualityColor?: string
+  level?: number
+  rank?: number
+  exp?: number
+  expToNext?: number
   stars: number
   owned: number
   effects: Record<string, number>
   skill: string
   desc: string
+  neiliCost?: number
+  neiliRecover?: number
+  imagePath?: string
+  acupoints?: Array<{ id: string; name: string; attrType?: string; value?: number; valueUnit?: string }>
+  acupointOpened?: Record<string, boolean | number>
+  enlightened?: boolean
 }
 
 // 玩家（兼容后端返回的字段）
 export interface Player {
   id: string | number
   name: string
+  displayName?: string
   nickName?: string  // 后端返回 nick_name
+  avatar?: string
+  avatarType?: 'preset' | 'url'
+  title?: string
   level: number
   exp: number
   expToNext?: number  // 升级所需经验
@@ -70,12 +99,16 @@ export interface Player {
   gold: number
   stamina: number
   maxStamina: number
+  staminaRecoverAt?: number
+  lastNicknameChangeAt?: number
+  lastAvatarChangeAt?: number
+  nextProfileEditableAt?: number
   currentDeckId?: string
 }
 
 // 阵容
 export interface Formation {
-  slots: (number | null)[]
+  slots: (string | number | null)[]
   name: string
   martialAssignment?: Record<string, string[]> // 侠客ID -> 武功ID列表
 }
@@ -148,7 +181,7 @@ export interface Guild {
 
 // 活动与任务
 export interface DailyTask {
-  id: number
+  id: string | number
   type: 'battle' | 'collect' | 'social' | 'growth'
   name: string
   desc: string
@@ -172,6 +205,28 @@ export interface ActivityState {
   refreshTime: number
 }
 
+export interface MainlineStageProgress {
+  stageId: string
+  stars: number
+  cleared: boolean
+  clearCount: number
+  firstClearedAt?: number
+  lastClearedAt?: number
+}
+
+export interface DungeonState {
+  mainlineProgress: Record<string, MainlineStageProgress>
+  claimedChapterRewards: string[]
+  dailyProgress: Record<string, { clearCount: number; attemptsUsed: number; firstClearedAt?: number; lastClearedAt?: number }>
+  limitedProgress: Record<string, { clearCount: number; attemptsUsed: number; firstClearedAt?: number; lastClearedAt?: number }>
+  tower: {
+    currentFloor: number
+    highestFloor: number
+    totalStars: number
+  }
+  sweepRemaining: number
+}
+
 // 商店
 export interface ShopProduct {
   id: number
@@ -190,6 +245,10 @@ export interface BattleUnit {
   id: number
   instanceId?: string
   configId?: string
+  imagePath?: string
+  martials?: any[]
+  martialManifest?: any[]
+  isBoss?: boolean
   heroId: number
   name: string
   hp: number
@@ -206,6 +265,7 @@ export interface BattleHandCard {
   id: number
   martialId: string  // 武功配置ID
   ownerHeroId?: string
+  imagePath?: string
   name: string
   cost: number
   desc: string
@@ -224,6 +284,12 @@ export interface BattleState {
   isPlayerTurn: boolean
   turnTimeLeft: number
   turn?: number  // PVP 当前回合数
+  playerCurrentNeili: number
+  playerStartNeili: number
+  playerMaxNeili: number
+  enemyCurrentNeili: number
+  enemyStartNeili: number
+  enemyMaxNeili: number
   playerUnits: BattleUnit[]
   enemyUnits: BattleUnit[]
   handCards: BattleHandCard[]
@@ -237,6 +303,32 @@ export interface Toast {
   message: string
   type: 'success' | 'error' | 'info' | 'warning'
   duration?: number
+}
+
+export interface BackendServiceState {
+  apiReachable: boolean
+  lastApiError: string | null
+  lastApiFailureAt?: number
+}
+
+export type ChatChannel = 'world' | 'guild' | 'system'
+
+export interface ChatMessage {
+  id: string
+  channel: ChatChannel
+  target_id?: string
+  sender_id: string
+  sender_name: string
+  content: string
+  create_time: string
+}
+
+export interface ChatState {
+  activeChannel: ChatChannel
+  messagesByChannel: Record<ChatChannel, ChatMessage[]>
+  unreadByChannel: Record<ChatChannel, number>
+  loading: boolean
+  error: string | null
 }
 
 // ============ 游戏状态定义 ============
@@ -275,17 +367,24 @@ interface GameState {
   // 活动数据
   activity: ActivityState
 
+  // 副本数据
+  dungeon: DungeonState
+
   // 商店数据
   shopProducts: ShopProduct[]
 
   // 战斗数据
   battle: BattleState
 
+  // 聊天数据
+  chat: ChatState
+
   // UI状态
   currentPanel: string
   isLoading: boolean
   error: string | null
   toasts: Toast[]
+  backendService: BackendServiceState
 
   // ============ Actions ============
   // 登录相关 - player 参数可以是后端返回的原始数据
@@ -324,7 +423,15 @@ interface GameState {
   // 活动
   setSignIn: (signed: boolean, day: number) => void
   setDailyTasks: (tasks: DailyTask[]) => void
-  claimTaskReward: (taskId: number) => void
+  claimTaskReward: (taskId: string | number) => void
+
+  // 副本
+  recordMainlineStageClear: (stageId: string, stars: number) => { firstClear: boolean }
+  claimMainlineChapterReward: (chapterId: string) => boolean
+  recordSideDungeonClear: (category: 'daily' | 'limited', dungeonId: string, won?: boolean) => { firstClear: boolean; attemptsUsed: number; clearCount: number }
+  recordTowerProgress: (floor: number, stars: number) => { newHighest: boolean; highestFloor: number; currentFloor: number }
+  consumeDungeonSweep: () => boolean
+  restoreDungeonSweeps: (count?: number) => void
 
   // 商店
   setShopProducts: (products: ShopProduct[]) => void
@@ -338,6 +445,14 @@ interface GameState {
   updateBattleUnit: (unitId: number, hp: number) => void
   setBattleCards: (cards: BattleHandCard[]) => void
 
+  // 聊天
+  setChatActiveChannel: (channel: ChatChannel) => void
+  setChatMessages: (channel: ChatChannel, messages: ChatMessage[]) => void
+  appendChatMessage: (message: ChatMessage) => void
+  clearChatUnread: (channel: ChatChannel) => void
+  setChatLoading: (loading: boolean) => void
+  setChatError: (error: string | null) => void
+
   // UI
   setCurrentPanel: (panel: string) => void
   setLoading: (loading: boolean) => void
@@ -348,6 +463,7 @@ interface GameState {
   // 网络
   setConnectionState: (state: ConnectionState) => void
   setRefreshToken: (token: string | null) => void
+  setApiReachable: (reachable: boolean, message?: string | null) => void
 }
 
 // 初始抽卡状态
@@ -386,6 +502,19 @@ const initialActivityState: ActivityState = {
   refreshTime: 0
 }
 
+const initialDungeonState: DungeonState = {
+  mainlineProgress: {},
+  claimedChapterRewards: [],
+  dailyProgress: {},
+  limitedProgress: {},
+  tower: {
+    currentFloor: 1,
+    highestFloor: 0,
+    totalStars: 0,
+  },
+  sweepRemaining: 3,
+}
+
 // 初始战斗状态
 const initialBattleState: BattleState = {
   battleId: null,
@@ -395,11 +524,219 @@ const initialBattleState: BattleState = {
   maxRounds: 10,
   isPlayerTurn: true,
   turnTimeLeft: 10,
+  playerCurrentNeili: 5,
+  playerStartNeili: 5,
+  playerMaxNeili: 10,
+  enemyCurrentNeili: 5,
+  enemyStartNeili: 5,
+  enemyMaxNeili: 10,
   playerUnits: [],
   enemyUnits: [],
   handCards: [],
   battleResult: null,
   isAutoBattle: false
+}
+
+const initialBackendServiceState: BackendServiceState = {
+  apiReachable: true,
+  lastApiError: null,
+  lastApiFailureAt: undefined,
+}
+
+const initialChatMessages: Record<ChatChannel, ChatMessage[]> = {
+  world: [],
+  guild: [],
+  system: [],
+}
+
+const initialChatUnread: Record<ChatChannel, number> = {
+  world: 0,
+  guild: 0,
+  system: 0,
+}
+
+const initialChatState: ChatState = {
+  activeChannel: 'world',
+  messagesByChannel: initialChatMessages,
+  unreadByChannel: initialChatUnread,
+  loading: false,
+  error: null,
+}
+
+const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000
+
+const pickDefined = <T>(...values: Array<T | null | undefined>): T | undefined =>
+  values.find((value) => value !== undefined && value !== null)
+
+function mergePersistedState(currentState: GameState, persistedState: unknown): GameState {
+  const persisted = (persistedState || {}) as Partial<GameState>
+
+  return {
+    ...currentState,
+    ...persisted,
+    formation: {
+      ...currentState.formation,
+      ...(persisted.formation || {}),
+    },
+    gacha: {
+      ...initialGachaState,
+      ...(persisted.gacha || {}),
+    },
+    pvp: {
+      ...initialPvpState,
+      ...(persisted.pvp || {}),
+    },
+    dungeon: {
+      ...initialDungeonState,
+      ...(persisted.dungeon || {}),
+      claimedChapterRewards: persisted.dungeon?.claimedChapterRewards || initialDungeonState.claimedChapterRewards,
+    },
+    battle: {
+      ...initialBattleState,
+      ...(persisted.battle || {}),
+    },
+    chat: {
+      ...initialChatState,
+      ...(persisted.chat || {}),
+      messagesByChannel: {
+        ...initialChatMessages,
+        ...(persisted.chat?.messagesByChannel || {}),
+      },
+      unreadByChannel: {
+        ...initialChatUnread,
+        ...(persisted.chat?.unreadByChannel || {}),
+      },
+    },
+  }
+}
+
+const normalizeTimestamp = (value: unknown): number | undefined => {
+  if (value === undefined || value === null || value === '') {
+    return undefined
+  }
+
+  if (typeof value === 'number') {
+    return value > 1e12 ? value : value * 1000
+  }
+
+  if (typeof value === 'string') {
+    const asNumber = Number(value)
+    if (!Number.isNaN(asNumber) && value.trim() !== '') {
+      return asNumber > 1e12 ? asNumber : asNumber * 1000
+    }
+
+    const parsed = Date.parse(value)
+    return Number.isNaN(parsed) ? undefined : parsed
+  }
+
+  return undefined
+}
+
+const inferPlayerTitle = (level: number, vip: number, fallback?: string) => {
+  if (fallback) {
+    return fallback
+  }
+
+  if (vip > 0) {
+    return `VIP ${vip} 江湖贵客`
+  }
+
+  if (level >= 40) {
+    return '名震一方'
+  }
+
+  if (level >= 20) {
+    return '初露锋芒'
+  }
+
+  return '初入江湖'
+}
+
+const normalizePlayerData = (
+  player: Partial<Player> & Record<string, any>,
+  fallback?: Player | null
+): Player => {
+  const displayName = String(
+    pickDefined(
+      player.displayName,
+      player.display_name,
+      player.nickName,
+      player.nick_name,
+      player.name,
+      fallback?.displayName,
+      fallback?.nickName,
+      fallback?.name,
+      '侠客'
+    )
+  )
+  const avatar = pickDefined(
+    player.avatar,
+    player.avatarUrl,
+    player.avatar_url,
+    fallback?.avatar,
+    ''
+  )
+  const avatarType = pickDefined<'preset' | 'url'>(
+    player.avatarType,
+    player.avatar_type,
+    avatar && /^https?:\/\//.test(String(avatar)) ? 'url' : undefined,
+    avatar && String(avatar).startsWith('/') ? 'url' : undefined,
+    fallback?.avatarType,
+    'preset'
+  )
+  const lastNicknameChangeAt = normalizeTimestamp(
+    pickDefined(player.lastNicknameChangeAt, player.last_nickname_change_at, fallback?.lastNicknameChangeAt)
+  )
+  const lastAvatarChangeAt = normalizeTimestamp(
+    pickDefined(player.lastAvatarChangeAt, player.last_avatar_change_at, fallback?.lastAvatarChangeAt)
+  )
+  const inferredNextEditableAt = [lastNicknameChangeAt, lastAvatarChangeAt]
+    .filter((value): value is number => typeof value === 'number')
+    .reduce<number | undefined>((latest, current) => {
+      if (latest === undefined) {
+        return current
+      }
+      return current > latest ? current : latest
+    }, undefined)
+
+  const level = Number(pickDefined(player.level, fallback?.level, 1))
+  const vip = Number(pickDefined(player.vip, fallback?.vip, 0))
+
+  return {
+    id: pickDefined(player.id, player.playerId, player.player_id, fallback?.id, '') as string | number,
+    name: displayName,
+    displayName,
+    nickName: displayName,
+    avatar: avatar ? String(avatar) : '',
+    avatarType,
+    title: inferPlayerTitle(
+      level,
+      vip,
+      pickDefined(player.title, player.player_title, fallback?.title)
+    ),
+    level,
+    exp: Number(pickDefined(player.exp, fallback?.exp, 0)),
+    expToNext: Number(pickDefined(player.expToNext, player.exp_to_next, fallback?.expToNext, 100)),
+    vip,
+    diamond: Number(pickDefined(player.diamond, fallback?.diamond, 0)),
+    gold: Number(pickDefined(player.gold, fallback?.gold, 0)),
+    stamina: Number(pickDefined(player.stamina, fallback?.stamina, 0)),
+    maxStamina: Number(pickDefined(player.maxStamina, player.max_stamina, fallback?.maxStamina, 150)),
+    staminaRecoverAt: normalizeTimestamp(
+      pickDefined(player.staminaRecoverAt, player.stamina_recover_at, fallback?.staminaRecoverAt)
+    ),
+    lastNicknameChangeAt,
+    lastAvatarChangeAt,
+    nextProfileEditableAt: normalizeTimestamp(
+      pickDefined(
+        player.nextProfileEditableAt,
+        player.next_profile_editable_at,
+        fallback?.nextProfileEditableAt,
+        inferredNextEditableAt ? inferredNextEditableAt + THIRTY_DAYS_MS : undefined
+      )
+    ),
+    currentDeckId: pickDefined(player.currentDeckId, player.current_deck_id, fallback?.currentDeckId)
+  }
 }
 
 export const useGameStore = create<GameState>()(
@@ -423,31 +760,20 @@ export const useGameStore = create<GameState>()(
       pvp: initialPvpState,
       guild: null,
       activity: initialActivityState,
+      dungeon: initialDungeonState,
       shopProducts: [],
       battle: initialBattleState,
+      chat: initialChatState,
       currentPanel: 'main',
       isLoading: false,
       error: null,
       toasts: [],
+      backendService: initialBackendServiceState,
 
       // ============ Actions ============
       // 登录 - 兼容后端返回的字段
       login: (token, player, refreshToken?: string) => {
-        // 字段映射：后端 nick_name -> 前端 name
-        const mappedPlayer: Player = {
-          id: player?.id || '',
-          name: player?.nickName || player?.name || '侠客',
-          nickName: player?.nickName,
-          level: player?.level || 1,
-          exp: player?.exp || 0,
-          expToNext: player?.expToNext || 100,
-          vip: player?.vip || 0,
-          diamond: player?.diamond || 0,
-          gold: player?.gold || 0,
-          stamina: player?.stamina || 0,
-          maxStamina: player?.maxStamina || 150,
-          currentDeckId: player?.currentDeckId
-        }
+        const mappedPlayer = normalizePlayerData(player)
         
         set({
           isLoggedIn: true,
@@ -470,14 +796,17 @@ export const useGameStore = create<GameState>()(
           pvp: initialPvpState,
           guild: null,
           activity: initialActivityState,
+          dungeon: initialDungeonState,
           battle: initialBattleState,
-          connectionState: 'disconnected'
+          chat: initialChatState,
+          connectionState: 'disconnected',
+          backendService: initialBackendServiceState,
         })
       },
 
       // 玩家
       setPlayer: (playerData) => set((state) => ({
-        player: state.player ? { ...state.player, ...playerData } : null
+        player: state.player ? normalizePlayerData(playerData, state.player) : normalizePlayerData(playerData)
       })),
 
       // 侠客
@@ -560,9 +889,133 @@ export const useGameStore = create<GameState>()(
         activity: {
           ...state.activity,
           dailyTasks: state.activity.dailyTasks.map(t =>
-            t.id === taskId ? { ...t, claimed: true } : t
+            String(t.id) === String(taskId) ? { ...t, claimed: true } : t
           )
         }
+      })),
+
+      // 副本
+      recordMainlineStageClear: (stageId, stars) => {
+        const current = get().dungeon.mainlineProgress[stageId]
+        const firstClear = !current?.cleared
+
+        set((state) => ({
+          dungeon: {
+            ...state.dungeon,
+            mainlineProgress: {
+              ...state.dungeon.mainlineProgress,
+              [stageId]: {
+                stageId,
+                stars: Math.max(current?.stars || 0, stars),
+                cleared: true,
+                clearCount: (current?.clearCount || 0) + 1,
+                firstClearedAt: current?.firstClearedAt || Date.now(),
+                lastClearedAt: Date.now(),
+              },
+            },
+          },
+        }))
+
+        return { firstClear }
+      },
+
+      claimMainlineChapterReward: (chapterId) => {
+        const claimed = get().dungeon.claimedChapterRewards
+        if (claimed.includes(chapterId)) {
+          return false
+        }
+
+        set((state) => ({
+          dungeon: {
+            ...state.dungeon,
+            claimedChapterRewards: [...state.dungeon.claimedChapterRewards, chapterId],
+          },
+        }))
+
+        return true
+      },
+
+      recordSideDungeonClear: (category, dungeonId, won = true) => {
+        const source =
+          category === 'daily'
+            ? get().dungeon.dailyProgress[dungeonId]
+            : get().dungeon.limitedProgress[dungeonId]
+        const firstClear = won && !source?.firstClearedAt
+        const attemptsUsed = (source?.attemptsUsed || 0) + 1
+        const clearCount = (source?.clearCount || 0) + (won ? 1 : 0)
+        const record = {
+          clearCount,
+          attemptsUsed,
+          firstClearedAt: firstClear ? Date.now() : source?.firstClearedAt,
+          lastClearedAt: won ? Date.now() : source?.lastClearedAt,
+        }
+
+        set((state) => ({
+          dungeon: {
+            ...state.dungeon,
+            dailyProgress:
+              category === 'daily'
+                ? {
+                    ...state.dungeon.dailyProgress,
+                    [dungeonId]: record,
+                  }
+                : state.dungeon.dailyProgress,
+            limitedProgress:
+              category === 'limited'
+                ? {
+                    ...state.dungeon.limitedProgress,
+                    [dungeonId]: record,
+                  }
+                : state.dungeon.limitedProgress,
+          },
+        }))
+
+        return { firstClear, attemptsUsed, clearCount }
+      },
+
+      recordTowerProgress: (floor, stars) => {
+        const safeFloor = Math.max(1, floor)
+        const currentTower = get().dungeon.tower
+        const newHighest = safeFloor > currentTower.highestFloor
+        const highestFloor = Math.max(currentTower.highestFloor, safeFloor)
+        const currentFloor = Math.max(currentTower.currentFloor, safeFloor + 1)
+        const totalStars = currentTower.totalStars + Math.max(1, stars)
+
+        set((state) => ({
+          dungeon: {
+            ...state.dungeon,
+            tower: {
+              currentFloor,
+              highestFloor,
+              totalStars,
+            },
+          },
+        }))
+
+        return { newHighest, highestFloor, currentFloor }
+      },
+
+      consumeDungeonSweep: () => {
+        const remaining = get().dungeon.sweepRemaining
+        if (remaining <= 0) {
+          return false
+        }
+
+        set((state) => ({
+          dungeon: {
+            ...state.dungeon,
+            sweepRemaining: Math.max(0, state.dungeon.sweepRemaining - 1),
+          },
+        }))
+
+        return true
+      },
+
+      restoreDungeonSweeps: (count = 3) => set((state) => ({
+        dungeon: {
+          ...state.dungeon,
+          sweepRemaining: Math.max(0, count),
+        },
       })),
 
       // 商店
@@ -592,7 +1045,13 @@ export const useGameStore = create<GameState>()(
       })),
 
       endBattle: (result) => set((state) => ({
-        battle: { ...state.battle, battleResult: result }
+        battle: {
+          ...state.battle,
+          battleId: null,
+          battleResult: result,
+          isPlayerTurn: false,
+          turnTimeLeft: 0,
+        }
       })),
 
       clearBattle: () => set({
@@ -613,6 +1072,70 @@ export const useGameStore = create<GameState>()(
 
       setBattleCards: (cards) => set((state) => ({
         battle: { ...state.battle, handCards: cards }
+      })),
+
+      // 聊天
+      setChatActiveChannel: (channel) => set((state) => ({
+        chat: {
+          ...state.chat,
+          activeChannel: channel,
+          unreadByChannel: {
+            ...state.chat.unreadByChannel,
+            [channel]: 0,
+          },
+        },
+      })),
+
+      setChatMessages: (channel, messages) => set((state) => ({
+        chat: {
+          ...state.chat,
+          messagesByChannel: {
+            ...state.chat.messagesByChannel,
+            [channel]: messages.slice(-100),
+          },
+        },
+      })),
+
+      appendChatMessage: (message) => set((state) => {
+        const channel = message.channel
+        const current = state.chat.messagesByChannel[channel] || []
+        if (current.some((item) => item.id === message.id)) {
+          return state
+        }
+
+        return {
+          chat: {
+            ...state.chat,
+            messagesByChannel: {
+              ...state.chat.messagesByChannel,
+              [channel]: [...current, message].slice(-100),
+            },
+            unreadByChannel: {
+              ...state.chat.unreadByChannel,
+              [channel]: state.chat.activeChannel === channel
+                ? 0
+                : (state.chat.unreadByChannel[channel] || 0) + 1,
+            },
+          },
+        }
+      }),
+
+      clearChatUnread: (channel) => set((state) => ({
+        chat: {
+          ...state.chat,
+          unreadByChannel: {
+            ...state.chat.unreadByChannel,
+            [channel]: 0,
+          },
+        },
+      })),
+
+      setChatLoading: (loading) => set((state) => ({
+        chat: { ...state.chat, loading },
+      })),
+
+      setChatError: (error) => set((state) => ({
+        chat: { ...state.chat, error },
       })),
 
       // UI
@@ -640,10 +1163,19 @@ export const useGameStore = create<GameState>()(
       // 网络
       setConnectionState: (state) => set({ connectionState: state }),
 
-      setRefreshToken: (token) => set({ refreshToken: token })
+      setRefreshToken: (token) => set({ refreshToken: token }),
+
+      setApiReachable: (reachable, message = null) => set((state) => ({
+        backendService: {
+          apiReachable: reachable,
+          lastApiError: reachable ? null : message || state.backendService.lastApiError || '后端服务暂不可用',
+          lastApiFailureAt: reachable ? undefined : Date.now(),
+        },
+      })),
     }),
     {
       name: 'wuxia-game-storage',
+      merge: (persistedState, currentState) => mergePersistedState(currentState as GameState, persistedState),
       partialize: (state) => ({
         token: state.token,
         refreshToken: state.refreshToken,
@@ -658,9 +1190,18 @@ export const useGameStore = create<GameState>()(
           rank: state.pvp.rank,
           stars: state.pvp.stars
         },
+        dungeon: state.dungeon,
         battle: state.battle
       }),
       onRehydrateStorage: () => (state) => {
+        if (state) {
+          state.dungeon = {
+            ...initialDungeonState,
+            ...state.dungeon,
+            claimedChapterRewards: state.dungeon?.claimedChapterRewards || [],
+          }
+        }
+
         if (state && state.token && state.player) {
           state.isLoggedIn = true
           state._hydrated = true

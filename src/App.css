@@ -1,9 +1,45 @@
+/* ============================================================
+ * App.css - 全局容器 + 水墨风基础
+ * ============================================================ */
+
+/* 导入水墨设计令牌 */
+@import './themes/ink-wash.css';
+
 .app-container {
-  width: 100%;
-  height: 100%;
+  width: min(100vw, 960px);
+  height: 100dvh;
+  min-height: 100dvh;
   max-width: 960px;
-  max-height: 1624px;
   margin: 0 auto;
   position: relative;
   overflow: hidden;
+  isolation: isolate;
+
+  /* 水墨风：深色底 + 金色边框光晕 */
+  background: var(--ink-black);
+  box-shadow:
+    0 0 80px rgba(0,0,0,0.9),
+    0 0 2px rgba(201,162,39,0.3);
+  border-left: 1px solid rgba(201,162,39,0.15);
+  border-right: 1px solid rgba(201,162,39,0.15);
+
+  /* 全局字体继承 */
+  font-family: var(--font-body);
+  color: var(--text-primary);
+}
+
+/* 加载中状态 - 水墨风 */
+.app-container:has(> div:only-child) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(74,64,53,0.2) 0%, transparent 60%),
+    linear-gradient(180deg, var(--ink-dark) 0%, var(--ink-black) 100%);
+}
+
+@media (min-width: 1024px) {
+  .app-container {
+    width: min(100vw, 920px);
+  }
 }

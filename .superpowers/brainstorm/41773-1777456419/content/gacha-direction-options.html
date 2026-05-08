@@ -1,0 +1,278 @@
+<style>
+  .gacha-directions {
+    display: grid;
+    gap: 18px;
+  }
+  .gacha-direction-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .gacha-phone {
+    position: relative;
+    min-height: 520px;
+    overflow: hidden;
+    border-radius: 28px;
+    border: 1px solid rgba(226, 190, 96, .35);
+    background: #080914;
+    box-shadow: 0 18px 60px rgba(0,0,0,.36);
+  }
+  .gacha-phone::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 28%, rgba(255, 214, 116, .20), transparent 30%),
+      linear-gradient(180deg, rgba(255,255,255,.04), transparent 24%, rgba(0,0,0,.34));
+  }
+  .gacha-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px;
+    font-weight: 800;
+    color: #fff6d8;
+  }
+  .gacha-tag {
+    border-radius: 999px;
+    padding: 5px 9px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.12);
+    font-size: 12px;
+  }
+  .gacha-stage {
+    position: absolute;
+    inset: 62px 18px 144px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 18px;
+  }
+  .gacha-name {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: #fff3c4;
+    text-shadow: 0 0 24px rgba(255, 197, 83, .55);
+  }
+  .gacha-sub {
+    margin-top: 10px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,.68);
+  }
+  .gacha-bottom {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    z-index: 4;
+    display: grid;
+    gap: 10px;
+  }
+  .gacha-meter {
+    height: 10px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(255,255,255,.10);
+  }
+  .gacha-meter > span {
+    display: block;
+    width: 72%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #e8bd55, #ef665f);
+  }
+  .gacha-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 10px;
+  }
+  .gacha-buttons div {
+    border-radius: 12px;
+    padding: 12px 8px;
+    text-align: center;
+    font-weight: 900;
+    color: #17100a;
+    background: linear-gradient(180deg, #f7d675, #b07b21);
+    box-shadow: 0 10px 28px rgba(222, 173, 67, .28);
+  }
+  .gacha-buttons div:last-child {
+    color: white;
+    background: linear-gradient(180deg, #f04f50, #9f2127);
+  }
+  .option[data-choice] {
+    cursor: pointer;
+  }
+  .dir-a .gacha-stage {
+    background:
+      radial-gradient(circle at 50% 46%, rgba(255, 213, 90, .38), transparent 26%),
+      conic-gradient(from 30deg, rgba(255,255,255,.0), rgba(239,196,83,.36), rgba(255,255,255,0), rgba(218,63,61,.28), rgba(255,255,255,0));
+  }
+  .dir-a .gacha-stage::before {
+    content: "招";
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 148px;
+    height: 148px;
+    border-radius: 999px;
+    border: 2px solid rgba(255, 224, 132, .45);
+    background: radial-gradient(circle, rgba(255, 239, 175, .16), rgba(45, 24, 13, .42));
+    color: #ffd56a;
+    font-size: 72px;
+    font-weight: 900;
+  }
+  .dir-b {
+    background: linear-gradient(180deg, #110f18, #05060d);
+  }
+  .dir-b .gacha-stage {
+    background:
+      linear-gradient(90deg, transparent 0 30%, rgba(255,255,255,.05) 30% 31%, transparent 31% 69%, rgba(255,255,255,.05) 69% 70%, transparent 70%),
+      radial-gradient(circle at 50% 22%, rgba(105, 196, 255, .22), transparent 34%);
+  }
+  .dir-b .gacha-stage::before {
+    content: "";
+    position: absolute;
+    width: 80%;
+    height: 78%;
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.02));
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.05);
+  }
+  .dir-b .gacha-stage::after {
+    content: "群侠\n名帖";
+    white-space: pre;
+    position: absolute;
+    color: #e7f5ff;
+    font-size: 34px;
+    line-height: 1.35;
+    font-weight: 900;
+    letter-spacing: 5px;
+    text-align: center;
+  }
+  .dir-c {
+    background: linear-gradient(180deg, #150b0c, #060405);
+  }
+  .dir-c .gacha-stage {
+    background:
+      radial-gradient(circle at 50% 68%, rgba(222, 72, 55, .28), transparent 24%),
+      radial-gradient(circle at 50% 26%, rgba(248, 202, 105, .26), transparent 26%),
+      linear-gradient(180deg, rgba(255, 198, 96, .08), transparent 60%);
+  }
+  .dir-c .gacha-stage::before {
+    content: "";
+    position: absolute;
+    width: 180px;
+    height: 260px;
+    border-radius: 999px 999px 24px 24px;
+    background:
+      radial-gradient(circle at 50% 20%, rgba(255,237,161,.8), transparent 8%),
+      linear-gradient(180deg, rgba(255,225,141,.22), rgba(168,36,30,.20));
+    border: 1px solid rgba(255, 218, 120, .32);
+    box-shadow: 0 0 70px rgba(217, 68, 54, .32);
+  }
+  .dir-c .gacha-stage::after {
+    content: "揭榜";
+    position: absolute;
+    color: #ffe4a0;
+    font-size: 52px;
+    font-weight: 900;
+    letter-spacing: 8px;
+    transform: rotate(-8deg);
+  }
+  .motion-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .motion-strip span {
+    padding: 8px 6px;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 12px;
+    color: #ffe9ac;
+    background: rgba(255, 215, 110, .10);
+    border: 1px solid rgba(255, 215, 110, .20);
+  }
+  @media (max-width: 900px) {
+    .gacha-direction-grid { grid-template-columns: 1fr; }
+    .gacha-phone { min-height: 460px; }
+  }
+</style>
+
+<div class="gacha-directions">
+  <h2>招贤纳士：界面与抽奖动画方向</h2>
+  <p class="subtitle">点击你更喜欢的方向。我的建议是 A：足够炫，且最贴合“招贤纳士”和移动端首屏。</p>
+
+  <div class="gacha-direction-grid">
+    <div class="option" data-choice="a" onclick="toggleSelect(this)">
+      <div class="letter">A</div>
+      <div class="content">
+        <div class="gacha-phone dir-a">
+          <div class="gacha-top"><span>招贤纳士</span><span class="gacha-tag">玉珏 12880</span></div>
+          <div class="gacha-stage">
+            <div class="gacha-name">风云际会<div class="gacha-sub">名帖入阵 · 金光破卷</div></div>
+          </div>
+          <div class="gacha-bottom">
+            <div class="gacha-meter"><span></span></div>
+            <div class="gacha-buttons"><div>访贤一次</div><div>十帖同邀</div></div>
+          </div>
+        </div>
+        <h3>金帖阵法</h3>
+        <p>首抽强制播放：名帖飞入阵心、金光爆开、逐张翻出结果。后续可勾选跳过动画。</p>
+      </div>
+    </div>
+
+    <div class="option" data-choice="b" onclick="toggleSelect(this)">
+      <div class="letter">B</div>
+      <div class="content">
+        <div class="gacha-phone dir-b">
+          <div class="gacha-top"><span>招贤纳士</span><span class="gacha-tag">名帖</span></div>
+          <div class="gacha-stage">
+            <div class="gacha-name">群侠名册<div class="gacha-sub">卷轴翻页 · 名帖揭示</div></div>
+          </div>
+          <div class="gacha-bottom">
+            <div class="gacha-meter"><span></span></div>
+            <div class="gacha-buttons"><div>访贤一次</div><div>十帖同邀</div></div>
+          </div>
+        </div>
+        <h3>名册卷轴</h3>
+        <p>更文雅、信息更稳，动画以卷轴展开和墨迹显名为主，炫度略低但耐看。</p>
+      </div>
+    </div>
+
+    <div class="option" data-choice="c" onclick="toggleSelect(this)">
+      <div class="letter">C</div>
+      <div class="content">
+        <div class="gacha-phone dir-c">
+          <div class="gacha-top"><span>招贤纳士</span><span class="gacha-tag">红榜</span></div>
+          <div class="gacha-stage">
+            <div class="gacha-name">英雄揭榜<div class="gacha-sub">红榜燃起 · 传说压轴</div></div>
+          </div>
+          <div class="gacha-bottom">
+            <div class="gacha-meter"><span></span></div>
+            <div class="gacha-buttons"><div>访贤一次</div><div>十帖同邀</div></div>
+          </div>
+        </div>
+        <h3>英雄揭榜</h3>
+        <p>最热闹，偏活动感。适合大版本招募池，但常驻页可能略显用力。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="motion-strip">
+    <span>首次必播动画</span>
+    <span>之后可跳过</span>
+    <span>传说压轴揭示</span>
+    <span>结果卡片闪光</span>
+  </div>
+</div>

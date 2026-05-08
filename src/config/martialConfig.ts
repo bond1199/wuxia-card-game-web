@@ -32,10 +32,13 @@ export interface MartialConfig {
   name: string
   quality: number // 1-5
   type: 'instant_damage' | 'delayed_damage' | 'heal' | 'buff' | 'debuff'
+  neiliCost?: number
+  neiliRecover?: number
   damageRate: number
   baseDamage: number
   hitRate: number
-  cooldown: number
+  cooldown?: number
+  imagePath?: string
   effectPath: string
   sfxPath: string
   dotConfig: DotConfig | null
@@ -81,6 +84,11 @@ export const MARTIAL_TYPE_NAMES: Record<string, string> = {
 }
 
 let martialConfigs: MartialConfig[] | null = null
+
+function deriveNeiliCost(quality: number): number {
+  const normalizedQuality = Math.min(Math.max(Number(quality) || 1, 1), 5)
+  return normalizedQuality + 1
+}
 
 /**
  * 加载武功配置表
@@ -138,10 +146,13 @@ export function mergeMartialData(instance: any): any {
     expToNext: instance.exp_to_next,
     type: config.type,
     typeName: MARTIAL_TYPE_NAMES[config.type],
+    neiliCost: config.neiliCost ?? deriveNeiliCost(config.quality),
+    neiliRecover: config.neiliRecover ?? 0,
     damageRate: config.damageRate,
     baseDamage: config.baseDamage,
     hitRate: config.hitRate,
     cooldown: config.cooldown,
+    imagePath: config.imagePath,
     lifesteal: config.lifesteal,
     dotConfig: config.dotConfig,
     buffConfig: config.buffConfig,

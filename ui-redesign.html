@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>武侠风云 · 水墨UI设计稿</title>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* ========== 水墨设计令牌 ========== */
+:root {
+  /* 水墨色板 */
+  --ink-black: #1a1512;
+  --ink-dark: #2d2620;
+  --ink-mid: #4a4035;
+  --ink-light: #8c7b6a;
+  --ink-faint: #bfae9d;
+  
+  /* 传统色彩 */
+  --cinnabar: #c23a3a;
+  --cinnabar-deep: #8b1a1a;
+  --gold-ancient: #c9a227;
+  --gold-light: #e8d48b;
+  --jade-green: #3d7a5f;
+  --jade-pale: #7eb391;
+  --indigo-dye: #2d4a6e;
+  --indigo-light: #5a8ab8;
+  --paper-white: #f5efe4;
+  --paper-warm: #ebe0d0;
+  --paper-aged: #ddd0bc;
+  --bamboo: #6b8e5a;
+  
+  /* 品质色（水墨版） */
+  --q-common: var(--ink-faint);
+  --q-uncommon: var(--jade-green);
+  --q-rare: var(--indigo-dye);
+  --q-epic: #7c5cbf;
+  --q-legendary: var(--cinnabar);
+  --q-mythical: var(--gold-ancient);
+  
+  /* 文字 */
+  --text-primary: var(--paper-white);
+  --text-secondary: var(--paper-aged);
+  --text-gold: var(--gold-light);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { 
+  font-family: 'Noto Serif SC', 'ZCOOL XiaoWei', serif;
+  background: #0a0806; color: var(--text-primary); 
+  overflow-x: hidden; -webkit-font-smoothing: antialiased;
+}
+
+/* ========== 页面容器 ========== */
+.page-container {
+  width: 100vw; height: 100vh; position: relative; overflow: hidden;
+  max-width: 450px; margin: 0 auto;
+  box-shadow: 0 0 80px rgba(0,0,0,0.9), 0 0 2px rgba(201,162,39,0.3);
+  border-left: 1px solid rgba(201,162,39,0.15);
+  border-right: 1px solid rgba(201,162,39,0.15);
+}
+.screen { width: 100%; height: 100%; position: absolute; top: 0; left: 0; display: none; }
+.screen.active { display: block; }
+
+/* ========== 宣纸纹理叠加 ========== */
+.paper-texture {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background-image: 
+    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="200" height="200" filter="url(%23n)" opacity="0.04"/></svg>');
+  mix-blend-mode: overlay; opacity: 0.6;
+}
+.ink-splash {
+  position: absolute; z-index: 0;
+  background: radial-gradient(ellipse at center, transparent 30%, rgba(26,21,18,0.95) 100%);
+}
+
+/* ========== 场景背景 — 水墨山水 ========== */
+.scene-bg {
+  position: absolute; inset: 0; z-index: 0;
+  background-size: cover; background-position: center;
+}
+/* 主城：远山近水 */
+.bg-city {
+  background:
+    /* 天空渐变（留白） */
+    linear-gradient(180deg, 
+      #d4cfc4 0%, #c4b8a8 12%, #a89b88 25%,
+      #7a6d5e 45%, #4a3f32 65%, #2d241c 85%, #1a1410 100%
+    );
+}
+.bg-city::before {
+  content:''; position:absolute; inset: 0;
+  background:
+    /* 远山 — 最淡 */
+    radial-gradient(ellipse 120% 50% at 50% 55%, rgba(120,105,85,0.35) 0%, transparent 70%),
+    /* 中山 */
+    radial-gradient(ellipse 90% 40% at 30% 58%, rgba(80,68,52,0.4) 0%, transparent 60%),
+    radial-gradient(ellipse 90% 40% at 70% 56%, rgba(75,63,47,0.38) 0%, transparent 60%),
+    /* 近山 */
+    radial-gradient(ellipse 70% 35% at 20% 65%, rgba(50,42,32,0.5) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 35% at 78% 64%, rgba(48,40,30,0.48) 0%, transparent 55%);
+}
+.bg-city::after {
+  content: ''; position: absolute; inset: 0;
+  background:
+    /* 水面倒影 */ linear-gradient(180deg, transparent 62%, rgba(74,90,100,0.08) 72%, rgba(60,76,86,0.12) 85%, transparent 100%),
+    /* 底部加深 */ linear-gradient(180deg, transparent 75%, rgba(10,8,6,0.8) 100%);
+}
+/* 飞鸟剪影 */
+.birds {
+  position: absolute; top: 14%; left: 15%; z-index: 2;
+  font-size: 11px; color: var(--ink-mid); opacity: 0.35; letter-spacing: 8px;
+  font-weight: 300; line-height: 0.6;
+}
+/* 松枝装饰 */
+.pinetree {
+  position: absolute; z-index: 2; opacity: 0.12; pointer-events: none;
+}
+.pt-left { bottom: 18%; left: -8%; font-size:140px; transform: rotate(-5deg); }
+.pt-right { bottom: 22%; right: -10%; font-size:110px; transform: rotate(8deg) scaleX(-1); }
+
+/* 角色页：月夜孤峰 */
+.bg-hero {
+  background: linear-gradient(180deg,
+    #1a2030 0%, #151b28 20%, #0f1520 45%,
+    #0a0f18 70%, #060a10 100%
+  );
+}
+.bg-hero::before {
+  content:''; position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 75% 12%, rgba(220,215,190,0.12) 0%, transparent 50%),
+    radial-gradient(ellipse 80% 50% at 50% 70%, rgba(45,74,110,0.15) 0%, transparent 60%);
+}
+.moon-glow {
+  position: absolute; top: 6%; right: 12%; z-index: 2;
+  width: 50px; height: 50px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(240,235,210,0.9) 0%, rgba(220,210,180,0.3) 40%, transparent 70%);
+  box-shadow: 0 0 60px rgba(230,225,200,0.15), 0 0 120px rgba(220,210,180,0.08);
+}
+
+/* 战斗：残阳如血 */
+.bg-battle {
+  background: linear-gradient(180deg,
+    #3d2a1a 0%, #4a3020 15%, #5c3a22 30%,
+    #3a2515 55%, #251a0f 75%, #120c08 100%
+  );
+}
+.bg-battle::before {
+  content:''; position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 100% 50% at 50% 10%, rgba(194,120,60,0.25) 0%, transparent 55%),
+    radial-gradient(ellipse 80% 40% at 30% 20%, rgba(180,90,50,0.12) 0%, transparent 50%);
+}
+/* 战斗台 — 石台纹路 */
+.battle-floor {
+  position: absolute; bottom: 17%; left: 8%; right: 8%; height: 38%;
+  z-index: 2;
+  border-radius: 50%; 
+  border: 2px solid rgba(139,92,42,0.25);
+  background: 
+    radial-gradient(circle, rgba(59,41,20,0.2) 0%, transparent 70%),
+    repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(139,92,42,0.04) 8px, rgba(139,92,42,0.04) 16px);
+  box-shadow: 
+    inset 0 0 50px rgba(0,0,0,0.6),
+    0 0 40px rgba(0,0,0,0.4),
+    0 0 1px rgba(201,162,39,0.15);
+}
+/* 地面文字 */
+.floor-text {
+  position: absolute; z-index: 3;
+  top: 50%; left: 50%; transform: translate(-50%,-50%);
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: 36px; color: rgba(139,92,42,0.12);
+  letter-spacing: 16px; white-space: nowrap;
+  writing-mode: vertical-rl; text-orientation: upright;
+}
+
+/* 抽卡：紫气东来 */
+.gacha-bg {
+  background: linear-gradient(180deg,
+    #1a1028 0%, #150d22 25%, #0d0818 55%,
+    #080510 80%, #040308 100%
+  );
+}
+.gacha-bg::before {
+  content:''; position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 40%, rgba(124,92,191,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 100% 60% at 50% 100%, rgba(124,92,191,0.08) 0%, transparent 55%);
+}
+/* 笔触光束 */
+.brush-beam {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 200px; height: 70%; z-index: 1;
+  background: linear-gradient(180deg, 
+    rgba(201,162,39,0.06) 0%, 
+    rgba(194,58,58,0.04) 40%, 
+    transparent 100%
+  );
+  clip-path: polygon(35% 0, 65% 0, 100% 100%, 0 100%);
+  filter: blur(8px);
+}
+
+/* ========== 顶部资源栏 — 卷轴式 ========== */
+.top-bar {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 10px; gap: 6px;
+  background: linear-gradient(180deg, 
+    rgba(10,8,6,0.92) 0%, 
+    rgba(10,8,6,0.7) 70%,
+    transparent 100%
+  );
+  border-bottom: 1px solid rgba(201,162,39,0.1);
+}
+.avatar-box {
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 2px solid var(--gold-ancient); overflow: hidden; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  background: linear-gradient(135deg, var(--ink-dark) 0%, var(--ink-black) 100%);
+  box-shadow: 
+    0 0 12px rgba(201,162,39,0.2),
+    inset 0 1px 0 rgba(255,255,255,0.05);
+  position: relative;
+}
+/* 头像外圈装饰 */
+.avatar-box::after {
+  content: ''; position: absolute; inset: -4px;
+  border-radius: 50%; border: 1px solid rgba(201,162,39,0.2);
+}
+.player-info { flex: 1; min-width: 0; margin-left: 6px; }
+.player-name { 
+  font-family: 'ZCOOL XiaoWei', serif;
+  font-size: 13px; font-weight: 700; 
+  color: var(--paper-white); 
+  letter-spacing: 1px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.player-vip { 
+  font-size: 10px; color: var(--gold-ancient); 
+  font-family: 'Ma Shan Zheng', cursive;
+}
+.power-text { font-size: 9px; color: var(--ink-faint); margin-top: 1px; }
+
+.resource-group { display: flex; gap: 4px; }
+.res-item {
+  display: flex; align-items: center; gap: 2px;
+  padding: 3px 7px; border-radius: 10px;
+  background: rgba(26,21,18,0.8);
+  border: 1px solid rgba(201,162,39,0.12);
+  min-width: 60px;
+}
+.res-icon { 
+  width: 15px; height: 15px; border-radius: 50%; 
+  display: flex; align-items: center; justify-content: center; 
+  font-size: 9px; flex-shrink: 0;
+}
+.res-gold .res-icon { background: linear-gradient(135deg,var(--gold-ancient),var(--cinnabar)); color:var(--paper-white); }
+.res-jade .res-icon { background: linear-gradient(135deg,#67e8f9,#06b6d4); color:#164e63; }
+.res-power .res-icon { background: linear-gradient(135deg,#f472b6,#db2777); color:#fff; }
+.res-value { font-size: 11px; font-weight: 700; color: var(--paper-white); font-family: 'Noto Serif SC', serif; }
+.res-btn {
+  width: 14px; height: 14px; border-radius: 50%; 
+  background: var(--jade-green);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; cursor: pointer; line-height: 1;
+  flex-shrink: 0; color: #fff;
+}
+.top-right-btns { display: flex; gap: 5px; }
+.icon-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(26,21,18,0.8); 
+  border: 1px solid rgba(201,162,39,0.12);
+  display: flex; align-items: center; justify-content: center; 
+  font-size: 15px; cursor: pointer; position: relative;
+  transition: all 0.2s;
+}
+.icon-btn:hover { border-color: rgba(201,162,39,0.3); }
+.icon-btn .red-dot {
+  position: absolute; top: -2px; right: -2px;
+  width: 8px; height: 8px; border-radius: 50%; 
+  background: var(--cinnabar); border: 1.5px solid var(--ink-black);
+}
+
+/* ========== 底部导航栏 — 竹简式 ========== */
+.bottom-nav {
+  position: absolute; bottom: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: flex-end; justify-content: space-around;
+  padding: 6px 6px 10px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(0deg, 
+    rgba(10,8,6,0.97) 0%, 
+    rgba(10,8,6,0.8) 60%,
+    transparent 100%
+  );
+  border-top: 1px solid rgba(201,162,39,0.1);
+}
+.nav-item {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  cursor: pointer; transition: all 0.25s;
+  opacity: 0.55; position: relative;
+}
+.nav-item.active { opacity: 1; }
+.nav-item:hover { opacity: 0.8; }
+.nav-icon-wrap {
+  width: 44px; height: 42px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; position: relative;
+  transition: all 0.3s ease;
+}
+.nav-item.active .nav-icon-wrap {
+  background: linear-gradient(180deg, 
+    rgba(201,162,39,0.18) 0%, 
+    rgba(201,162,39,0.05) 100%
+  );
+  border: 1px solid rgba(201,162,39,0.3);
+  box-shadow: 0 0 16px rgba(201,162,39,0.15),
+              inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.nav-item:not(.active) .nav-icon-wrap {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.05);
+}
+.nav-label { 
+  font-size: 10px; font-family: 'ZCOOL XiaoWei', serif;
+  letter-spacing: 0.05em;
+}
+.nav-item.active .nav-label { color: var(--gold-light); }
+.nav-dot {
+  position: absolute; top: -3px; right: -3px;
+  min-width: 15px; height: 15px; border-radius: 7px;
+  background: var(--cinnabar); color: #fff;
+  font-size: 9px; font-weight: 700; display: flex;
+  align-items: center; justify-content: center;
+  padding: 0 3px; border: 1.5px solid var(--ink-black);
+  transform: scale(.85);
+  font-family: 'Noto Serif SC', serif;
+}
+
+/* ========== 毛玻璃面板（水墨版） ========== */
+.glass-panel {
+  background: rgba(26,21,18,0.85);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(201,162,39,0.1);
+  border-radius: 12px;
+  box-shadow: 
+    0 8px 32px rgba(0,0,0,0.5),
+    inset 0 1px 0 rgba(255,255,255,0.03);
+}
+/* 角落印章装饰 */
+.seal-corner {
+  position: absolute; width: 24px; height: 24px;
+  opacity: 0.5;
+}
+.seal-corner::after {
+  content: '印'; position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Ma Shan Zheng', cursive; font-size: 13px;
+  color: var(--cinnabar);
+  border: 1.5px solid var(--cinnabar); border-radius: 3px;
+}
+
+/* ========== 主城场景 — 浮动标签（竖幅式） ========== */
+.float-label {
+  position: absolute; z-index: 50;
+  writing-mode: vertical-lr; text-orientation: mixed;
+  padding: 18px 10px; border-radius: 4px;
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: 22px; font-weight: 900; letter-spacing: 6px;
+  color: var(--paper-white); 
+  text-shadow: 0 2px 8px rgba(0,0,0,0.8), 0 0 20px rgba(0,0,0,0.4);
+  cursor: pointer; transition: all 0.25s;
+  background: linear-gradient(180deg, 
+    rgba(26,21,18,0.7) 0%, 
+    rgba(26,21,18,0.4) 100%
+  );
+  border-left: 3px solid var(--gold-ancient);
+  border-right: 3px solid var(--gold-ancient);
+  border-top: 1px solid rgba(201,162,39,0.2);
+  border-bottom: 1px solid rgba(201,162,39,0.2);
+  box-shadow: 
+    4px 4px 20px rgba(0,0,0,0.5),
+    inset 0 1px 0 rgba(255,255,255,0.04);
+}
+/* 标签顶部挂绳装饰 */
+.float-label::before {
+  content: ''; position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+  width: 2px; height: 10px; background: var(--gold-ancient);
+}
+.float-label::after {
+  content: ''; position: absolute; top: -14px; left: 50%; transform: translateX(-50%) rotate(45deg);
+  width: 10px; height: 10px;
+  background: var(--cinnabar);
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+.float-label:hover { transform: scale(1.03) translateY(-2px); }
+.float-label.challenge { top: 25%; left: 37%; }
+.float-label.dungeon { top: 33%; left: 16%; }
+.float-label.shop { top: 25%; right: 14%; }
+
+/* 主城任务条 — 书卷式 */
+.quest-bar {
+  position: absolute; bottom: 88px; left: 10px; right: 10px; z-index: 50;
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px; border-radius: 8px;
+  background: rgba(26,21,18,0.9);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(201,162,39,0.12);
+  /* 左侧书卷装饰 */
+  border-left: 4px solid var(--gold-ancient);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+.quest-tag {
+  padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;
+  background: linear-gradient(135deg, var(--gold-ancient), var(--cinnabar)); 
+  color: var(--paper-white); 
+  white-space: nowrap;
+  font-family: 'Ma Shan Zheng', cursive; letter-spacing: 1px;
+  box-shadow: 0 2px 8px rgba(201,162,39,0.2);
+}
+.quest-info { flex: 1; min-width: 0; }
+.quest-title { font-size: 12px; font-weight: 600; color: var(--paper-white); font-family: 'ZCOOL XiaoWei',serif; }
+.quest-desc { font-size: 9px; color: var(--ink-faint); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quest-progress { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.progress-track { flex: 1; height: 5px; border-radius: 2px; background: rgba(255,255,255,0.06); overflow: hidden; border: 0.5px solid rgba(201,162,39,0.1); }
+.progress-fill { 
+  height: 100%; border-radius: 2px; 
+  background: linear-gradient(90deg, var(--gold-ancient), var(--cinnabar)); 
+  transition: width 0.3s; 
+  box-shadow: 0 0 6px rgba(201,162,39,0.3);
+}
+.progress-txt { font-size: 9px; color: var(--gold-light); font-weight: 700; font-family: 'Ma Shan Zheng', cursive; }
+.quest-reward {
+  display: flex; align-items: center; gap: 2px;
+  padding: 4px 8px; border-radius: 6px; 
+  background: rgba(61,122,95,0.12);
+  border: 1px solid rgba(61,122,95,0.25);
+}
+.quest-reward span { font-size: 11px; font-weight: 700; color: var(--jade-pale); }
+
+/* 飘浮活动按钮 — 印章式 */
+.floating-event {
+  position: absolute; z-index: 50;
+  padding: 8px 14px; border-radius: 6px;
+  background: linear-gradient(135deg, rgba(194,58,58,0.92) 0%, rgba(139,26,26,0.92) 100%);
+  border: 1.5px solid rgba(232,212,139,0.3);
+  color: var(--paper-white); 
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: 13px; font-weight: 400; letter-spacing: 2px;
+  box-shadow: 
+    0 4px 20px rgba(194,58,58,0.35),
+    inset 0 1px 0 rgba(255,255,255,0.1);
+  animation: seal-pulse 2.5s infinite;
+  cursor: pointer;
+  text-align: center; line-height: 1.3;
+}
+@keyframes seal-pulse { 
+  0%,100%{box-shadow:0 4px 20px rgba(194,58,58,0.35)} 
+  50%{box-shadow:0 4px 30px rgba(194,58,58,0.55),0 0 40px rgba(194,58,58,0.15)} 
+}
+.floating-event.top-right { top: 58px; right: 10px; }
+
+/* ========== 角色面板 — 卷轴式 ========== */
+.hero-header {
+  position: absolute; top: 54px; left: 10px; right: 10px; z-index: 50;
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px; border-radius: 10px;
+  background: rgba(26,21,18,0.88);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(201,162,39,0.1);
+  border-left: 3px solid var(--gold-ancient);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+.hero-avatar-lg {
+  width: 50px; height: 50px; border-radius: 10px;
+  border: 2px solid var(--q-epic); overflow: hidden;
+  background: var(--ink-dark); 
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  box-shadow: 0 0 14px rgba(124,92,191,0.2);
+}
+.hero-meta { flex: 1; }
+.hero-name-row { display: flex; align-items: center; gap: 6px; }
+.hero-name-lg { 
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: 18px; font-weight: 900; letter-spacing: 2px;
+  color: var(--paper-white);
+}
+.hero-level-badge {
+  padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 700;
+  background: linear-gradient(135deg, var(--indigo-dye), var(--indigo-light)); color: #fff;
+  font-family: 'Noto Serif SC', serif;
+}
+.hero-power-lg { font-size: 11px; color: var(--gold-light); font-weight: 700; margin-top: 2px; font-family: 'Ma Shan Zheng', cursive; }
+.hero-detail-btn {
+  padding: 5px 12px; border-radius: 6px;
+  background: rgba(255,255,255,0.04); 
+  border: 1px solid rgba(201,162,39,0.15);
+  color: var(--ink-faint); font-size: 11px; 
+  font-family: 'ZCOOL XiaoWei', serif; font-weight: 600; 
+  cursor: pointer; transition: all 0.2s;
+}
+.hero-detail-btn:hover { 
+  background: rgba(201,162,39,0.1); 
+  color: var(--gold-light); 
+  border-color: rgba(201,162,39,0.25);
+}
+
+/* 角色列表区域 */
+.hero-list-area {
+  position: absolute; top: 125px; left: 10px; right: 10px; bottom: 82px;
+  overflow-y: auto; z-index: 40; padding-right: 4px;
+}
+.hero-list-area::-webkit-scrollbar { width: 3px; }
+.hero-list-area::-webkit-scrollbar-thumb { background: rgba(201,162,39,0.2); border-radius: 3px; }
+
+.hero-card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-bottom: 10px; }
+
+.hero-card {
+  border-radius: 10px; overflow: hidden; cursor: pointer;
+  transition: all 0.25s ease; position: relative;
+  background: rgba(26,21,18,0.8);
+  border: 2px solid transparent;
+}
+.hero-card:hover { transform: translateY(-3px); }
+.hero-card.selected { 
+  transform: translateY(-4px); 
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5), 0 0 0 1px rgba(201,162,39,0.2); 
+}
+/* 品质边框 */
+.hero-card.q-common { border-color: var(--q-common); }
+.hero-card.q-uncommon { border-color: var(--q-uncommon); }
+.hero-card.q-rare { border-color: var(--q-rare); }
+.hero-card.q-epic { border-color: var(--q-epic); }
+.hero-card.q-legendary { border-color: var(--q-legendary); }
+.hero-card.q-mythical { 
+  border-color: var(--q-mythical);
+  animation: mythic-ink 2.5s infinite;
+}
+@keyframes mythic-ink {
+  0%,100% { box-shadow: 0 0 8px rgba(201,162,39,0.25); }
+  50% { box-shadow: 0 0 22px rgba(201,162,39,0.5); }
+}
+
+.card-image {
+  aspect-ratio: 3/4; display: flex; align-items: center; justify-content: center;
+  font-size: 38px; position: relative;
+  background: linear-gradient(180deg, rgba(74,64,53,0.4) 0%, rgba(26,21,18,0.85) 100%);
+  /* 内部笔触纹理 */
+}
+.card-image::after {
+  content:''; position:absolute; inset:0;
+  background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.3) 100%);
+}
+.card-stars {
+  position: absolute; top: 3px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 1px; z-index: 2;
+}
+.card-star { font-size: 8px; color: var(--gold-ancient); text-shadow: 0 1px 2px #000; }
+.card-info {
+  padding: 4px; text-align: center;
+  background: rgba(0,0,0,0.45);
+  border-top: 0.5px solid rgba(201,162,39,0.08);
+}
+.card-name { 
+  font-family: 'ZCOOL XiaoWei', serif;
+  font-size: 11px; font-weight: 700; 
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: var(--paper-white);
+}
+.card-level { font-size: 8px; color: var(--ink-faint); margin-top: 1px; }
+.card-elem {
+  position: absolute; top: 3px; right: 3px;
+  width: 16px; height: 16px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 900; color: #fff; 
+  text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+  border: 1.5px solid rgba(255,255,255,0.2); z-index: 2;
+}
+.elem-water { background: linear-gradient(135deg,#06b6d4,#0ea5e9); }
+.elem-fire { background: linear-gradient(135deg,#ef4444,#dc2626); }
+.elem-wood { background: linear-gradient(135deg,#22c55e,#16a34a); }
+.elem-gold { background: linear-gradient(135deg,var(--gold-ancient),#d97706); color:#451a03;text-shadow:none; }
+.elem-earth { background: linear-gradient(135deg,#78716c,#57534e); }
+.elem-dark { background: linear-gradient(135deg,#6b21a8,#4c1d95); }
+
+/* 元素选择标签行 */
+.elem-tags {
+  display: flex; gap: 5px; justify-content: center;
+  padding: 8px 8px; margin-bottom: 4px;
+}
+.elem-tag {
+  width: 33px; height: 33px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 900; color: #fff;
+  cursor: pointer; transition: all 0.2s; border: 2px solid transparent;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  font-family: 'Noto Serif SC', serif;
+}
+.elem-tag:hover { transform: scale(1.12); }
+.elem-tag.active { 
+  border-color: var(--gold-light); 
+  transform: scale(1.15); 
+  box-shadow: 0 0 12px currentColor, 0 0 2px var(--gold-light);
+}
+
+/* ========== 战斗场景 ========== */
+.battle-hud {
+  position: absolute; top: 54px; left: 10px; right: 10px; z-index: 60;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.battle-team-info {
+  display: flex; align-items: center; gap: 4px;
+  padding: 5px 12px; border-radius: 16px;
+  background: rgba(10,8,6,0.75);
+  border: 1px solid rgba(201,162,39,0.1);
+}
+.team-power { 
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: 15px; font-weight: 900; 
+  color: var(--gold-light);
+  text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+}
+.vs-badge {
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: 24px; font-weight: 900;
+  color: var(--cinnabar); 
+  text-shadow: 0 0 10px rgba(194,58,58,0.4), 0 2px 4px #000;
+  letter-spacing: 2px;
+}
+.enemy-power { 
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: 15px; font-weight: 900; 
+  color: var(--cinnabar);
+  text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+}
+
+/* 战斗角色站位 */
+.battle-field {
+  position: absolute; top: 105px; left: 0; right: 0; bottom: 175px; z-index: 30;
+  display: flex; flex-direction: column;
+}
+.team-row {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 0 10px;
+}
+.team-enemy { flex-direction: row; }
+.battle-unit {
+  width: 60px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  position: relative;
+}
+.unit-sprite {
+  width: 53px; height: 62px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; font-size: 28px;
+  position: relative; border: 2px solid;
+  background: linear-gradient(180deg, var(--ink-dark), var(--ink-black));
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+.unit-hp-bar {
+  width: 51px; height: 4px; border-radius: 2px; background: rgba(0,0,0,0.5); overflow: hidden;
+  border: 0.5px solid rgba(201,162,39,0.1);
+}
+.unit-hp-fill { height: 100%; background: linear-gradient(90deg, var(--jade-green), var(--jade-pale)); transition: width 0.3s; }
+.unit-hp-fill.low { background: linear-gradient(90deg, var(--cinnabar), #ff6b6b); }
+.unit-name-tag {
+  font-size: 8px; font-weight: 700; padding: 1px 5px; border-radius: 3px;
+  background: rgba(10,8,6,0.8); color: var(--paper-white); 
+  white-space: nowrap; max-width: 53px; overflow: hidden; text-overflow: ellipsis;
+  font-family: 'ZCOOL XiaoWei', serif;
+}
+.unit-level-badge {
+  position: absolute; top: -5px; left: -3px;
+  padding: 1px 4px; border-radius: 3px; font-size: 8px; font-weight: 700;
+  background: linear-gradient(135deg, var(--indigo-dye), var(--indigo-light)); color: #fff;
+  font-family: 'Noto Serif SC', serif;
+}
+
+/* 底部战斗操作区 — 卷轴横排 */
+.battle-actions {
+  position: absolute; bottom: 78px; left: 10px; right: 10px; z-index: 60;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+}
+.action-card {
+  aspect-ratio: 3/4; border-radius: 10px;
+  background: rgba(26,21,18,0.85);
+  border: 2px solid; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 3px;
+  cursor: pointer; transition: all 0.2s; position: relative;
+  overflow: hidden;
+}
+.action-card:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,0.4); }
+.action-card.selected { 
+  transform: translateY(-4px) scale(1.04); 
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5), 0 0 0 1px rgba(201,162,39,0.25);
+}
+.action-card .card-inner { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.action-icon { font-size: 24px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
+.action-name { 
+  font-family: 'ZCOol XiaoWei', serif;
+  font-size: 9px; font-weight: 700; text-align: center; 
+  color: var(--paper-white); letter-spacing: 0.5px;
+}
+.action-cost {
+  display: flex; align-items: center; gap: 2px;
+  padding: 2px 5px; border-radius: 4px; font-size: 8px; font-weight: 700; 
+  background: rgba(0,0,0,0.35); font-family: 'Noto Serif SC', serif;
+}
+.cost-icon { color: var(--indigo-light); }
+
+/* 跳过按钮 */
+.skip-btn {
+  position: absolute; bottom: 142px; right: 14px; z-index: 61;
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  cursor: pointer;
+}
+.skip-circle {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(10,8,6,0.7); border: 2px solid rgba(201,162,39,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; transition: all 0.2s;
+}
+.skip-circle:hover { background: rgba(10,8,6,0.9); border-color: rgba(201,162,39,0.3); }
+.skip-label { font-size: 9px; color: var(--ink-faint); font-family: 'ZCOOL XiaoWei', serif; }
+
+/* ========== 抽卡界面 ========== */
+.gacha-header {
+  position: absolute; top: 54px; left: 0; right: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  gap: 14px;
+}
+.gacha-tab {
+  padding: 7px 18px; border-radius: 16px; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s;
+  background: rgba(255,255,255,0.03); 
+  border: 1px solid rgba(201,162,39,0.1);
+  color: var(--ink-faint);
+  font-family: 'ZCOOL XiaoWei', serif;
+  letter-spacing: 2px;
+}
+.gacha-tab.active {
+  background: linear-gradient(135deg, var(--gold-ancient), #a08018); 
+  color: #1a1512;
+  border-color: transparent; 
+  box-shadow: 0 0 20px rgba(201,162,39,0.3);
+  font-family: 'Ma Shan Zheng', cursive;
+}
+
+.gacha-display {
+  position: absolute; top: 104px; left: 50%; transform: translateX(-50%);
+  width: 260px; z-index: 40;
+}
+.gacha-showcase {
+  width: 100%; aspect-ratio: 3/4; border-radius: 16px;
+  background: 
+    radial-gradient(ellipse at 50% 35%, rgba(124,92,191,0.12) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(45,34,56,0.6) 0%, rgba(26,21,18,0.9) 100%);
+  border: 2px solid rgba(124,92,191,0.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 84px; position: relative; overflow: hidden;
+  box-shadow: 
+    0 0 50px rgba(124,92,191,0.15),
+    inset 0 0 50px rgba(124,92,191,0.04);
+  /* 四角装饰线 */
+}
+.showcase-glow {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 30%, rgba(201,162,39,0.1) 0%, transparent 55%);
+  animation: ink-pulse 3s infinite ease-in-out;
+}
+@keyframes ink-pulse { 0%,100%{opacity:.4} 50%{opacity:.9} }
+
+/* 展示台四角笔触装饰 */
+.gacha-showcase::before {
+  content: ''; position: absolute; top: 6px; left: 6px;
+  width: 20px; height: 20px;
+  border-top: 2px solid rgba(201,162,39,0.3); border-left: 2px solid rgba(201,162,39,0.3);
+}
+.gacha-showcase::after {
+  content: ''; position: absolute; bottom: 6px; right: 6px;
+  width: 20px; height: 20px;
+  border-bottom: 2px solid rgba(201,162,39,0.3); border-right: 2px solid rgba(201,162,39,0.3);
+}
+
+.gacha-buttons {
+  display: flex; gap: 10px; margin-top: 14px; justify-content: center;
+}
+.gacha-btn {
+  padding: 10px 24px; border-radius: 12px; font-size: 14px; font-weight: 800;
+  cursor: pointer; transition: all 0.2s; border: 2px solid transparent;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  position: relative; font-family: 'Ma Shan Zheng', cursive; letter-spacing: 2px;
+}
+.gacha-btn.single {
+  background: linear-gradient(135deg, var(--gold-ancient), #a08018); 
+  color: #1a1512;
+  border-color: rgba(201,162,39,0.4); 
+  box-shadow: 0 0 20px rgba(201,162,39,0.25);
+}
+.gacha-btn.ten {
+  background: linear-gradient(135deg, #7c5cbf, #5b3fb0); 
+  color: #fff; 
+  border-color: rgba(124,92,191,0.4);
+  box-shadow: 0 0 20px rgba(124,92,191,0.2);
+}
+.gacha-btn:hover { transform: translateY(-2px) scale(1.02); }
+.gacha-cost { font-size: 10px; font-weight: 600; opacity: 0.8; font-family: 'Noto Serif SC', serif; letter-spacing: normal; }
+
+/* 抽卡概率说明 — 竖卷轴式 */
+.gacha-rate {
+  position: absolute; top: 104px; right: 10px; z-index: 50;
+  padding: 10px 10px; border-radius: 8px;
+  background: rgba(26,21,18,0.88);
+  border: 1px solid rgba(201,162,39,0.1);
+  border-right: 3px solid var(--gold-ancient);
+  font-size: 10px; max-width: 110px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
+.rate-title { 
+  font-weight: 700; color: var(--gold-light); margin-bottom: 6px; 
+  font-size: 11px; font-family: 'Ma Shan Zheng', cursive; letter-spacing: 2px;
+}
+.rate-item { display: flex; align-items: center; gap: 5px; margin-bottom: 3px; }
+.rate-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.rate-name { color: var(--ink-faint); flex: 1; font-family: 'ZCOOL XiaoWei', serif; font-size: 9px; }
+.rate-val { font-weight: 700; font-family: 'Noto Serif SC', serif; }
+
+/* 保底信息 */
+.pity-info {
+  position: absolute; bottom: 86px; left: 10px; right: 10px; z-index: 50;
+  display: flex; gap: 8px;
+}
+.pity-item {
+  flex: 1; display: flex; align-items: center; gap: 5px;
+  padding: 7px 10px; border-radius: 8px;
+  background: rgba(26,21,18,0.88);
+  border: 1px solid rgba(201,162,39,0.08);
+}
+.pity-count { 
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: 18px; font-weight: 900; 
+}
+.pity-count.warn { color: var(--gold-ancient); }
+.pity-count.danger { color: var(--cinnabar); animation: pity-flash 1s infinite; }
+@keyframes pity-flash { 0%,100%{} 50%{opacity:.5} }
+.pity-label { font-size: 9px; color: var(--ink-faint); font-family: 'ZCOOL XiaoWei', serif; }
+.pity-max { font-size: 8px; color: var(--ink-faint); opacity: 0.5; font-family: 'Noto Serif SC', serif; }
+.pity-progress { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.06); overflow: hidden; }
+.pity-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--gold-ancient), var(--cinnabar)); }
+
+/* ========== 动画 ========== */
+@keyframes float-up {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-50px) scale(1.2); opacity: 0; }
+}
+.damage-number {
+  position: absolute; font-size: 26px; font-weight: 900;
+  font-family: 'Ma Shan Zheng', cursive; letter-spacing: 2px;
+  animation: float-up 1s ease-out forwards; pointer-events: none;
+  z-index: 100;
+  text-shadow: 
+    0 2px 4px rgba(0,0,0,0.8), 
+    0 0 15px currentColor,
+    2px 2px 0 rgba(0,0,0,0.3);
+}
+.damage-number.crit { font-size: 36px; color: var(--cinnabar); }
+.damage-number.normal { color: var(--paper-white); }
+.damage-number.heal { color: var(--jade-pale); }
+
+/* 切换Tab */
+.design-tabs {
+  position: fixed; top: 8px; left: 50%; transform: translateX(-50%);
+  z-index: 9999; display: flex; gap: 3px; padding: 4px;
+  border-radius: 10px; background: rgba(10,8,6,0.96);
+  border: 1px solid rgba(201,162,39,0.15);
+  box-shadow: 0 6px 28px rgba(0,0,0,0.6);
+  max-width: 450px; width: calc(100vw - 20px);
+}
+.design-tab {
+  padding: 7px 14px; border-radius: 7px; font-size: 11px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+  background: transparent; color: var(--ink-faint); border: none;
+  white-space: nowrap; font-family: 'ZCOOL XiaoWei', serif; letter-spacing: 1px;
+}
+.design-tab.active {
+  background: linear-gradient(135deg, var(--gold-ancient), #a08018); 
+  color: #1a1512;
+  font-family: 'Ma Shan Zheng', cursive; letter-spacing: 2px;
+}
+.design-tab:hover:not(.active) { background: rgba(255,255,255,0.06); color: var(--paper-white); }
+
+/* 星空粒子（角色页用） */
+.stars { position: absolute; inset: 0; overflow: hidden; }
+.star {
+  position: absolute; width: 2px; height: 2px; 
+  background: var(--paper-white); border-radius: 50%;
+  animation: star-twinkle 2.5s infinite ease-in-out;
+}
+.star:nth-child(odd) { animation-delay: -1.2s; }
+@keyframes star-twinkle { 0%,100%{opacity:.2} 50%{opacity:.8} }
+
+/* 落花粒子（主城用） */
+.petals { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+.petal {
+  position: absolute; width: 6px; height: 6px;
+  background: radial-gradient(circle, rgba(220,180,160,0.6) 0%, rgba(200,155,130,0.2) 60%, transparent 100%);
+  border-radius: 50% 0 50% 50%;
+  animation: petal-drift 8s infinite ease-in-out;
+}
+@keyframes petal-drift {
+  0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.7; }
+  90% { opacity: 0.5; }
+  100% { transform: translateY(105vh) translateX(30px) rotate(360deg); opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- 设计稿切换标签 -->
+<div class="design-tabs">
+  <button class="design-tab active" onclick="switchScreen('city')">🏯 主城</button>
+  <button class="design-tab" onclick="switchScreen('hero')">⚔️ 侠客</button>
+  <button class="design-tab" onclick="switchScreen('battle')">⚡ 战斗</button>
+  <button class="design-tab" onclick="switchScreen('gacha')">🎰 抽卡</button>
+</div>
+
+<div class="page-container">
+
+<!-- ==================== 屏幕1：主城 ==================== -->
+<div class="screen active" id="screen-city">
+  <div class="scene-bg bg-city">
+    <div class="birds">～～ ～ ～～</div>
+    <span class="pinetree pt-left">🌲</span>
+    <span class="pinetree pt-right">🌲</span>
+    
+    <!-- 落花粒子 -->
+    <div class="petals">
+      <div class="petal" style="left:8%;animation-delay:0s"></div>
+      <div class="petal" style="left:22%;animation-delay:-2s"></div>
+      <div class="petal" style="left:45%;animation-delay:-4s"></div>
+      <div class="petal" style="left:68%;animation-delay:-1.5s"></div>
+      <div class="petal" style="left:82%;animation-delay:-5s"></div>
+      <div class="petal" style="left:35%;animation-delay:-3s"></div>
+      <div class="petal" style="left:55%;animation-delay:-6.5s"></div>
+      <div class="petal" style="left:75%;animation-delay:-3.5s"></div>
+    </div>
+
+    <!-- 宣纸纹理 -->
+    <div class="paper-texture"></div>
+  </div>
+
+  <!-- 顶部资源栏 -->
+  <div class="top-bar">
+    <div class="avatar-box">🧙‍♂️</div>
+    <div class="player-info">
+      <div class="player-name">烈阳宗师</div>
+      <div class="player-vip">VIP·拾</div>
+      <div class="power-text">战力 七十七万</div>
+    </div>
+    <div class="resource-group">
+      <div class="res-item res-gold"><div class="res-icon">金</div><span class="res-value">41340</span><div class="res-btn">+</div></div>
+      <div class="res-item res-jade"><div class="res-icon">玉</div><span class="res-value">4130万</span><div class="res-btn">+</div></div>
+      <div class="res-item res-power"><div class="res-icon">力</div><span class="res-value">3470万</span><div class="res-btn">+</div></div>
+    </div>
+    <div class="top-right-btns">
+      <div class="icon-btn">✉<div class="red-dot"></div></div>
+      <div class="icon-btn">👤</div>
+    </div>
+  </div>
+
+  <!-- 飘浮活动入口（印章式） -->
+  <div class="floating-event top-right">限时礼包<br>辰时五十八</div>
+
+  <!-- 飘浮功能标签（竖幅式） -->
+  <div class="float-label challenge">挑　战</div>
+  <div class="float-label dungeon">历　练</div>
+  <div class="float-label shop">集　市</div>
+
+  <!-- 任务进度条（书卷式） -->
+  <div class="quest-bar">
+    <div class="quest-tag">第四章</div>
+    <div class="quest-info">
+      <div class="quest-title">主线任务</div>
+      <div class="quest-desc">通关·普通副本至十三章 (十一/十三)</div>
+      <div class="quest-progress">
+        <div class="progress-track"><div class="progress-fill" style="width:84%"></div></div>
+        <span class="progress-txt">×伍</span>
+      </div>
+    </div>
+    <div class="quest-reward"><span>✦</span> 奖励</div>
+  </div>
+
+  <!-- 底部导航 -->
+  <div class="bottom-nav">
+    <div class="nav-item active"><div class="nav-icon-wrap">🏠</div><span class="nav-label">主城</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">👥<div class="nav-dot">3</div></div><span class="nav-label">阵容</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">🗡️</div><span class="nav-label">装备</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">💼</div><span class="nav-label">物品</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">🏆</div><span class="nav-label">成就</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">🛒<div class="nav-dot">新</div></div><span class="nav-label">商城</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">⚔️<div class="nav-dot">!</div></div><span class="nav-label">挑战</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">🚪</div><span class="nav-label">闯关</span></div>
+  </div>
+</div>
+
+<!-- ==================== 屏幕2：侠客 ==================== -->
+<div class="screen" id="screen-hero">
+  <div class="scene-bg bg-hero">
+    <div class="moon-glow"></div>
+    <div class="stars">
+      <div class="star" style="left:8%;top:12%"></div><div class="star" style="left:22%;top:6%"></div>
+      <div class="star" style="left:48%;top:18%"></div><div class="star" style="left:70%;top:10%"></div>
+      <div class="star" style="left:86%;top:22%"></div><div class="star" style="left:32%;top:28%"></div>
+      <div class="star" style="left:60%;top:32%"></div><div class="star" style="left:12%;top:38%"></div>
+      <div class="star" style="left:78%;top:40%"></div><div class="star" style="left:42%;top:8%"></div>
+      <div class="star" style="left:92%;top:16%"></div><div class="star" style="left:18%;top:44%"></div>
+    </div>
+    <div class="paper-texture"></div>
+  </div>
+
+  <!-- 顶部栏 -->
+  <div class="top-bar">
+    <div class="avatar-box" style="border-color:var(--q-epic)">🥷</div>
+    <div class="player-info">
+      <div class="player-name">风云峡 / 魏无音</div>
+      <div class="power-text">推荐主角等级：三十 &nbsp; 五百八十 / 十</div>
+    </div>
+    <div class="resource-group">
+      <div class="res-item res-gold"><div class="res-icon">金</div><span class="res-value">9449</span><div class="res-btn">+</div></div>
+      <div class="res-item res-jade"><div class="res-icon">玉</div><span class="res-value">580/60</span><div class="res-btn">+</div></div>
+    </div>
+  </div>
+
+  <!-- 角色头部 -->
+  <div class="hero-header">
+    <div class="hero-avatar-lg">🦅</div>
+    <div class="hero-meta">
+      <div class="hero-name-row">
+        <span class="hero-name-lg">风云峡</span>
+        <span class="hero-level-badge">难度壹</span>
+      </div>
+      <div class="hero-power-lg">难度选择 →</div>
+    </div>
+    <div class="hero-detail-btn">属性</div>
+  </div>
+
+  <!-- 角色卡片网格 -->
+  <div class="hero-list-area">
+    <div class="elem-tags">
+      <div class="elem-tag active" style="background:linear-gradient(135deg,#06b6d4,#0ea5e9)">水</div>
+      <div class="elem-tag" style="background:linear-gradient(135deg,#ef4444,#dc2626)">火</div>
+      <div class="elem-tag" style="background:linear-gradient(135deg,#22c55e,#16a34a)">风</div>
+      <div class="elem-tag" style="background:linear-gradient(135deg,var(--gold-ancient),#d97706);color:#451a03;text-shadow:none">土</div>
+      <div class="elem-tag" style="background:linear-gradient(135deg,#6b21a8,#4c1d95)">阴</div>
+      <div class="elem-tag" style="background:linear-gradient(135deg,#ea580c,#c2410c)">阳</div>
+    </div>
+    
+    <div class="hero-card-grid">
+      <!-- 神品 -->
+      <div class="hero-card q-mythical selected">
+        <div class="card-image">🧙‍♂️
+          <div class="card-stars"><span class="card-star">★</span><span class="card-star">★</span><span class="card-star">★</span><span class="card-star">★</span><span class="card-star">★</span><span class="card-star">★</span></div>
+          <div class="card-elem elem-water">水</div>
+        </div>
+        <div class="card-info"><div class="card-name">魏无音</div><div class="card-level">七十级 ⭐⭐⭐⭐⭐⭐</div></div>
+      </div>
+      <!-- 绝品 -->
+      <div class="hero-card q-legendary">
+        <div class="card-image">⚔️
+          <div class="card-stars"><span class="card-star">★</span><span class="card-star">★</span><span class="card-star">★</span><span class="card-star">★</span><span class="card-star">★</span></div>
+          <div class="card-elem elem-fire">火</div>
+        </div>
+        <div class="card-info"><div class="card-name">独孤九剑</div><div class="card-level">六十五级 ⭐⭐⭐⭐⭐</div></div>
+      </div>
+      <div class="hero-card q-legendary">
+        <div class="card-image">🐉
+          <div class="card-stars"><span class="card-star">★</span><span class="card-star">★</span><span class="card-star">★</span><span class="card-star">★</span><span class="card-star">★</span></div>
+          <div class="card-elem elem-fire">火</div>
+        </div>
+        <div class="card-info"><div class="card-name">降龙十八掌</div><div class="card-level">六十级 ⭐⭐⭐⭐⭐</div></div>
+      </div>
+      <!-- 上品 -->
+      <div class="hero-card q-epic">
+        <div class="card-image">🗡️
+          <div class="card-stars"><span class="card-star">★</span><span class="card-star">★</span><span class="card-star">★</span><span class="card-star">★</span></div>
+          <div class="card-elem elem-wood">风</div>
+        </div>
+        <div class="card-info"><div class="card-name">令狐冲</div><div class="card-level">五十五级 ⭐⭐⭐⭐</div></div>
+      </div>
+      <div class="hero-card q-epic">
+        <div class="card-image">🌸
+          <div class="card-stars"><span class="card-star">★</span><span class="card-star">★</span><span class="card-star">★</span><span class="card-star">★</span></div>
+          <div class="card-elem elem-water">水</div>
+        </div>
+        <div class="card-info"><div class="card-name">小龙女</div><div class="card-level">五十二级 ⭐⭐⭐⭐</div></div>
+      </div>
+      <div class="hero-card q-epic">
+        <div class="card-image">🥋
+          <div class="card-stars"><span class="card-star">★</span><span class="card-star">★</span><span class="card-star">★</span><span class="card-star">★</span></div>
+          <div class="card-elem elem-earth">土</div>
+        </div>
+        <div class="card-info"><div class="card-name">虚竹</div><div class="card-level">五十级 ⭐⭐⭐⭐</div></div>
+      </div>
+      <!-- 良品 -->
+      <div class="hero-card q-rare">
+        <div class="card-image">🎭
+          <div class="card-stars"><span class="card-star">★</span><span class="card-star">★</span><span class="card-star">★</span></div>
+          <div class="card-elem elem-fire">火</div>
+        </div>
+        <div class="card-info"><div class="card-name">任盈盈</div><div class="card-level">四十二级 ⭐⭐⭐</div></div>
+      </div>
+      <div class="hero-card q-rare">
+        <div class="card-image">🐺
+          <div class="card-stars"><span class="card-star">★</span><span class="card-star">★</span><span class="card-star">★</span></div>
+          <div class="card-elem elem-fire">火</div>
+        </div>
+        <div class="card-info"><div class="card-name">胡斐</div><div class="card-level">三十八级 ⭐⭐⭐</div></div>
+      </div>
+      <div class="hero-card q-rare">
+        <div class="card-image">🌨️
+          <div class="card-stars"><span class="card-star">★</span><span class="card-star">★</span><span class="card-star">★</span></div>
+          <div class="card-elem elem-water">水</div>
+        </div>
+        <div class="card-info"><div class="card-name">程灵素</div><div class="card-level">三十五级 ⭐⭐⭐</div></div>
+      </div>
+      <!-- 凡品 -->
+      <div class="hero-card q-common">
+        <div class="card-image">🌊
+          <div class="card-stars"><span class="card-star">★</span><span class="card-star">★</span></div>
+          <div class="card-elem elem-water">水</div>
+        </div>
+        <div class="card-info"><div class="card-name">石破天</div><div class="card-level">二十八级 ⭐⭐</div></div>
+      </div>
+      <div class="hero-card q-common">
+        <div class="card-image">🔥
+          <div class="card-stars"><span class="card-star">★</span><span class="card-star">★</span></div>
+          <div class="card-elem elem-fire">火</div>
+        </div>
+        <div class="card-info"><div class="card-name">狄云</div><div class="card-level">二十二级 ⭐⭐</div></div>
+      </div>
+      <div class="hero-card q-uncommon">
+        <div class="card-image">🍃
+          <div class="card-stars"><span class="card-star">★</span><span class="card-star">★</span><span class="card-star">★</span></div>
+          <div class="card-elem elem-wood">风</div>
+        </div>
+        <div class="card-info"><div class="card-name">袁承志</div><div class="card-level">三十一级 ⭐⭐⭐</div></div>
+      </div>
+      <div class="hero-card q-common">
+        <div class="card-image">🌙
+          <div class="card-stars"><span class="card-star">★</span><span class="card-star">★</span></div>
+          <div class="card-elem elem-dark">阴</div>
+        </div>
+        <div class="card-info"><div class="card-name">杨逍</div><div class="card-level">十八级 ⭐⭐</div></div>
+      </div>
+      <div class="hero-card q-uncommon">
+        <div class="card-image">☯️
+          <div class="card-stars"><span class="card-star">★</span><span class="card-star">★</span><span class="card-star">★</span></div>
+          <div class="card-elem elem-dark">阴</div>
+        </div>
+        <div class="card-info"><div class="card-name">何足道</div><div class="card-level">二十七级 ⭐⭐⭐</div></div>
+      </div>
+      <div class="hero-card q-common">
+        <div class="card-image">🎪
+          <div class="card-stars"><span class="card-star">★</span><span class="card-star">★</span></div>
+          <div class="card-elem elem-wood">风</div>
+        </div>
+        <div class="card-info"><div class="card-name">卓一航</div><div class="card-level">十五级 ⭐⭐</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部导航 -->
+  <div class="bottom-nav">
+    <div class="nav-item"><div class="nav-icon-wrap">🏠</div><span class="nav-label">主城</span></div>
+    <div class="nav-item active"><div class="nav-icon-wrap">👥<div class="nav-dot">3</div></div><span class="nav-label">阵容</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">🗡️</div><span class="nav-label">装备</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">💼</div><span class="nav-label">物品</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">🏆</div><span class="nav-label">成就</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">🛒<div class="nav-dot">新</div></div><span class="nav-label">商城</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">⚔️<div class="nav-dot">!</div></div><span class="nav-label">挑战</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">🚪</div><span class="nav-label">闯关</span></div>
+  </div>
+</div>
+
+<!-- ==================== 屏幕3：战斗 ==================== -->
+<div class="screen" id="screen-battle">
+  <div class="scene-bg bg-battle">
+    <div class="battle-floor"></div>
+    <div class="floor-text">以武会友</div>
+    <div class="paper-texture"></div>
+  </div>
+
+  <!-- 顶部HUD -->
+  <div class="top-bar">
+    <div class="avatar-box" style="border-color:var(--q-rare);width:36px;height:36px;font-size:16px">😎</div>
+    <div class="player-info">
+      <div class="player-name" style="font-size:11px">魏无音</div>
+      <div class="player-vip" style="font-size:9px;color:var(--q-epic)">S2·翰月</div>
+    </div>
+    <div class="resource-group" style="flex:1;max-width:170px;">
+      <div class="res-item res-gold" style="min-width:auto;padding:2px 5px"><div class="res-icon" style="width:12px;height:12px;font-size:8px">金</div><span class="res-value" style="font-size:10px">900</span></div>
+      <div class="res-item res-jade" style="min-width:auto;padding:2px 5px"><div class="res-icon" style="width:12px;height:12px;font-size:8px">玉</div><span class="res-value" style="font-size:10px">16634</span></div>
+    </div>
+  </div>
+
+  <div class="battle-hud">
+    <div class="battle-team-info"><span class="team-power">一五七五八</span></div>
+    <div class="vs-badge">對 決</div>
+    <div class="battle-team-info"><span class="enemy-power">一一六〇三</span></div>
+  </div>
+
+  <!-- 战场站位 -->
+  <div class="battle-field">
+    <!-- 敌方 -->
+    <div class="team-row team-enemy">
+      <div class="battle-unit">
+        <div class="unit-sprite" style="border-color:var(--q-legendary)">👹<div class="unit-level-badge">Lv.53</div></div>
+        <div class="unit-hp-bar"><div class="unit-hp-fill low" style="width:35%"></div></div>
+        <div class="unit-name-tag">魔教长老</div>
+      </div>
+      <div class="battle-unit">
+        <div class="unit-sprite" style="border-color:var(--q-epic)">👺<div class="unit-level-badge">Lv.50</div></div>
+        <div class="unit-hp-bar"><div class="unit-hp-fill" style="width:60%"></div></div>
+        <div class="unit-name-tag">血刀老祖</div>
+      </div>
+      <div class="battle-unit">
+        <div class="unit-sprite" style="border-color:var(--q-legendary)">👿<div class="unit-level-badge">Lv.55</div></div>
+        <div class="unit-hp-bar"><div class="unit-hp-fill low" style="width:20%"></div></div>
+        <div class="unit-name-tag">东方不败</div>
+      </div>
+    </div>
+    <!-- 我方 -->
+    <div class="team-row team-player">
+      <div class="battle-unit">
+        <div class="unit-sprite" style="border-color:var(--q-mythical)">🧙‍♂️<div class="unit-level-badge">Lv.57</div></div>
+        <div class="unit-hp-bar"><div class="unit-hp-fill" style="width:82%"></div></div>
+        <div class="unit-name-tag">魏无音</div>
+      </div>
+      <div class="battle-unit">
+        <div class="unit-sprite" style="border-color:var(--q-epic)">🗡️<div class="unit-level-badge">Lv.52</div></div>
+        <div class="unit-hp-bar"><div class="unit-hp-fill" style="width:71%"></div></div>
+        <div class="unit-name-tag">令狐冲</div>
+      </div>
+      <div class="battle-unit">
+        <div class="unit-sprite" style="border-color:var(--q-epic)">🌸<div class="unit-level-badge">Lv.49</div></div>
+        <div class="unit-hp-bar"><div class="unit-hp-fill low" style="width:28%"></div></div>
+        <div class="unit-name-tag">小龙女</div>
+      </div>
+      <div class="battle-unit">
+        <div class="unit-sprite" style="border-color:var(--q-rare)">🥋<div class="unit-level-badge">Lv.47</div></div>
+        <div class="unit-hp-bar"><div class="unit-hp-fill" style="width:55%"></div></div>
+        <div class="unit-name-tag">虚竹</div>
+      </div>
+      <div class="battle-unit">
+        <div class="unit-sprite" style="border-color:var(--q-rare)">⚔️<div class="unit-level-badge">Lv.44</div></div>
+        <div class="unit-hp-bar"><div class="unit-hp-fill" style="width:90%"></div></div>
+        <div class="unit-name-tag">郭靖</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 武功操作卡片区 -->
+  <div class="battle-actions">
+    <div class="action-card selected" style="border-color:var(--q-mythical)">
+      <div class="card-inner">
+        <div class="action-icon">⚡</div>
+        <div class="action-name">独孤九剑</div>
+        <div class="action-cost"><span class="cost-icon">◆</span> 三十</div>
+      </div>
+    </div>
+    <div class="action-card" style="border-color:var(--q-legendary)">
+      <div class="card-inner">
+        <div class="action-icon">🐉</div>
+        <div class="action-name">降龙十八掌</div>
+        <div class="action-cost"><span class="cost-icon">◆</span> 四十</div>
+      </div>
+    </div>
+    <div class="action-card" style="border-color:var(--q-epic)">
+      <div class="card-inner">
+        <div class="action-icon">🌀</div>
+        <div class="action-name">凌波微步</div>
+        <div class="action-cost"><span class="cost-icon">◆</span> 十五</div>
+      </div>
+    </div>
+    <div class="action-card" style="border-color:var(--q-epic)">
+      <div class="card-inner">
+        <div class="action-icon">💚</div>
+        <div class="action-name">易筋经</div>
+        <div class="action-cost"><span class="cost-icon">◆</span> 二十</div>
+      </div>
+    </div>
+    <div class="action-card" style="border-color:var(--q-rare)">
+      <div class="card-inner">
+        <div class="action-icon">🛡️</div>
+        <div class="action-name">铁布衫</div>
+        <div class="action-cost"><span class="cost-icon">◆</span> 十</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 跳过按钮 -->
+  <div class="skip-btn"><div class="skip-circle">⏭</div><span class="skip-label">跳过</span></div>
+
+  <!-- 出战按钮 -->
+  <div style="position:absolute;bottom:86px;left:50%;transform:translateX(-50%);z-index:60">
+    <div class="gacha-btn single" style="padding:9px 36px;border-radius:10px;font-size:15px;">出　戰</div>
+  </div>
+
+  <!-- 伤害数字演示 -->
+  <div class="damage-number crit" style="left:54%;top:40%">暴擊! 一四四九!</div>
+  <div class="damage-number normal" style="left:28%;top:56%">六百五十</div>
+  <div class="damage-number heal" style="left:38%;top:63%">三百八十</div>
+
+  <!-- 回合信息 -->
+  <div style="position:absolute;top:54px;left:10px;z-index:61;padding:4px 10px;border-radius:6px;background:rgba(10,8,6,0.75);border:1px solid rgba(201,162,39,0.1);">
+    <span style="font-size:11px;font-weight:700;color:var(--gold-light);font-family:'Ma Shan Zheng',cursive;letter-spacing:2px">第 一 回 合</span>
+  </div>
+
+  <!-- 底部导航 -->
+  <div class="bottom-nav">
+    <div class="nav-item"><div class="nav-icon-wrap">🏠</div><span class="nav-label">主城</span></div>
+    <div class="nav-item active"><div class="nav-icon-wrap">👥<div class="nav-dot">3</div></div><span class="nav-label">阵容</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">神兽光环</div><span class="nav-label">神兽</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">神兽光环</div><span class="nav-label">神兽</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">阵容光环</div><span class="nav-label">阵容</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">阵容光环</div><span class="nav-label">阵容</span></div>
+  </div>
+</div>
+
+<!-- ==================== 屏幕4：抽卡 ==================== -->
+<div class="screen" id="screen-gacha">
+  <div class="scene-bg gacha-bg">
+    <div class="brush-beam"></div>
+    <div class="stars">
+      <div class="star" style="left:4%;top:8%;animation-duration:1.5s"></div>
+      <div class="star" style="left:18%;top:4%;animation-duration:2.2s"></div>
+      <div class="star" style="left:38%;top:12%;animation-duration:1.7s"></div>
+      <div class="star" style="left:58%;top:6%;animation-duration:2.6s"></div>
+      <div class="star" style="left:76%;top:15%;animation-duration:1.3s"></div>
+      <div class="star" style="left:90%;top:10%;animation-duration:2.0s"></div>
+      <div class="star" style="left:10%;top:26%;animation-duration:2.4s"></div>
+      <div class="star" style="left:83%;top:30%;animation-duration:1.5s"></div>
+      <div class="star" style="left:28%;top:33%;animation-duration:2.8s"></div>
+      <div class="star" style="left:66%;top:28%;animation-duration:1.8s"></div>
+      <div class="star" style="left:48%;top:4%;animation-duration:2.1s"></div>
+    </div>
+    <div class="paper-texture"></div>
+  </div>
+
+  <!-- 顶部栏 -->
+  <div class="top-bar">
+    <div class="avatar-box" style="border-color:var(--q-mythical);background:linear-gradient(135deg,#1a1033,#0c0218)">👸</div>
+    <div class="player-info">
+      <div class="player-name">严尚振</div>
+      <div class="player-vip" style="color:var(--q-epic)">踏 入 神 州</div>
+    </div>
+    <div class="resource-group">
+      <div class="res-item res-gold"><div class="res-icon">金</div><span class="res-value">246690</span><div class="res-btn">+</div></div>
+      <div class="res-item res-jade"><div class="res-icon">玉</div><span class="res-value">173</span><div class="res-btn">+</div></div>
+    </div>
+    <div class="top-right-btns">
+      <div class="icon-btn">📮</div>
+      <div class="icon-btn">🔔<div class="red-dot"></div></div>
+    </div>
+  </div>
+
+  <!-- 抽卡Tab -->
+  <div class="gacha-header">
+    <div class="gacha-tab active">侠客召唤</div>
+    <div class="gacha-tab">武功寻访</div>
+  </div>
+
+  <!-- 展示台 -->
+  <div class="gacha-display">
+    <div class="gacha-showcase">
+      <div class="showcase-glow"></div>
+      👸
+      <!-- 光环旋转 -->
+      <div style="position:absolute;inset:-18px;border-radius:50%;border:2px solid rgba(201,162,39,0.15);
+        animation:spin 8s linear infinite;"></div>
+      <div style="position:absolute;inset:-32px;border-radius:50%;border:1px solid rgba(124,92,191,0.1);
+        animation:spin 12s linear infinite reverse;"></div>
+      <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+    </div>
+    <div class="gacha-buttons">
+      <div class="gacha-btn single">單次召喚<span class="gacha-cost">金 × 二千</span></div>
+      <div class="gacha-btn ten">十連召喚<span class="gacha-cost">金 × 一万八 | 必得⭐⭐⭐+</span></div>
+    </div>
+  </div>
+
+  <!-- 概率说明 -->
+  <div class="gacha-rate">
+    <div class="rate-title">📜 召唤概率</div>
+    <div class="rate-item"><div class="rate-dot" style="background:var(--q-mythical)"></div><span class="rate-name">传说</span><span class="rate-val" style="color:var(--q-mythical)">0.5%</span></div>
+    <div class="rate-item"><div class="rate-dot" style="background:var(--q-legendary)"></div><span class="rate-name">绝品</span><span class="rate-val" style="color:var(--q-legendary)">5%</span></div>
+    <div class="rate-item"><div class="rate-dot" style="background:var(--q-epic)"></div><span class="rate-name">上品</span><span class="rate-val" style="color:var(--q-epic)">25%</span></div>
+    <div class="rate-item"><div class="rate-dot" style="background:var(--q-rare)"></div><span class="rate-name">良品</span><span class="rate-val" style="color:var(--q-rare)">30%</span></div>
+    <div class="rate-item"><div class="rate-dot" style="background:var(--q-uncommon)"></div><span class="rate-name">凡品</span><span class="rate-val" style="color:var(--q-uncommon)">39.5%</span></div>
+  </div>
+
+  <!-- 保底信息 -->
+  <div class="pity-info">
+    <div class="pity-item">
+      <div><div class="pity-count warn">六十八</div><div class="pity-label">软保底</div></div>
+      <div class="pity-max">/ 七十</div>
+      <div class="pity-progress"><div class="pity-fill" style="width:97%"></div></div>
+    </div>
+    <div class="pity-item">
+      <div><div class="pity-count danger">八十七</div><div class="pity-label">硬保底</div></div>
+      <div class="pity-max">/ 九十</div>
+      <div class="pity-progress"><div class="pity-fill" style="width:96%;background:linear-gradient(90deg,var(--cinnabar),#ff6b6b)"></div></div>
+    </div>
+  </div>
+
+  <!-- 底部导航 -->
+  <div class="bottom-nav">
+    <div class="nav-item"><div class="nav-icon-wrap">➕</div><span class="nav-label">更多</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">👥</div><span class="nav-label">阵容</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">🗡️</div><span class="nav-label">装备</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">💼</div><span class="nav-label">物品</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">🏆</div><span class="nav-label">成就</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">🛒</div><span class="nav-label">商城</span></div>
+    <div class="nav-item active"><div class="nav-icon-wrap" style="background:linear-gradient(180deg,rgba(124,92,191,0.2) 0%,rgba(91,63,176,0.06) 100%);border:1px solid rgba(124,92,191,0.3)">🎰<div class="nav-dot">!</div></div><span class="nav-label" style="color:var(--q-epic)">挑战</span></div>
+    <div class="nav-item"><div class="nav-icon-wrap">🚪</div><span class="nav-label">闯关</span></div>
+  </div>
+</div>
+
+</div><!-- end container -->
+
+<script>
+function switchScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.design-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+
+</body>
+</html>

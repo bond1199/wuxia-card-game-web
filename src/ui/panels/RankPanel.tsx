@@ -1,69 +1,159 @@
 /**
  * 排行榜面板
  */
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { rankApi } from '../../net/api'
+import { useGameStore } from '../../store/gameStore'
 import './RankPanel.css'
 
-// 排行榜玩家数据
+type RankType = 'power' | 'arena' | 'wealth'
+
 interface RankPlayer {
   rank: number
   name: string
   avatar: string
   level: number
-  power: number
-  value: number // 战力/财富等数值
-  title?: string
+  value: number
 }
 
-const MOCK_RANKINGS: Record<string, RankPlayer[]> = {
-  power: [
-    { rank: 1, name: '江湖盟主', avatar: '👑', level: 58, power: 128500, value: 128500 },
-    { rank: 2, name: '华山剑圣', avatar: '⚔️', level: 55, power: 115200, value: 115200 },
-    { rank: 3, name: '明教教主', avatar: '🔥', level: 54, power: 108900, value: 108900 },
-    { rank: 4, name: '少林方丈', avatar: '🙏', level: 52, power: 98500, value: 98500 },
-    { rank: 5, name: '逍遥派主', avatar: '🌸', level: 51, power: 92000, value: 92000 },
-    { rank: 6, name: '峨眉师太', avatar: '🗡️', level: 50, power: 88000, value: 88000 },
-    { rank: 7, name: '武当掌门', avatar: '☯️', level: 49, power: 85000, value: 85000 },
-    { rank: 8, name: '江湖小虾', avatar: '🦐', level: 45, power: 72000, value: 72000 },
-  ],
-  arena: [
-    { rank: 1, name: '天梯王者', avatar: '🏆', level: 56, power: 0, value: 2500 },
-    { rank: 2, name: '竞技达人', avatar: '⚔️', level: 54, power: 0, value: 2350 },
-    { rank: 3, name: '战斗天才', avatar: '🎯', level: 52, power: 0, value: 2200 },
-    { rank: 4, name: '武林高手', avatar: '💪', level: 50, power: 0, value: 2050 },
-    { rank: 5, name: '江湖新星', avatar: '⭐', level: 48, power: 0, value: 1900 },
-  ],
-  wealth: [
-    { rank: 1, name: '富甲天下', avatar: '💰', level: 60, power: 0, value: 15800000 },
-    { rank: 2, name: '江湖富豪', avatar: '💎', level: 58, power: 0, value: 12500000 },
-    { rank: 3, name: '金银满屋', avatar: '🏠', level: 55, power: 0, value: 9800000 },
-    { rank: 4, name: '日进斗金', avatar: '📈', level: 52, power: 0, value: 7500000 },
-    { rank: 5, name: '腰缠万贯', avatar: '💵', level: 50, power: 0, value: 5200000 },
-  ],
+interface CurrentPlayerRank {
+  rank: number | null
+  name: string
+  avatar: string
+  level: number
+  value: number
+}
+
+const RANK_TYPES: Array<{ key: RankType; label: string; icon: string; apiType: string }> = [
+  { key: 'power', label: '战力榜', icon: '⚔️', apiType: 'power' },
+  { key: 'arena', label: '天梯榜', icon: '🏆', apiType: 'pvp' },
+  { key: 'wealth', label: '财富榜', icon: '💰', apiType: 'wealth' },
+]
+
+function getAvatarText(name: string, avatar?: string) {
+  if (avatar && avatar.length <= 4 && !avatar.startsWith('http') && !avatar.startsWith('/')) {
+    return avatar
+  }
+
+  return name?.trim().charAt(0) || '侠'
+}
+
+function pickRankValue(data: any, rankType: RankType) {
+  if (rankType === 'arena') {
+    return Number(data?.score ?? data?.pvp_score ?? data?.value ?? 0)
+  }
+
+  if (rankType === 'wealth') {
+    return Number(data?.wealth ?? data?.gold ?? data?.diamond ?? data?.value ?? 0)
+  }
+
+  return Number(data?.power ?? data?.combat_power ?? data?.value ?? 0)
+}
+
+function normalizeRankPlayer(data: any, index: number, rankType: RankType): RankPlayer {
+  const name = data?.name || data?.player_name || '江湖侠客'
+
+  return {
+    rank: Number(data?.rank ?? index + 1),
+    name,
+    avatar: getAvatarText(name, data?.avatar),
+    level: Number(data?.level ?? 1),
+    value: pickRankValue(data, rankType),
+  }
+}
+
+function normalizeCurrentPlayer(data: any, fallback: CurrentPlayerRank, rankType: RankType): CurrentPlayerRank {
+  if (!data) {
+    return fallback
+  }
+
+  const name = data?.name || data?.player_name || fallback.name
+
+  return {
+    rank: data?.rank !== undefined && data?.rank !== null ? Number(data.rank) : fallback.rank,
+    name,
+    avatar: getAvatarText(name, data?.avatar || fallback.avatar),
+    level: Number(data?.level ?? fallback.level),
+    value: pickRankValue(data, rankType) || fallback.value,
+  }
 }
 
 export default function RankPanel() {
   const navigate = useNavigate()
-  const [activeRankType, setActiveRankType] = useState<'power' | 'arena' | 'wealth'>('power')
+  const { player, isLoggedIn, _hydrated } = useGameStore()
+  const [activeRankType, setActiveRankType] = useState<RankType>('power')
+  const [rankings, setRankings] = useState<RankPlayer[]>([])
+  const [currentPlayer, setCurrentPlayer] = useState<CurrentPlayerRank>({
+    rank: null,
+    name: player?.displayName || player?.name || '江湖客',
+    avatar: getAvatarText(player?.displayName || player?.name || '江湖客', player?.avatar),
+    level: player?.level || 1,
+    value: 0,
+  })
+  const [isLoading, setIsLoading] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
-  const rankTypes = [
-    { key: 'power', label: '战力榜', icon: '⚔️' },
-    { key: 'arena', label: '天梯榜', icon: '🏆' },
-    { key: 'wealth', label: '财富榜', icon: '💰' },
-  ]
+  const currentType = useMemo(
+    () => RANK_TYPES.find((type) => type.key === activeRankType) || RANK_TYPES[0],
+    [activeRankType],
+  )
 
-  const rankings = MOCK_RANKINGS[activeRankType] || []
-  const currentPlayer = { rank: 18, name: '你的昵称', avatar: '🧑', level: 42, power: 65000, value: 65000 }
+  useEffect(() => {
+    setCurrentPlayer((prev) => ({
+      ...prev,
+      name: player?.displayName || player?.name || prev.name,
+      avatar: getAvatarText(player?.displayName || player?.name || prev.name, player?.avatar),
+      level: player?.level || prev.level,
+      value: activeRankType === 'wealth'
+        ? Number(player?.gold || 0)
+        : activeRankType === 'arena'
+          ? prev.value
+          : Number(player?.level || prev.value || 0),
+    }))
+  }, [player, activeRankType])
 
-  const formatValue = (val: number, type: string) => {
-    if (type === 'wealth') {
-      if (val >= 1000000) return (val / 1000000).toFixed(1) + 'M'
-      if (val >= 1000) return (val / 1000).toFixed(0) + 'K'
+  useEffect(() => {
+    if (!_hydrated || !isLoggedIn) {
+      return
     }
-    if (val >= 10000) return (val / 10000).toFixed(1) + 'W'
-    if (val >= 1000) return (val / 1000).toFixed(1) + 'K'
-    return val.toString()
+
+    setIsLoading(true)
+    setLoadError(null)
+
+    Promise.all([
+      rankApi.getRankList(currentType.apiType, 1, 20),
+      rankApi.getPlayerRank(currentType.apiType).catch(() => null),
+    ]).then(([listRes, playerRes]: any) => {
+      if (listRes?.code === 0 && listRes?.data) {
+        const list = (listRes.data.list || listRes.data.items || listRes.data.rankings || []).map((entry: any, index: number) =>
+          normalizeRankPlayer(entry, index, activeRankType),
+        )
+        setRankings(list)
+      } else {
+        setRankings([])
+      }
+
+      setCurrentPlayer((prev) =>
+        normalizeCurrentPlayer(playerRes?.code === 0 ? playerRes.data : null, prev, activeRankType),
+      )
+    }).catch((error: any) => {
+      setRankings([])
+      setLoadError(error?.message || '榜单暂未送达')
+    }).finally(() => {
+      setIsLoading(false)
+    })
+  }, [_hydrated, isLoggedIn, currentType.apiType, activeRankType])
+
+  const formatValue = (val: number, type: RankType) => {
+    if (type === 'wealth') {
+      if (val >= 1000000) return `${(val / 1000000).toFixed(1)}M`
+      if (val >= 1000) return `${(val / 1000).toFixed(0)}K`
+    }
+
+    if (val >= 10000) return `${(val / 10000).toFixed(1)}W`
+    if (val >= 1000) return `${(val / 1000).toFixed(1)}K`
+    return String(val)
   }
 
   const getRankIcon = (rank: number) => {
@@ -73,6 +163,8 @@ export default function RankPanel() {
     return rank
   }
 
+  const topThree = rankings.slice(0, 3)
+
   return (
     <div className="rank-panel">
       <div className="rank-header">
@@ -81,13 +173,12 @@ export default function RankPanel() {
         <div style={{ width: 60 }}></div>
       </div>
 
-      {/* 排行榜类型 Tab */}
       <div className="rank-types">
-        {rankTypes.map(type => (
+        {RANK_TYPES.map((type) => (
           <div
             key={type.key}
             className={`rank-type ${activeRankType === type.key ? 'active' : ''}`}
-            onClick={() => setActiveRankType(type.key as any)}
+            onClick={() => setActiveRankType(type.key)}
           >
             <span className="type-icon">{type.icon}</span>
             <span className="type-label">{type.label}</span>
@@ -95,56 +186,59 @@ export default function RankPanel() {
         ))}
       </div>
 
-      {/* Top 3 展示 */}
       <div className="top-three">
-        {rankings.slice(0, 3).map((player, index) => (
-          <div key={player.rank} className={`top-player rank-${index + 1}`}>
-            <div className="top-icon">{getRankIcon(player.rank)}</div>
-            <div className="top-avatar">{player.avatar}</div>
-            <div className="top-name">{player.name}</div>
+        {topThree.length > 0 ? topThree.map((entry, index) => (
+          <div key={`${entry.rank}-${entry.name}`} className={`top-player rank-${index + 1}`}>
+            <div className="top-icon">{getRankIcon(entry.rank)}</div>
+            <div className="top-avatar">{entry.avatar}</div>
+            <div className="top-name">{entry.name}</div>
             <div className="top-value">
-              {activeRankType === 'power' ? formatValue(player.value, 'power') + ' 战力' :
-               activeRankType === 'arena' ? player.value + ' 分' :
-               '💰 ' + formatValue(player.value, 'wealth')}
+              {activeRankType === 'power'
+                ? `${formatValue(entry.value, 'power')} 战力`
+                : activeRankType === 'arena'
+                  ? `${entry.value} 分`
+                  : `💰 ${formatValue(entry.value, 'wealth')}`}
             </div>
           </div>
-        ))}
+        )) : (
+          <div className="rank-state">榜单暂未张贴</div>
+        )}
       </div>
 
-      {/* 排行榜列表 */}
       <div className="rank-list">
         <div className="list-header">
           <span>排名</span>
           <span>玩家</span>
           <span>{activeRankType === 'power' ? '战力' : activeRankType === 'arena' ? '段位分' : '财富'}</span>
         </div>
-        {rankings.map(player => (
-          <div key={player.rank} className="rank-item">
+
+        {isLoading ? <div className="rank-state">榜单整理中...</div> : null}
+        {!isLoading && loadError ? <div className="rank-state">{loadError}</div> : null}
+
+        {!isLoading && !loadError ? rankings.map((entry) => (
+          <div key={`${entry.rank}-${entry.name}`} className="rank-item">
             <div className="item-rank">
-              {player.rank <= 3 ? (
-                <span className={`medal medal-${player.rank}`}>{getRankIcon(player.rank)}</span>
+              {entry.rank <= 3 ? (
+                <span className={`medal medal-${entry.rank}`}>{getRankIcon(entry.rank)}</span>
               ) : (
-                <span>{player.rank}</span>
+                <span>{entry.rank}</span>
               )}
             </div>
             <div className="item-player">
-              <div className="player-avatar">{player.avatar}</div>
+              <div className="player-avatar">{entry.avatar}</div>
               <div className="player-info">
-                <div className="player-name">{player.name}</div>
-                <div className="player-level">Lv.{player.level}</div>
+                <div className="player-name">{entry.name}</div>
+                <div className="player-level">Lv.{entry.level}</div>
               </div>
             </div>
             <div className="item-value">
-              {activeRankType === 'power' ? formatValue(player.value, 'power') :
-               activeRankType === 'arena' ? player.value.toString() :
-               formatValue(player.value, 'wealth')}
+              {activeRankType === 'arena' ? entry.value.toString() : formatValue(entry.value, activeRankType)}
             </div>
           </div>
-        ))}
+        )) : null}
 
-        {/* 当前玩家 */}
         <div className="current-player">
-          <div className="item-rank">{currentPlayer.rank}</div>
+          <div className="item-rank">{currentPlayer.rank ?? '--'}</div>
           <div className="item-player">
             <div className="player-avatar">{currentPlayer.avatar}</div>
             <div className="player-info">
@@ -152,7 +246,9 @@ export default function RankPanel() {
               <div className="player-level">Lv.{currentPlayer.level}</div>
             </div>
           </div>
-          <div className="item-value">{formatValue(currentPlayer.value, activeRankType)}</div>
+          <div className="item-value">
+            {activeRankType === 'arena' ? currentPlayer.value.toString() : formatValue(currentPlayer.value, activeRankType)}
+          </div>
         </div>
       </div>
     </div>

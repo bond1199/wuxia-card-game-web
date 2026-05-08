@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>武侠·剑心录 - 首页原型（阵容站场版）</title>
+    <style>
+        :root {
+            --ink-900: #0a1017;
+            --ink-800: #111a26;
+            --ink-700: #172331;
+            --gold-500: #d8b46b;
+            --gold-300: #f1e0b7;
+            --gold-700: #8d6430;
+            --jade-400: #8bc7b6;
+            --rose-400: #de8d7f;
+            --paper: #f7f1e3;
+            --mist: rgba(244, 237, 215, 0.12);
+            --text-main: #fff7e8;
+            --text-soft: rgba(255, 247, 232, 0.74);
+            --text-dim: rgba(255, 247, 232, 0.46);
+            --shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            min-height: 100dvh;
+            background:
+                radial-gradient(circle at top, rgba(135, 169, 206, 0.18), transparent 24%),
+                linear-gradient(180deg, #071018 0%, #101924 52%, #0a0f15 100%);
+            color: var(--text-main);
+            padding: 0;
+            overflow-x: hidden;
+            overflow-y: hidden;
+        }
+
+        .screen-shell {
+            position: relative;
+            width: 100vw;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        .frame {
+            --prototype-scale: 1;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 980px;
+            height: 1660px;
+            overflow: hidden;
+            border-radius: 28px;
+            border: 1px solid rgba(216, 180, 107, 0.2);
+            background:
+                radial-gradient(circle at 50% 12%, rgba(210, 221, 237, 0.2), transparent 24%),
+                linear-gradient(180deg, #24384b 0%, #405369 22%, #52686f 38%, #2a323c 65%, #15181f 100%);
+            box-shadow: 0 35px 120px rgba(0, 0, 0, 0.42);
+            transform: translate(-50%, -50%) scale(var(--prototype-scale));
+            transform-origin: center center;
+        }
+
+        .cloud,
+        .mist,
+        .petals,
+        .courtyard,
+        .hill,
+        .tree,
+        .moon,
+        .bridge {
+            position: absolute;
+            pointer-events: none;
+        }
+
+        .moon {
+            top: 88px;
+            right: 104px;
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fffef1 0%, #efe1b8 48%, #b69763 100%);
+            box-shadow:
+                0 0 50px rgba(255, 248, 223, 0.38),
+                0 0 120px rgba(216, 180, 107, 0.16);
+        }
+
+        .cloud {
+            border-radius: 999px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.12), transparent 70%);
+            filter: blur(10px);
+            animation: cloud-float 20s ease-in-out infinite;
+        }
+
+        .cloud.c1 {
+            width: 360px;
+            height: 150px;
+            top: 150px;
+            left: -50px;
+        }
+
+        .cloud.c2 {
+            width: 300px;
+            height: 120px;
+            top: 220px;
+            right: 30px;
+            animation-delay: -8s;
+        }
+
+        @keyframes cloud-float {
+            0%, 100% { transform: translateX(0) translateY(0); }
+            50% { transform: translateX(16px) translateY(-14px); }
+        }
+
+        .hill {
+            left: 0;
+            right: 0;
+            bottom: 0;
+        }
+
+        .hill.h1 {
+            height: 54%;
+            background: linear-gradient(180deg, rgba(58, 72, 86, 0.72), rgba(22, 27, 34, 0.92));
+            clip-path: polygon(0% 100%, 8% 72%, 18% 82%, 33% 56%, 48% 72%, 63% 50%, 76% 62%, 88% 48%, 100% 58%, 100% 100%);
+        }
+
+        .hill.h2 {
+            height: 40%;
+            background: linear-gradient(180deg, rgba(48, 58, 65, 0.84), rgba(16, 18, 24, 0.98));
+            clip-path: polygon(0% 100%, 12% 66%, 26% 76%, 42% 48%, 55% 58%, 66% 42%, 82% 54%, 100% 46%, 100% 100%);
+        }
+
+        .courtyard {
+            left: 50%;
+            bottom: 260px;
+            width: 760px;
+            height: 700px;
+            transform: translateX(-50%);
+        }
+
+        .courtyard::before {
+            content: "";
+            position: absolute;
+            inset: auto 0 0;
+            height: 220px;
+            background:
+                linear-gradient(180deg, rgba(97, 105, 92, 0.24) 0%, rgba(61, 61, 54, 0.66) 100%);
+            clip-path: polygon(0% 100%, 5% 54%, 18% 44%, 30% 46%, 43% 34%, 58% 38%, 72% 28%, 87% 40%, 100% 34%, 100% 100%);
+        }
+
+        .courtyard::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            bottom: 112px;
+            width: 620px;
+            height: 300px;
+            transform: translateX(-50%);
+            background:
+                linear-gradient(90deg, transparent 0 7%, rgba(71, 57, 43, 0.96) 7% 9%, transparent 9% 22%, rgba(71, 57, 43, 0.96) 22% 24%, transparent 24% 76%, rgba(71, 57, 43, 0.96) 76% 78%, transparent 78% 91%, rgba(71, 57, 43, 0.96) 91% 93%, transparent 93% 100%),
+                linear-gradient(180deg, rgba(43, 36, 30, 0.96) 0%, rgba(26, 22, 20, 0.98) 100%);
+            clip-path: polygon(12% 0%, 88% 0%, 100% 18%, 100% 100%, 0% 100%, 0% 18%);
+            box-shadow: 0 22px 40px rgba(0, 0, 0, 0.26);
+        }
+
+        .bridge {
+            left: 50%;
+            bottom: 246px;
+            width: 540px;
+            height: 120px;
+            transform: translateX(-50%);
+            background: linear-gradient(180deg, rgba(102, 90, 67, 0.86) 0%, rgba(44, 36, 28, 0.98) 100%);
+            clip-path: polygon(0% 100%, 10% 52%, 24% 48%, 36% 56%, 50% 30%, 64% 56%, 78% 48%, 90% 52%, 100% 100%);
+            opacity: 0.88;
+        }
+
+        .tree {
+            width: 220px;
+            height: 520px;
+            bottom: 312px;
+            background:
+                radial-gradient(circle at 50% 18%, rgba(246, 183, 210, 0.42), transparent 30%),
+                radial-gradient(circle at 62% 24%, rgba(243, 154, 188, 0.35), transparent 26%),
+                linear-gradient(180deg, transparent 0 55%, rgba(58, 35, 30, 0.9) 55% 100%);
+            clip-path: polygon(32% 100%, 44% 58%, 38% 47%, 20% 42%, 10% 32%, 18% 16%, 34% 12%, 46% 0%, 60% 12%, 74% 10%, 88% 20%, 90% 38%, 76% 46%, 60% 50%, 56% 60%, 68% 100%);
+            opacity: 0.88;
+            filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.22));
+        }
+
+        .tree.left { left: 24px; }
+        .tree.right { right: 18px; transform: scaleX(-1); }
+
+        .mist {
+            left: -8%;
+            bottom: 230px;
+            width: 116%;
+            height: 160px;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.05) 22%, rgba(247, 241, 227, 0.18) 50%, rgba(255, 255, 255, 0.05) 78%, transparent 100%);
+            filter: blur(8px);
+            animation: mist-drift 16s linear infinite;
+        }
+
+        @keyframes mist-drift {
+            from { transform: translateX(0); }
+            to { transform: translateX(-8%); }
+        }
+
+        .petals {
+            inset: 0;
+            overflow: hidden;
+        }
+
+        .petal {
+            position: absolute;
+            top: -30px;
+            width: 10px;
+            height: 16px;
+            border-radius: 50% 50% 60% 40%;
+            background: linear-gradient(180deg, rgba(255, 214, 230, 0.95), rgba(243, 150, 189, 0.58));
+            box-shadow: 0 0 12px rgba(243, 150, 189, 0.16);
+            animation: petal-fall linear infinite;
+        }
+
+        @keyframes petal-fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            12% { opacity: 1; }
+            100% { transform: translateY(1650px) translateX(40px) rotate(210deg); opacity: 0; }
+        }
+
+        .hud {
+            position: absolute;
+            top: 22px;
+            left: 24px;
+            right: 24px;
+            z-index: 10;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            border-radius: 22px;
+            background: rgba(11, 17, 24, 0.62);
+            border: 1px solid rgba(216, 180, 107, 0.16);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow);
+        }
+
+        .avatar {
+            width: 74px;
+            height: 74px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #6f89b0 0%, #334763 100%);
+            border: 1px solid rgba(241, 224, 183, 0.28);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            font-weight: 700;
+            color: var(--gold-300);
+        }
+
+        .profile-main {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .profile-name {
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .profile-sub,
+        .profile-exp-text {
+            color: var(--text-soft);
+            font-size: 14px;
+        }
+
+        .profile-exp {
+            width: 210px;
+            height: 8px;
+            border-radius: 999px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .profile-exp span {
+            display: block;
+            width: 72%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold-500), var(--gold-300));
+        }
+
+        .hud-side {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .currencies {
+            display: flex;
+            gap: 10px;
+        }
+
+        .currency {
+            min-width: 126px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 18px;
+            background: rgba(11, 17, 24, 0.62);
+            border: 1px solid rgba(216, 180, 107, 0.14);
+            backdrop-filter: blur(8px);
+            box-shadow: var(--shadow);
+        }
+
+        .currency-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 12px;
+            background: rgba(216, 180, 107, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold-300);
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .currency-copy {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .currency-label {
+            font-size: 11px;
+            color: var(--text-dim);
+        }
+
+        .currency-value {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .mail-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .hud-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: 16px;
+            padding: 10px 14px;
+            background: rgba(11, 17, 24, 0.62);
+            border: 1px solid rgba(216, 180, 107, 0.14);
+            color: var(--text-soft);
+            font-size: 13px;
+            backdrop-filter: blur(8px);
+            box-shadow: var(--shadow);
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ff6f6f;
+            box-shadow: 0 0 10px rgba(255, 111, 111, 0.34);
+        }
+
+        .left-tags,
+        .right-tags {
+            position: absolute;
+            top: 340px;
+            z-index: 9;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .left-tags { left: 26px; }
+        .right-tags { right: 26px; }
+
+        .tag-btn {
+            position: relative;
+            width: 124px;
+            min-height: 92px;
+            padding: 18px 16px 18px 20px;
+            border-radius: 22px;
+            background: rgba(13, 20, 30, 0.68);
+            border: 1px solid rgba(216, 180, 107, 0.18);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+        }
+
+        .tag-btn::after {
+            content: "";
+            position: absolute;
+            top: 14px;
+            right: -8px;
+            width: 22px;
+            height: calc(100% - 28px);
+            border-radius: 0 12px 12px 0;
+            background: linear-gradient(180deg, rgba(216, 180, 107, 0.7), rgba(141, 100, 48, 0.78));
+        }
+
+        .tag-btn .title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--paper);
+        }
+
+        .tag-btn .hint {
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--text-dim);
+            line-height: 1.5;
+        }
+
+        .tag-btn .badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            min-width: 22px;
+            height: 22px;
+            border-radius: 999px;
+            padding: 0 6px;
+            background: linear-gradient(180deg, #ff9889 0%, #ef5c52 100%);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+        }
+
+        .banner {
+            width: 212px;
+            min-height: 198px;
+            padding: 20px 18px 18px;
+            border-radius: 26px;
+            background:
+                radial-gradient(circle at 80% 18%, rgba(216, 180, 107, 0.24), transparent 26%),
+                linear-gradient(180deg, rgba(23, 28, 41, 0.94) 0%, rgba(12, 16, 25, 0.96) 100%);
+            border: 1px solid rgba(216, 180, 107, 0.18);
+            box-shadow: var(--shadow);
+        }
+
+        .banner-top {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 999px;
+            padding: 5px 11px;
+            margin-bottom: 12px;
+            background: rgba(216, 180, 107, 0.12);
+            color: var(--gold-300);
+            font-size: 12px;
+        }
+
+        .banner h3 {
+            font-size: 26px;
+            line-height: 1.2;
+            margin-bottom: 10px;
+        }
+
+        .banner p {
+            font-size: 13px;
+            color: var(--text-soft);
+            line-height: 1.7;
+        }
+
+        .banner-btn {
+            margin-top: 14px;
+            display: inline-flex;
+            align-items: center;
+            border-radius: 999px;
+            padding: 10px 14px;
+            background: linear-gradient(180deg, #f3e0b7 0%, #d8b46b 100%);
+            color: #18110c;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .stage-title {
+            position: absolute;
+            top: 210px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 500px;
+            z-index: 8;
+            text-align: center;
+        }
+
+        .stage-kicker {
+            color: rgba(255, 247, 232, 0.6);
+            font-size: 13px;
+            letter-spacing: 0.2em;
+            margin-bottom: 12px;
+        }
+
+        .stage-title h1 {
+            font-size: 42px;
+            line-height: 1.24;
+            text-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+        }
+
+        .stage-title p {
+            margin-top: 12px;
+            color: var(--text-soft);
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        .squad {
+            position: absolute;
+            left: 50%;
+            bottom: 430px;
+            width: 710px;
+            transform: translateX(-50%);
+            z-index: 8;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 18px;
+        }
+
+        .member {
+            position: relative;
+            width: 150px;
+            height: 420px;
+            border-radius: 40px 40px 26px 26px;
+            background:
+                radial-gradient(circle at 50% 14%, rgba(255, 255, 255, 0.18), transparent 18%),
+                linear-gradient(180deg, rgba(231, 241, 247, 0.26) 0%, rgba(37, 48, 65, 0.94) 38%, rgba(16, 18, 24, 0.98) 100%);
+            border: 1px solid rgba(241, 224, 183, 0.18);
+            box-shadow: 0 26px 36px rgba(0, 0, 0, 0.24);
+            overflow: hidden;
+        }
+
+        .member::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 22px;
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            transform: translateX(-50%);
+            background: radial-gradient(circle at 50% 35%, rgba(255, 248, 224, 0.92), rgba(183, 164, 126, 0.56) 64%, transparent 70%);
+        }
+
+        .member::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 84px;
+            width: 104px;
+            height: 240px;
+            transform: translateX(-50%);
+            background: linear-gradient(180deg, rgba(250, 250, 255, 0.3) 0%, rgba(31, 41, 52, 0.96) 54%, rgba(18, 17, 23, 0.98) 100%);
+            clip-path: polygon(42% 0%, 58% 0%, 72% 12%, 82% 24%, 86% 42%, 98% 88%, 78% 100%, 58% 70%, 52% 100%, 28% 100%, 18% 76%, 4% 90%, 10% 42%, 16% 24%, 26% 12%);
+            opacity: 0.94;
+        }
+
+        .member .nameplate {
+            position: absolute;
+            left: 50%;
+            bottom: 16px;
+            transform: translateX(-50%);
+            width: calc(100% - 24px);
+            padding: 12px 12px 10px;
+            border-radius: 18px;
+            background: rgba(9, 12, 18, 0.72);
+            border: 1px solid rgba(241, 224, 183, 0.16);
+            text-align: center;
+            backdrop-filter: blur(8px);
+        }
+
+        .member .name {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .member .role {
+            margin-top: 4px;
+            color: var(--text-dim);
+            font-size: 12px;
+        }
+
+        .member .power {
+            margin-top: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-radius: 999px;
+            padding: 5px 10px;
+            background: rgba(216, 180, 107, 0.12);
+            color: var(--gold-300);
+            font-size: 11px;
+        }
+
+        .member.focus {
+            width: 172px;
+            height: 500px;
+            border-color: rgba(241, 224, 183, 0.26);
+            box-shadow: 0 34px 44px rgba(0, 0, 0, 0.3);
+        }
+
+        .member.focus::before {
+            top: 16px;
+            width: 92px;
+            height: 92px;
+        }
+
+        .member.focus::after {
+            top: 84px;
+            width: 116px;
+            height: 310px;
+            background: linear-gradient(180deg, rgba(253, 252, 245, 0.42) 0%, rgba(66, 81, 100, 0.95) 42%, rgba(22, 20, 28, 0.98) 100%);
+        }
+
+        .formation-pill {
+            position: absolute;
+            left: 50%;
+            bottom: 934px;
+            transform: translateX(-50%);
+            z-index: 8;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: 999px;
+            padding: 10px 18px;
+            background: rgba(10, 17, 24, 0.62);
+            border: 1px solid rgba(216, 180, 107, 0.16);
+            color: var(--text-soft);
+            font-size: 14px;
+            backdrop-filter: blur(8px);
+            box-shadow: var(--shadow);
+        }
+
+        .formation-pill .spark {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #89d0be;
+            box-shadow: 0 0 12px rgba(137, 208, 190, 0.44);
+        }
+
+        .main-cta {
+            position: absolute;
+            left: 50%;
+            bottom: 346px;
+            transform: translateX(-50%);
+            z-index: 10;
+            width: 430px;
+            text-align: center;
+        }
+
+        .main-btn {
+            width: 100%;
+            height: 92px;
+            border: none;
+            border-radius: 28px;
+            background: linear-gradient(180deg, #f4e0b7 0%, #d8b46b 46%, #8d6430 100%);
+            color: #1a130e;
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            box-shadow:
+                0 20px 40px rgba(141, 100, 48, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.48);
+        }
+
+        .main-cta .sub {
+            margin-top: 12px;
+            color: var(--text-soft);
+            font-size: 14px;
+        }
+
+        .chat-box {
+            position: absolute;
+            left: 24px;
+            right: 24px;
+            bottom: 118px;
+            z-index: 11;
+            padding: 14px 16px;
+            border-radius: 22px;
+            background: rgba(10, 16, 24, 0.72);
+            border: 1px solid rgba(216, 180, 107, 0.16);
+            backdrop-filter: blur(12px);
+            box-shadow: var(--shadow);
+        }
+
+        .chat-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .chat-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--text-soft);
+        }
+
+        .chat-title .chat-badge {
+            border-radius: 999px;
+            padding: 5px 10px;
+            background: rgba(139, 199, 182, 0.14);
+            color: #bde5d9;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .chat-unread {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 22px;
+            height: 22px;
+            border-radius: 999px;
+            padding: 0 6px;
+            background: linear-gradient(180deg, #ff9588 0%, #ee5b53 100%);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .chat-lines {
+            display: grid;
+            gap: 8px;
+        }
+
+        .chat-line {
+            display: grid;
+            grid-template-columns: auto auto 1fr;
+            gap: 10px;
+            align-items: center;
+            font-size: 13px;
+            color: var(--text-soft);
+            min-width: 0;
+        }
+
+        .chat-channel {
+            border-radius: 999px;
+            padding: 5px 9px;
+            background: rgba(216, 180, 107, 0.12);
+            color: var(--gold-300);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .chat-line.guild .chat-channel {
+            background: rgba(139, 199, 182, 0.14);
+            color: #bfe6da;
+        }
+
+        .chat-line.system .chat-channel {
+            background: rgba(222, 141, 127, 0.14);
+            color: #f1c0b8;
+        }
+
+        .chat-sender {
+            color: var(--paper);
+            font-weight: 700;
+        }
+
+        .chat-text {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .bottom-nav {
+            position: absolute;
+            left: 24px;
+            right: 24px;
+            bottom: 24px;
+            z-index: 12;
+            height: 76px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            align-items: center;
+            border-radius: 24px;
+            background: rgba(10, 16, 24, 0.82);
+            border: 1px solid rgba(216, 180, 107, 0.16);
+            backdrop-filter: blur(12px);
+            box-shadow: var(--shadow);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-dim);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .nav-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.06);
+            font-size: 16px;
+        }
+
+        .nav-item.active {
+            color: var(--gold-300);
+        }
+
+        .nav-item.active .nav-icon {
+            background: rgba(216, 180, 107, 0.14);
+        }
+    </style>
+</head>
+<body>
+    <main class="screen-shell">
+    <section class="frame" id="prototypeFrame">
+        <div class="moon"></div>
+        <div class="cloud c1"></div>
+        <div class="cloud c2"></div>
+        <div class="tree left"></div>
+        <div class="tree right"></div>
+        <div class="courtyard"></div>
+        <div class="bridge"></div>
+        <div class="hill h1"></div>
+        <div class="hill h2"></div>
+        <div class="mist"></div>
+
+        <div class="petals">
+            <span class="petal" style="left: 8%; animation-duration: 16s;"></span>
+            <span class="petal" style="left: 16%; animation-duration: 19s; animation-delay: -4s;"></span>
+            <span class="petal" style="left: 29%; animation-duration: 17s; animation-delay: -9s;"></span>
+            <span class="petal" style="left: 44%; animation-duration: 15s; animation-delay: -3s;"></span>
+            <span class="petal" style="left: 58%; animation-duration: 18s; animation-delay: -7s;"></span>
+            <span class="petal" style="left: 73%; animation-duration: 14s; animation-delay: -12s;"></span>
+            <span class="petal" style="left: 88%; animation-duration: 17s; animation-delay: -6s;"></span>
+        </div>
+
+        <header class="hud">
+            <div class="profile">
+                <div class="avatar">沈</div>
+                <div class="profile-main">
+                    <div class="profile-name">沈孤鸿</div>
+                    <div class="profile-sub">三十二级 · 白云门下</div>
+                    <div class="profile-exp"><span></span></div>
+                    <div class="profile-exp-text">修为 6,820 / 10,000</div>
+                </div>
+            </div>
+
+            <div class="hud-side">
+                <div class="currencies">
+                    <div class="currency">
+                        <div class="currency-mark">玉</div>
+                        <div class="currency-copy">
+                            <div class="currency-label">灵玉</div>
+                            <div class="currency-value">1,280</div>
+                        </div>
+                    </div>
+                    <div class="currency">
+                        <div class="currency-mark">金</div>
+                        <div class="currency-copy">
+                            <div class="currency-label">铜钱</div>
+                            <div class="currency-value">88.6k</div>
+                        </div>
+                    </div>
+                    <div class="currency">
+                        <div class="currency-mark">气</div>
+                        <div class="currency-copy">
+                            <div class="currency-label">体力</div>
+                            <div class="currency-value">96 / 150</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mail-row">
+                    <div class="hud-chip"><span class="dot"></span><span>信鸽未阅 3 封</span></div>
+                    <div class="hud-chip"><span class="dot"></span><span>江湖告示</span></div>
+                </div>
+            </div>
+        </header>
+
+        <section class="left-tags">
+            <div class="tag-btn">
+                <div class="badge">新</div>
+                <div class="title">日常</div>
+                <div class="hint">今日委托与签到</div>
+            </div>
+            <div class="tag-btn">
+                <div class="title">奇遇</div>
+                <div class="hint">江湖闻讯与机缘</div>
+            </div>
+            <div class="tag-btn">
+                <div class="badge">2</div>
+                <div class="title">门派</div>
+                <div class="hint">师门试炼待启</div>
+            </div>
+        </section>
+
+        <section class="right-tags">
+            <div class="banner">
+                <div class="banner-top">限时告示</div>
+                <h3>月下试锋</h3>
+                <p>本期奇士会武已开，折月剑主现身论战台，累积二十抽可领整匣招贤帖。</p>
+                <div class="banner-btn">前往招贤</div>
+            </div>
+            <div class="tag-btn" style="width: 212px;">
+                <div class="badge">4</div>
+                <div class="title">行囊</div>
+                <div class="hint">丹药、秘籍与兵刃可再整备</div>
+            </div>
+            <div class="tag-btn" style="width: 212px;">
+                <div class="title">武林</div>
+                <div class="hint">论剑榜、悬赏榜、群雄录</div>
+            </div>
+        </section>
+
+        <section class="stage-title">
+            <div class="stage-kicker">白云别苑 · 今夜风平</div>
+            <h1>阵容已列，诸位侠士正待出行。</h1>
+            <p>雁门关外尚有一战未了。若即刻启程，可趁敌势未稳，借先机再进一步。</p>
+        </section>
+
+        <div class="formation-pill">
+            <span class="spark"></span>
+            <span>当前阵容 · 白云剑阵 · 战力 261,931</span>
+        </div>
+
+        <section class="squad">
+            <article class="member">
+                <div class="nameplate">
+                    <div class="name">柳如烟</div>
+                    <div class="role">后排策应</div>
+                    <div class="power">先机 · 轻灵</div>
+                </div>
+            </article>
+            <article class="member">
+                <div class="nameplate">
+                    <div class="name">韩铁山</div>
+                    <div class="role">前列护阵</div>
+                    <div class="power">守势 · 厚重</div>
+                </div>
+            </article>
+            <article class="member focus">
+                <div class="nameplate">
+                    <div class="name">沈孤鸿</div>
+                    <div class="role">阵眼主将</div>
+                    <div class="power">剑意 · 破锋</div>
+                </div>
+            </article>
+            <article class="member">
+                <div class="nameplate">
+                    <div class="name">苏晚晴</div>
+                    <div class="role">辅疗稳阵</div>
+                    <div class="power">回息 · 济急</div>
+                </div>
+            </article>
+            <article class="member">
+                <div class="nameplate">
+                    <div class="name">白秋水</div>
+                    <div class="role">后排收势</div>
+                    <div class="power">内劲 · 追袭</div>
+                </div>
+            </article>
+        </section>
+
+        <section class="main-cta">
+            <button class="main-btn">继续历练</button>
+            <div class="sub">章节进度 · 雁门关外 3-7 · 未完战局可直接续行</div>
+        </section>
+
+        <section class="chat-box">
+            <div class="chat-head">
+                <div class="chat-title">
+                    <span class="chat-badge">江湖传音</span>
+                    <span>近来闻讯</span>
+                </div>
+                <span class="chat-unread">5</span>
+            </div>
+            <div class="chat-lines">
+                <div class="chat-line">
+                    <span class="chat-channel">世界</span>
+                    <span class="chat-sender">折剑山人</span>
+                    <span class="chat-text">雁门关外第三段有伏兵，先手最好留一式护体。</span>
+                </div>
+                <div class="chat-line guild">
+                    <span class="chat-channel">帮派</span>
+                    <span class="chat-sender">副帮主·陆青崖</span>
+                    <span class="chat-text">今夜亥时帮战集结，诸位记得先整备阵容与兵刃。</span>
+                </div>
+                <div class="chat-line system">
+                    <span class="chat-channel">告示</span>
+                    <span class="chat-sender">司礼童子</span>
+                    <span class="chat-text">第五日签到可领招贤帖一枚，尚未收取。</span>
+                </div>
+            </div>
+        </section>
+
+        <nav class="bottom-nav">
+            <div class="nav-item">
+                <div class="nav-icon">阵</div>
+                <div>阵容</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon">装</div>
+                <div>兵装</div>
+            </div>
+            <div class="nav-item active">
+                <div class="nav-icon">历</div>
+                <div>历练</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon">商</div>
+                <div>商行</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon">录</div>
+                <div>江湖录</div>
+            </div>
+        </nav>
+    </section>
+    </main>
+    <script>
+        const frame = document.getElementById('prototypeFrame');
+        const DESIGN_WIDTH = 980;
+        const DESIGN_HEIGHT = 1660;
+
+        function fitPrototype() {
+            const scale = Math.min(window.innerWidth / DESIGN_WIDTH, window.innerHeight / DESIGN_HEIGHT);
+            frame.style.setProperty('--prototype-scale', scale.toFixed(4));
+        }
+
+        fitPrototype();
+        window.addEventListener('resize', fitPrototype);
+    </script>
+</body>
+</html>

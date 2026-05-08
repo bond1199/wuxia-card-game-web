@@ -1,0 +1,512 @@
+/* ============================================================
+ * responsive.css - 移动端竖屏游戏统一适配层
+ * 
+ * 设计原则：
+ * 1. 移动端竖屏优先（375px - 428px 宽度）
+ * 2. 支持各种屏幕高度（包括刘海屏、挖孔屏）
+ * 3. 统一 safe-area-inset 处理
+ * 4. 统一响应式断点
+ * 5. 统一字体缩放和间距系统
+ * ============================================================ */
+
+/* ════════════════════════════════════════════
+   1. CSS 自定义属性 - 适配系统
+   ════════════════════════════════════════════ */
+
+:root {
+  /* ── 安全区域 ── */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  
+  /* ── 屏幕尺寸断点 ── */
+  --screen-xs: 375px;   /* iPhone SE, 小屏手机 */
+  --screen-sm: 390px;   /* iPhone 12/13/14 标准版 */
+  --screen-md: 428px;   /* iPhone 12/13/14 Pro Max */
+  --screen-lg: 768px;   /* iPad Mini, 平板 */
+  --screen-xl: 1024px;  /* iPad Pro, 大平板 */
+  
+  /* ── 高度断点 ── */
+  --height-xs: 667px;   /* iPhone SE */
+  --height-sm: 736px;   /* iPhone 8 Plus */
+  --height-md: 812px;   /* iPhone X - 14 */
+  --height-lg: 896px;   /* iPhone 11 - 14 Plus */
+  --height-xl: 932px;   /* iPhone 14 Pro Max */
+  
+  /* ── 字体缩放系统 ── */
+  --text-xs: clamp(10px, 2.5vw, 12px);
+  --text-sm: clamp(12px, 3vw, 14px);
+  --text-base: clamp(14px, 3.5vw, 16px);
+  --text-lg: clamp(16px, 4vw, 18px);
+  --text-xl: clamp(18px, 4.5vw, 22px);
+  --text-2xl: clamp(22px, 5.5vw, 28px);
+  --text-3xl: clamp(28px, 7vw, 36px);
+  
+  /* ── 间距系统 ── */
+  --space-xs: clamp(4px, 1vw, 6px);
+  --space-sm: clamp(8px, 2vw, 12px);
+  --space-md: clamp(12px, 3vw, 16px);
+  --space-lg: clamp(16px, 4vw, 24px);
+  --space-xl: clamp(24px, 6vw, 32px);
+  --space-2xl: clamp(32px, 8vw, 48px);
+  
+  /* ── 组件高度系统 ── */
+  --header-h: clamp(56px, 8vh, 72px);
+  --footer-h: clamp(60px, 9vh, 80px);
+  --tab-h: clamp(44px, 6vh, 52px);
+  --card-h: clamp(120px, 18vh, 160px);
+  
+  /* ── 圆角系统 ── */
+  --radius-sm: clamp(6px, 1.5vw, 8px);
+  --radius-md: clamp(10px, 2.5vw, 14px);
+  --radius-lg: clamp(14px, 3.5vw, 20px);
+  --radius-xl: clamp(20px, 5vw, 28px);
+  --radius-full: 999px;
+}
+
+/* ════════════════════════════════════════════
+   2. 页面容器适配 Mixin 类
+   ════════════════════════════════════════════ */
+
+/* ── 基础页面容器 ── */
+.page-container {
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  overflow: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+}
+
+/* ── 固定头部布局 ── */
+.page-with-fixed-header {
+  padding-top: calc(var(--safe-top) + var(--header-h));
+}
+
+/* ── 固定底部布局 ── */
+.page-with-fixed-footer {
+  padding-bottom: calc(var(--safe-bottom) + var(--footer-h));
+}
+
+/* ── 固定头部+底部布局 ── */
+.page-with-header-footer {
+  padding-top: calc(var(--safe-top) + var(--header-h));
+  padding-bottom: calc(var(--safe-bottom) + var(--footer-h));
+}
+
+/* ════════════════════════════════════════════
+   3. 安全区域适配类
+   ════════════════════════════════════════════ */
+
+/* ── 顶部安全区域 ── */
+.safe-top {
+  padding-top: var(--safe-top);
+}
+
+.safe-top-sm {
+  padding-top: calc(var(--safe-top) + 8px);
+}
+
+.safe-top-md {
+  padding-top: calc(var(--safe-top) + 12px);
+}
+
+.safe-top-lg {
+  padding-top: calc(var(--safe-top) + 16px);
+}
+
+/* ── 底部安全区域 ── */
+.safe-bottom {
+  padding-bottom: var(--safe-bottom);
+}
+
+.safe-bottom-sm {
+  padding-bottom: calc(var(--safe-bottom) + 8px);
+}
+
+.safe-bottom-md {
+  padding-bottom: calc(var(--safe-bottom) + 12px);
+}
+
+.safe-bottom-lg {
+  padding-bottom: calc(var(--safe-bottom) + 16px);
+}
+
+/* ── 左右安全区域（横屏时使用） ── */
+.safe-sides {
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+
+/* ── 全方向安全区域 ── */
+.safe-all {
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+
+/* ════════════════════════════════════════════
+   4. 固定元素定位适配
+   ════════════════════════════════════════════ */
+
+/* ── 固定在顶部 ── */
+.fixed-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding-top: var(--safe-top);
+}
+
+/* ── 固定在底部 ── */
+.fixed-bottom {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding-bottom: var(--safe-bottom);
+}
+
+/* ── 固定头部导航栏 ── */
+.fixed-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-h);
+  z-index: 100;
+  padding-top: var(--safe-top);
+  background: rgba(26, 21, 18, 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(201, 162, 39, 0.08);
+}
+
+/* ── 固定底部导航栏 ── */
+.fixed-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--footer-h);
+  z-index: 100;
+  padding-bottom: var(--safe-bottom);
+  background: rgba(26, 21, 18, 0.88);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(201, 162, 39, 0.08);
+}
+
+/* ════════════════════════════════════════════
+   5. 响应式断点 Mixin
+   ════════════════════════════════════════════ */
+
+/* ── 超小屏（iPhone SE 等） ── */
+@media (max-width: 374px) {
+  :root {
+    --header-h: 52px;
+    --footer-h: 56px;
+    --text-xs: 10px;
+    --text-sm: 11px;
+    --text-base: 12px;
+  }
+  
+  .xs-hide { display: none !important; }
+  .xs-text-xs { font-size: var(--text-xs) !important; }
+  .xs-text-sm { font-size: var(--text-sm) !important; }
+}
+
+/* ── 小屏（iPhone 12/13/14 标准版） ── */
+@media (min-width: 375px) and (max-width: 427px) {
+  .sm-hide { display: none !important; }
+}
+
+/* ── 中屏（iPhone Pro Max） ── */
+@media (min-width: 428px) and (max-width: 767px) {
+  .md-hide { display: none !important; }
+}
+
+/* ── 平板 ── */
+@media (min-width: 768px) {
+  :root {
+    --header-h: 72px;
+    --footer-h: 80px;
+    --text-base: 16px;
+    --text-lg: 18px;
+    --text-xl: 22px;
+  }
+  
+  .lg-hide { display: none !important; }
+  
+  /* 平板居中布局 */
+  .page-container {
+    max-width: 768px;
+    margin: 0 auto;
+  }
+}
+
+/* ── 大平板 ── */
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 80px;
+    --footer-h: 88px;
+  }
+  
+  .xl-hide { display: none !important; }
+  
+  .page-container {
+    max-width: 1024px;
+  }
+}
+
+/* ════════════════════════════════════════════
+   6. 高度适配 Mixin
+   ════════════════════════════════════════════ */
+
+/* ── 超小高度（iPhone SE） ── */
+@media (max-height: 666px) {
+  :root {
+    --header-h: 52px;
+    --footer-h: 56px;
+    --card-h: 100px;
+  }
+  
+  .height-xs-compact { padding: 4px 8px !important; }
+  .height-xs-hide { display: none !important; }
+}
+
+/* ── 小高度（iPhone 8 Plus） ── */
+@media (min-height: 667px) and (max-height: 735px) {
+  .height-sm-compact { padding: 6px 10px !important; }
+}
+
+/* ── 中等高度（iPhone X - 14） ── */
+@media (min-height: 736px) and (max-height: 811px) {
+  .height-md-normal { padding: 8px 12px !important; }
+}
+
+/* ── 大高度（iPhone 11 - 14 Plus） ── */
+@media (min-height: 812px) and (max-height: 895px) {
+  .height-lg-normal { padding: 10px 14px !important; }
+}
+
+/* ── 超大高度（iPhone 14 Pro Max） ── */
+@media (min-height: 896px) {
+  :root {
+    --header-h: 72px;
+    --footer-h: 80px;
+  }
+  
+  .height-xl-normal { padding: 12px 16px !important; }
+}
+
+/* ════════════════════════════════════════════
+   7. 横屏适配
+   ════════════════════════════════════════════ */
+
+@media (orientation: landscape) and (max-height: 540px) {
+  :root {
+    --header-h: 48px;
+    --footer-h: 52px;
+  }
+  
+  .landscape-compact { padding: 4px 12px !important; }
+  .landscape-hide { display: none !important; }
+  .landscape-scroll-x { 
+    overflow-x: auto; 
+    overflow-y: hidden;
+    white-space: nowrap;
+  }
+}
+
+/* ════════════════════════════════════════════
+   8. 文字适配工具类
+   ════════════════════════════════════════════ */
+
+.text-responsive-xs { font-size: var(--text-xs) !important; }
+.text-responsive-sm { font-size: var(--text-sm) !important; }
+.text-responsive-base { font-size: var(--text-base) !important; }
+.text-responsive-lg { font-size: var(--text-lg) !important; }
+.text-responsive-xl { font-size: var(--text-xl) !important; }
+.text-responsive-2xl { font-size: var(--text-2xl) !important; }
+.text-responsive-3xl { font-size: var(--text-3xl) !important; }
+
+/* ════════════════════════════════════════════
+   9. 间距适配工具类
+   ════════════════════════════════════════════ */
+
+.p-responsive-xs { padding: var(--space-xs) !important; }
+.p-responsive-sm { padding: var(--space-sm) !important; }
+.p-responsive-md { padding: var(--space-md) !important; }
+.p-responsive-lg { padding: var(--space-lg) !important; }
+.p-responsive-xl { padding: var(--space-xl) !important; }
+
+.m-responsive-xs { margin: var(--space-xs) !important; }
+.m-responsive-sm { margin: var(--space-sm) !important; }
+.m-responsive-md { margin: var(--space-md) !important; }
+.m-responsive-lg { margin: var(--space-lg) !important; }
+.m-responsive-xl { margin: var(--space-xl) !important; }
+
+.gap-responsive-xs { gap: var(--space-xs) !important; }
+.gap-responsive-sm { gap: var(--space-sm) !important; }
+.gap-responsive-md { gap: var(--space-md) !important; }
+.gap-responsive-lg { gap: var(--space-lg) !important; }
+.gap-responsive-xl { gap: var(--space-xl) !important; }
+
+/* ════════════════════════════════════════════
+   10. 圆角适配工具类
+   ════════════════════════════════════════════ */
+
+.radius-responsive-sm { border-radius: var(--radius-sm) !important; }
+.radius-responsive-md { border-radius: var(--radius-md) !important; }
+.radius-responsive-lg { border-radius: var(--radius-lg) !important; }
+.radius-responsive-xl { border-radius: var(--radius-xl) !important; }
+.radius-responsive-full { border-radius: var(--radius-full) !important; }
+
+/* ════════════════════════════════════════════
+   11. Flexbox 布局工具类
+   ════════════════════════════════════════════ */
+
+.flex-responsive {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.flex-responsive-center {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+}
+
+.grid-responsive {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 35vw), 1fr));
+  gap: var(--space-md);
+}
+
+.grid-responsive-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-md);
+}
+
+.grid-responsive-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-sm);
+}
+
+@media (max-width: 374px) {
+  .grid-responsive-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ════════════════════════════════════════════
+   12. 特殊场景适配
+   ════════════════════════════════════════════ */
+
+/* ── 弹窗/模态框适配 ── */
+.modal-container {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-lg);
+  padding-top: calc(var(--safe-top) + var(--space-lg));
+  padding-bottom: calc(var(--safe-bottom) + var(--space-lg));
+}
+
+.modal-content {
+  max-width: min(90vw, 420px);
+  max-height: calc(100vh - var(--safe-top) - var(--safe-bottom) - var(--space-xl) * 2);
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+  background: rgba(26, 21, 18, 0.96);
+  backdrop-filter: blur(16px);
+}
+
+/* ── 卡片列表适配 ── */
+.card-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md);
+}
+
+.card-item {
+  min-height: var(--card-h);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+}
+
+/* ── 底部操作栏适配 ── */
+.bottom-action-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: var(--space-md);
+  padding-bottom: calc(var(--safe-bottom) + var(--space-md));
+  background: rgba(26, 21, 18, 0.95);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(201, 162, 39, 0.08);
+}
+
+/* ── 滚动容器适配 ── */
+.scroll-container {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.scroll-container-x {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+/* ════════════════════════════════════════════
+   13. 辅助功能
+   ════════════════════════════════════════════ */
+
+/* ── 隐藏滚动条但保持滚动功能 ── */
+.hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── 触摸反馈优化 ── */
+.touch-feedback {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.touch-feedback:active {
+  opacity: 0.8;
+  transform: scale(0.98);
+}
+
+/* ── 防止文字选择 ── */
+.no-select {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* ── 防止长按弹出菜单 ── */
+.no-callout {
+  -webkit-touch-callout: none;
+}

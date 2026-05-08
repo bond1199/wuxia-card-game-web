@@ -12,16 +12,24 @@ import {
   BattlePanel,
   ShopPanel,
   PvpPanel,
-  GuildPanel,
-  DungeonPanel,
-  ActivityPanel,
-  RankPanel
-} from './ui/panels/index.tsx'
+	  GuildPanel,
+	  DungeonPanel,
+	  CoopPanel,
+	  ActivityPanel,
+	  RankPanel,
+	  BagPanel
+	} from './ui/panels/index.tsx'
 import ToastContainer from './ui/components/Toast'
+import ServiceUnavailableOverlay from './ui/components/ServiceUnavailableOverlay'
 import './App.css'
 
 function App() {
-  const { isLoggedIn, _hydrated, token, connectionState } = useGameStore()
+  const { isLoggedIn, _hydrated, token, connectionState, backendService } = useGameStore()
+  const showServiceOverlay =
+    _hydrated &&
+    isLoggedIn &&
+    !backendService.apiReachable &&
+    connectionState !== 'connected'
 
   // 自动重连 WebSocket（已登录但未连接时）
   useEffect(() => {
@@ -76,6 +84,11 @@ function App() {
   return (
     <div className="app-container">
       <ToastContainer />
+      <ServiceUnavailableOverlay
+        visible={showServiceOverlay}
+        connectionState={connectionState}
+        onRetry={() => window.location.reload()}
+      />
       <Routes>
         {!isLoggedIn ? (
           <>
@@ -94,10 +107,12 @@ function App() {
             <Route path="/shop" element={<ShopPanel />} />
             <Route path="/pvp" element={<PvpPanel />} />
             <Route path="/guild" element={<GuildPanel />} />
-            <Route path="/dungeon" element={<DungeonPanel />} />
-            <Route path="/activity" element={<ActivityPanel />} />
-            <Route path="/rank" element={<RankPanel />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+	            <Route path="/dungeon" element={<DungeonPanel />} />
+	            <Route path="/coop" element={<CoopPanel />} />
+	            <Route path="/activity" element={<ActivityPanel />} />
+	            <Route path="/rank" element={<RankPanel />} />
+	            <Route path="/bag" element={<BagPanel />} />
+	            <Route path="*" element={<Navigate to="/" replace />} />
           </>
         )}
       </Routes>

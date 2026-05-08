@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>武侠·剑心录 - 战斗原型（纯战场面板）</title>
+    <style>
+        :root {
+            --ink-900: #0a1017;
+            --ink-800: #111a23;
+            --ink-700: #1a2631;
+            --gold-500: #d8b46b;
+            --gold-300: #f2e0b8;
+            --gold-700: #926736;
+            --red-500: #d66e64;
+            --jade-500: #81c7bb;
+            --blue-500: #7ba5d9;
+            --text-main: #fff7e8;
+            --text-soft: rgba(255, 247, 232, 0.76);
+            --text-dim: rgba(255, 247, 232, 0.46);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            min-height: 100dvh;
+            background:
+                radial-gradient(circle at top, rgba(112, 146, 184, 0.18), transparent 24%),
+                linear-gradient(180deg, #091018 0%, #111922 100%);
+            color: var(--text-main);
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .screen-shell {
+            position: relative;
+            width: 100vw;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        .battle-preview {
+            --battle-scale: 1;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 430px;
+            height: 930px;
+            transform: translate(-50%, -50%) scale(var(--battle-scale));
+            transform-origin: center center;
+        }
+
+        .phone {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            border-radius: 34px;
+            border: 1px solid rgba(216, 180, 107, 0.22);
+            background:
+                radial-gradient(circle at 50% 20%, rgba(184, 213, 234, 0.2), transparent 20%),
+                linear-gradient(180deg, #d9e6f0 0%, #c7d5dc 35%, #aeb8b4 56%, #91948d 72%, #4f5255 100%);
+            box-shadow: 0 28px 100px rgba(0, 0, 0, 0.36);
+        }
+
+        .wash,
+        .mist,
+        .stone,
+        .slash,
+        .impact,
+        .mountain {
+            position: absolute;
+            pointer-events: none;
+        }
+
+        .wash {
+            inset: 0;
+            background:
+                radial-gradient(circle at 20% 26%, rgba(255, 255, 255, 0.56), transparent 18%),
+                radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.48), transparent 16%),
+                radial-gradient(circle at 50% 50%, rgba(134, 166, 187, 0.18), transparent 32%);
+        }
+
+        .mountain.back {
+            left: -8%;
+            right: -8%;
+            top: 80px;
+            height: 300px;
+            background: linear-gradient(180deg, rgba(96, 114, 127, 0.38), rgba(93, 112, 128, 0.08));
+            clip-path: polygon(0% 100%, 8% 58%, 17% 70%, 31% 36%, 48% 56%, 60% 30%, 76% 48%, 92% 38%, 100% 50%, 100% 100%);
+        }
+
+        .mountain.front {
+            left: -5%;
+            right: -5%;
+            top: 180px;
+            height: 280px;
+            background: linear-gradient(180deg, rgba(83, 95, 108, 0.3), rgba(76, 82, 87, 0.08));
+            clip-path: polygon(0% 100%, 12% 64%, 28% 76%, 44% 46%, 58% 60%, 70% 42%, 85% 54%, 100% 46%, 100% 100%);
+        }
+
+        .mist {
+            left: -10%;
+            right: -10%;
+            top: 330px;
+            height: 180px;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.12) 20%, rgba(255, 255, 255, 0.26) 50%, rgba(255, 255, 255, 0.12) 80%, transparent 100%);
+            filter: blur(8px);
+        }
+
+        .top-bar {
+            position: absolute;
+            top: 18px;
+            left: 16px;
+            right: 16px;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .round-pill,
+        .timer-pill,
+        .menu-pill,
+        .control,
+        .focus-card,
+        .skill-card,
+        .battle-log,
+        .legend {
+            border: 1px solid rgba(216, 180, 107, 0.16);
+            background: rgba(11, 16, 24, 0.74);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 16px 34px rgba(0, 0, 0, 0.24);
+        }
+
+        .round-pill {
+            border-radius: 18px;
+            padding: 12px 16px;
+        }
+
+        .round-main {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--gold-300);
+        }
+
+        .round-sub {
+            margin-top: 4px;
+            color: var(--text-dim);
+            font-size: 12px;
+        }
+
+        .top-side {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .timer-pill {
+            border-radius: 16px;
+            padding: 10px 14px;
+            color: #ffcbc3;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .menu-pill {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-soft);
+            font-size: 18px;
+        }
+
+        .enemy-zone,
+        .player-zone {
+            position: absolute;
+            left: 16px;
+            right: 16px;
+            z-index: 4;
+        }
+
+        .enemy-zone {
+            top: 128px;
+        }
+
+        .player-zone {
+            bottom: 208px;
+        }
+
+        .zone-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: var(--text-soft);
+            font-size: 12px;
+        }
+
+        .zone-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        .unit {
+            position: relative;
+            min-height: 148px;
+            border-radius: 22px;
+            padding: 10px 8px 8px;
+            background: linear-gradient(180deg, rgba(14, 18, 25, 0.2), rgba(11, 16, 24, 0.88));
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 14px 26px rgba(0, 0, 0, 0.22);
+            overflow: hidden;
+        }
+
+        .unit::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 10px;
+            width: 54px;
+            height: 54px;
+            transform: translateX(-50%);
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 36%, rgba(255, 248, 224, 0.9), rgba(171, 161, 136, 0.4) 62%, transparent 70%);
+        }
+
+        .unit::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 50px;
+            width: 62px;
+            height: 62px;
+            transform: translateX(-50%);
+            background: linear-gradient(180deg, rgba(241, 241, 241, 0.5), rgba(43, 52, 67, 0.95) 56%, rgba(18, 20, 27, 0.98) 100%);
+            clip-path: polygon(44% 0%, 56% 0%, 70% 16%, 80% 34%, 88% 68%, 98% 100%, 70% 100%, 56% 74%, 50% 100%, 28% 100%, 20% 70%, 6% 100%, 12% 68%, 18% 34%, 28% 16%);
+        }
+
+        .unit.enemy {
+            border-color: rgba(214, 110, 100, 0.26);
+        }
+
+        .unit.player {
+            border-color: rgba(123, 165, 217, 0.28);
+        }
+
+        .unit.active {
+            border-color: rgba(216, 180, 107, 0.42);
+            box-shadow: 0 0 0 1px rgba(216, 180, 107, 0.18), 0 16px 26px rgba(0, 0, 0, 0.24);
+        }
+
+        .unit-name {
+            position: relative;
+            z-index: 1;
+            margin-top: 92px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .unit-level {
+            position: relative;
+            z-index: 1;
+            margin-top: 4px;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 11px;
+        }
+
+        .hp-bar {
+            position: relative;
+            z-index: 1;
+            margin-top: 10px;
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .hp-fill {
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #7bc7b2 0%, #b4ecd9 100%);
+        }
+
+        .hp-fill.enemy {
+            background: linear-gradient(90deg, #d66e64 0%, #f0a39b 100%);
+        }
+
+        .state-row {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .state {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .state.buff { background: rgba(129, 199, 187, 0.24); }
+        .state.debuff { background: rgba(214, 110, 100, 0.22); }
+        .state.ready { background: rgba(216, 180, 107, 0.2); }
+
+        .control-rail {
+            position: absolute;
+            top: 258px;
+            right: 14px;
+            z-index: 6;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .control {
+            width: 62px;
+            height: 62px;
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            color: var(--text-soft);
+            font-size: 11px;
+        }
+
+        .control strong {
+            color: var(--gold-300);
+            font-size: 14px;
+        }
+
+        .clash-zone {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 338px;
+            height: 250px;
+            z-index: 3;
+        }
+
+        .slash {
+            left: 50%;
+            top: 50%;
+            width: 340px;
+            height: 8px;
+            transform: translate(-50%, -50%) rotate(32deg);
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 248, 230, 0.98) 18%, rgba(214, 182, 110, 0.82) 50%, rgba(255, 248, 230, 0.98) 82%, transparent 100%);
+            box-shadow: 0 0 18px rgba(255, 248, 230, 0.46);
+        }
+
+        .slash.alt {
+            transform: translate(-50%, -50%) rotate(-58deg);
+            width: 300px;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 244, 220, 0.92) 18%, rgba(123, 165, 217, 0.74) 50%, rgba(255, 244, 220, 0.92) 82%, transparent 100%);
+        }
+
+        .impact {
+            left: 50%;
+            top: 50%;
+            width: 156px;
+            height: 156px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background:
+                radial-gradient(circle, rgba(232, 137, 119, 0.58) 0%, rgba(232, 137, 119, 0.24) 38%, transparent 68%);
+            filter: blur(1px);
+        }
+
+        .damage {
+            position: absolute;
+            left: 52%;
+            top: 46%;
+            transform: translate(-50%, -50%);
+            z-index: 7;
+            font-size: 44px;
+            font-weight: 700;
+            color: #fff2cf;
+            text-shadow: 0 10px 18px rgba(0, 0, 0, 0.24), 0 0 16px rgba(214, 110, 100, 0.28);
+        }
+
+        .damage-sub {
+            position: absolute;
+            left: 52%;
+            top: 57%;
+            transform: translate(-50%, -50%);
+            z-index: 7;
+            border-radius: 999px;
+            padding: 6px 12px;
+            background: rgba(214, 110, 100, 0.14);
+            color: #ffd8d4;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .turn-banner {
+            position: absolute;
+            left: 50%;
+            top: 314px;
+            transform: translateX(-50%);
+            z-index: 7;
+            padding: 10px 18px;
+            border-radius: 999px;
+            background: rgba(11, 16, 24, 0.8);
+            border: 1px solid rgba(216, 180, 107, 0.16);
+            color: var(--gold-300);
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 16px 28px rgba(0, 0, 0, 0.18);
+        }
+
+        .focus-card {
+            position: absolute;
+            left: 16px;
+            right: 16px;
+            bottom: 116px;
+            z-index: 6;
+            display: grid;
+            grid-template-columns: 1fr 120px;
+            gap: 12px;
+            border-radius: 22px;
+            padding: 14px 16px;
+        }
+
+        .focus-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .focus-main {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--gold-300);
+        }
+
+        .focus-sub {
+            color: var(--text-soft);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .focus-stats {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .focus-stat {
+            border-radius: 999px;
+            padding: 6px 10px;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-soft);
+            font-size: 12px;
+        }
+
+        .focus-avatar {
+            border-radius: 20px;
+            background: linear-gradient(180deg, rgba(231, 241, 247, 0.28), rgba(34, 48, 67, 0.96));
+            border: 1px solid rgba(241, 224, 183, 0.18);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .focus-avatar::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 14px;
+            width: 48px;
+            height: 48px;
+            transform: translateX(-50%);
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 35%, rgba(255, 248, 224, 0.9), rgba(171, 161, 136, 0.4) 62%, transparent 70%);
+        }
+
+        .focus-avatar::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 58px;
+            width: 64px;
+            height: 74px;
+            transform: translateX(-50%);
+            background: linear-gradient(180deg, rgba(244, 244, 246, 0.46), rgba(43, 52, 67, 0.95) 56%, rgba(18, 20, 27, 0.98) 100%);
+            clip-path: polygon(44% 0%, 56% 0%, 70% 16%, 80% 34%, 88% 68%, 98% 100%, 70% 100%, 56% 74%, 50% 100%, 28% 100%, 20% 70%, 6% 100%, 12% 68%, 18% 34%, 28% 16%);
+        }
+
+        .skill-hand {
+            position: absolute;
+            left: 16px;
+            right: 84px;
+            bottom: 16px;
+            z-index: 7;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .skill-card {
+            min-height: 92px;
+            border-radius: 20px;
+            padding: 12px 12px 10px;
+        }
+
+        .skill-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .skill-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--gold-300);
+        }
+
+        .skill-cost {
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(216, 180, 107, 0.16);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .skill-desc {
+            margin-top: 8px;
+            color: var(--text-soft);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+    </style>
+</head>
+<body>
+    <main class="screen-shell">
+    <section class="battle-preview" id="battlePreview">
+        <section class="phone">
+            <div class="wash"></div>
+            <div class="mountain back"></div>
+            <div class="mountain front"></div>
+            <div class="mist"></div>
+
+            <header class="top-bar">
+                <div class="round-pill">
+                    <div class="round-main">第壹回合</div>
+                    <div class="round-sub">先机在我 · 尚可出手</div>
+                </div>
+                <div class="top-side">
+                    <div class="timer-pill">余时 09</div>
+                    <div class="menu-pill">⋯</div>
+                </div>
+            </header>
+
+            <section class="enemy-zone">
+                <div class="zone-head">
+                    <span>敌阵 · 雁门关外伏骑</span>
+                    <span>敌势 5 / 5</span>
+                </div>
+                <div class="zone-grid">
+                    <article class="unit enemy">
+                        <div class="unit-name">黑风骑</div>
+                        <div class="unit-level">五百七十五级</div>
+                        <div class="hp-bar"><div class="hp-fill enemy" style="width: 72%;"></div></div>
+                        <div class="state-row"><span class="state buff"></span><span class="state debuff"></span></div>
+                    </article>
+                    <article class="unit enemy">
+                        <div class="unit-name">刀斧卫</div>
+                        <div class="unit-level">五百七十五级</div>
+                        <div class="hp-bar"><div class="hp-fill enemy" style="width: 88%;"></div></div>
+                        <div class="state-row"><span class="state ready"></span><span class="state debuff"></span></div>
+                    </article>
+                    <article class="unit enemy active">
+                        <div class="unit-name">赤袍客</div>
+                        <div class="unit-level">五百七十五级</div>
+                        <div class="hp-bar"><div class="hp-fill enemy" style="width: 54%;"></div></div>
+                        <div class="state-row"><span class="state debuff"></span><span class="state debuff"></span></div>
+                    </article>
+                    <article class="unit enemy">
+                        <div class="unit-name">玄弓手</div>
+                        <div class="unit-level">五百七十五级</div>
+                        <div class="hp-bar"><div class="hp-fill enemy" style="width: 81%;"></div></div>
+                        <div class="state-row"><span class="state buff"></span></div>
+                    </article>
+                    <article class="unit enemy">
+                        <div class="unit-name">伏山僧</div>
+                        <div class="unit-level">五百七十五级</div>
+                        <div class="hp-bar"><div class="hp-fill enemy" style="width: 66%;"></div></div>
+                        <div class="state-row"><span class="state ready"></span></div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="control-rail">
+                <div class="control"><strong>状</strong><span>状态</span></div>
+                <div class="control"><strong>倍</strong><span>倍速</span></div>
+                <div class="control"><strong>略</strong><span>跳过</span></div>
+                <div class="control"><strong>自</strong><span>自动</span></div>
+            </section>
+
+            <div class="turn-banner">沈孤鸿施展「霜刃回雪」</div>
+            <div class="clash-zone">
+                <div class="slash"></div>
+                <div class="slash alt"></div>
+                <div class="impact"></div>
+                <div class="damage">-54,175</div>
+                <div class="damage-sub">命门受创 · 先机下降</div>
+            </div>
+
+            <section class="player-zone">
+                <div class="zone-head">
+                    <span>我方 · 白云剑阵</span>
+                    <span>阵势 5 / 5</span>
+                </div>
+                <div class="zone-grid">
+                    <article class="unit player">
+                        <div class="unit-name">柳如烟</div>
+                        <div class="unit-level">四百七十级</div>
+                        <div class="hp-bar"><div class="hp-fill" style="width: 91%;"></div></div>
+                        <div class="state-row"><span class="state buff"></span><span class="state buff"></span></div>
+                    </article>
+                    <article class="unit player">
+                        <div class="unit-name">韩铁山</div>
+                        <div class="unit-level">四百六十级</div>
+                        <div class="hp-bar"><div class="hp-fill" style="width: 76%;"></div></div>
+                        <div class="state-row"><span class="state ready"></span><span class="state buff"></span></div>
+                    </article>
+                    <article class="unit player active">
+                        <div class="unit-name">沈孤鸿</div>
+                        <div class="unit-level">四百六十级</div>
+                        <div class="hp-bar"><div class="hp-fill" style="width: 83%;"></div></div>
+                        <div class="state-row"><span class="state buff"></span><span class="state ready"></span><span class="state debuff"></span></div>
+                    </article>
+                    <article class="unit player">
+                        <div class="unit-name">苏晚晴</div>
+                        <div class="unit-level">四百五十级</div>
+                        <div class="hp-bar"><div class="hp-fill" style="width: 93%;"></div></div>
+                        <div class="state-row"><span class="state buff"></span></div>
+                    </article>
+                    <article class="unit player">
+                        <div class="unit-name">白秋水</div>
+                        <div class="unit-level">四百七十级</div>
+                        <div class="hp-bar"><div class="hp-fill" style="width: 69%;"></div></div>
+                        <div class="state-row"><span class="state debuff"></span><span class="state ready"></span></div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="focus-card">
+                <div class="focus-meta">
+                    <div class="focus-main">当前出手 · 沈孤鸿</div>
+                    <div class="focus-sub">气血 8,942 / 10,800 · 内劲 4 / 6 · 剑意已成一层，可趁敌阵动摇继续追击。</div>
+                    <div class="focus-stats">
+                        <span class="focus-stat">先机 128</span>
+                        <span class="focus-stat">护体 2 层</span>
+                        <span class="focus-stat">破甲 1 层</span>
+                    </div>
+                </div>
+                <div class="focus-avatar"></div>
+            </section>
+
+            <section class="skill-hand">
+                <article class="skill-card">
+                    <div class="skill-top">
+                        <div class="skill-name">霜刃回雪</div>
+                        <div class="skill-cost">2</div>
+                    </div>
+                    <div class="skill-desc">对前列一人造成剑伤，并附一层迟滞。</div>
+                </article>
+                <article class="skill-card">
+                    <div class="skill-top">
+                        <div class="skill-name">白云护息</div>
+                        <div class="skill-cost">1</div>
+                    </div>
+                    <div class="skill-desc">为己方前列回息，并添一层护体。</div>
+                </article>
+                <article class="skill-card">
+                    <div class="skill-top">
+                        <div class="skill-name">逐影三折</div>
+                        <div class="skill-cost">3</div>
+                    </div>
+                    <div class="skill-desc">连出三式，若命中虚弱目标则再追击一次。</div>
+                </article>
+                <article class="skill-card">
+                    <div class="skill-top">
+                        <div class="skill-name">按兵观势</div>
+                        <div class="skill-cost">0</div>
+                    </div>
+                    <div class="skill-desc">本回合不出手，额外积一层先机。</div>
+                </article>
+            </section>
+        </section>
+    </section>
+    </main>
+    <script>
+        const battlePreview = document.getElementById('battlePreview');
+        const DESIGN_WIDTH = 430;
+        const DESIGN_HEIGHT = 930;
+
+        function fitBattle() {
+            const scale = Math.min(window.innerWidth / DESIGN_WIDTH, window.innerHeight / DESIGN_HEIGHT);
+            battlePreview.style.setProperty('--battle-scale', scale.toFixed(4));
+        }
+
+        fitBattle();
+        window.addEventListener('resize', fitBattle);
+    </script>
+</body>
+</html>

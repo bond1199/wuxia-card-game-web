@@ -1,3 +1,5 @@
+import { getLocalEquippedSkinId } from './skinConfig'
+
 /**
  * 侠客配置数据
  * 从 heroes.json 加载配置表，合并实例数据
@@ -79,41 +81,84 @@ export function getHeroConfig(configId: string): HeroConfig | undefined {
   return heroConfigs.find(h => h.id === configId)
 }
 
+export function findHeroConfigByName(name: string): HeroConfig | undefined {
+  if (!heroConfigs) {
+    console.warn('侠客配置未加载，请先调用 loadHeroConfigs()')
+    return undefined
+  }
+
+  const normalizedName = String(name || '').trim()
+  if (!normalizedName) return undefined
+
+  return heroConfigs.find((hero) => hero.name === normalizedName)
+}
+
+function readNumber(...values: unknown[]) {
+  for (const value of values) {
+    const numeric = Number(value)
+    if (Number.isFinite(numeric)) {
+      return numeric
+    }
+  }
+  return undefined
+}
+
+export function calculateHeroDisplayStats(config: HeroConfig, instance: any) {
+  const backendStats = instance?.stats || {}
+  const level = Math.max(1, Number(instance?.level || 1))
+  const stars = Math.max(1, Number(instance?.stars ?? instance?.star ?? 1))
+
+  const fallbackHp = config.baseHp + level * 50 + (stars - 1) * 180
+  const fallbackAtk = config.baseAtk + level * 5 + (stars - 1) * 32
+  const fallbackDef = config.baseDef + level * 3 + (stars - 1) * 18
+  const fallbackSpd = config.baseSpd + level + (stars - 1) * 2
+
+  return {
+    hp: readNumber(instance?.hp, instance?.max_hp, instance?.maxHp, backendStats.hp, fallbackHp) || fallbackHp,
+    atk: readNumber(instance?.atk, instance?.attack, backendStats.atk, backendStats.attack, fallbackAtk) || fallbackAtk,
+    def: readNumber(instance?.def, instance?.defense, backendStats.def, backendStats.defense, fallbackDef) || fallbackDef,
+    spd: readNumber(instance?.spd, instance?.speed, backendStats.spd, backendStats.speed, fallbackSpd) || fallbackSpd,
+  }
+}
+
 /**
  * 合并实例数据和配置数据
  */
 export function mergeHeroData(instance: any): any {
-  const config = getHeroConfig(instance.config_id)
+  const configId = instance.config_id || instance.configId
+  const config = getHeroConfig(configId)
   if (!config) {
-    console.warn(`未找到侠客配置: ${instance.config_id}`)
+    console.warn(`未找到侠客配置: ${configId}`)
     return null
   }
 
-  // 计算实际属性（基础值 + 等级加成）
   const level = instance.level || 1
-  const hp = config.baseHp + level * 50
-  const atk = config.baseAtk + level * 5
-  const def = config.baseDef + level * 3
-  const spd = config.baseSpd + level * 1
+  const displayStats = calculateHeroDisplayStats(config, instance)
 
   return {
     id: instance.id,
-    configId: instance.config_id,
+    configId,
     name: config.name,
     quality: QUALITY_KEYS[config.quality],
     qualityNum: config.quality,
     qualityName: QUALITY_NAMES[config.quality],
     qualityColor: QUALITY_COLORS[config.quality],
     level: instance.level,
-    star: instance.star,
+    stars: instance.stars ?? instance.star ?? 1,
     exp: instance.exp,
     expToNext: instance.exp_to_next,
     fragments: instance.fragments,
-    hp,
-    atk,
-    def,
-    spd,
+    levelUpCost: instance.levelUpCost || instance.level_up_cost || instance.upgradeCost || instance.upgrade_cost,
+    upgradeCost: instance.upgradeCost || instance.upgrade_cost,
+    starUpCost: instance.starUpCost || instance.star_up_cost || instance.nextStarCost || instance.next_star_cost,
+    nextUpgrade: instance.nextUpgrade || instance.next_upgrade,
+    nextStar: instance.nextStar || instance.next_star,
+    hp: displayStats.hp,
+    atk: displayStats.atk,
+    def: displayStats.def,
+    spd: displayStats.spd,
     imagePath: config.imagePath,
+    equippedSkinId: instance.equippedSkinId || instance.equipped_skin_id || getLocalEquippedSkinId(instance.id, config.id) || undefined,
     story: config.story,
     exclusiveMartialId: config.exclusiveMartialId,
     equippedMartials: instance.equipped_martials || [],

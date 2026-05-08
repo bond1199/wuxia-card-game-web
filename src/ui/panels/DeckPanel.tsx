@@ -7,6 +7,14 @@ import { useGameStore, Hero } from '../../store/gameStore'
 import { heroApi, martialApi, deckApi } from '../../net/api'
 import { loadHeroConfigs, mergeHeroList } from '../../config/heroConfig'
 import { loadMartialConfigs, mergeMartialList, MARTIAL_QUALITY_COLORS } from '../../config/martialConfig'
+import { loadSkinConfigs, resolveHeroImagePath, type SkinConfig } from '../../config/skinConfig'
+import {
+  equipMartialForHero,
+  getAvailableMartialsForHero,
+  placeHeroInSlots,
+  removeHeroFromDeck,
+  removeMartialFromHero,
+} from './deckPanelState'
 import './DeckPanel.css'
 
 // 品质颜色映射
@@ -97,6 +105,7 @@ export default function DeckPanel() {
   })
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+  const [skinConfigs, setSkinConfigs] = useState<SkinConfig[]>([])
   const hasLoadedRef = useRef(false)
   
   // 武功相关状态
@@ -142,10 +151,12 @@ export default function DeckPanel() {
 
       try {
         // 先加载配置表
-        await Promise.all([
+        const [, , loadedSkinConfigs] = await Promise.all([
           loadHeroConfigs(),
-          loadMartialConfigs()
+          loadMartialConfigs(),
+          loadSkinConfigs()
         ])
+        setSkinConfigs(loadedSkinConfigs)
         
         // 并行加载侠客、武功和阵容
         const [heroesRes, martialsRes, deckRes] = await Promise.all([
@@ -202,34 +213,15 @@ export default function DeckPanel() {
   }
 
   const handlePlaceHero = (hero: Hero) => {
-    if (selectedSlot === null) {
-      // 找第一个空位
-      const emptySlot = slots.findIndex(s => s === null)
-      if (emptySlot >= 0) {
-        const newSlots = [...slots]
-        newSlots[emptySlot] = hero
-        setSlots(newSlots)
-      }
-    } else {
-      const newSlots = [...slots]
-      newSlots[selectedSlot] = hero
-      setSlots(newSlots)
-      setSelectedSlot(null)
-    }
+    const next = placeHeroInSlots(slots, hero, selectedSlot)
+    setSlots(next.slots)
+    setSelectedSlot(next.selectedSlot)
   }
 
   const handleRemoveHero = (index: number) => {
-    const newSlots = [...slots]
-    newSlots[index] = null
-    setSlots(newSlots)
-    
-    // 同时清除该侠客的武功配置
-    const heroId = slots[index]?.id
-    if (heroId && heroMartials[String(heroId)]) {
-      const newHeroMartials = { ...heroMartials }
-      delete newHeroMartials[String(heroId)]
-      setHeroMartials(newHeroMartials)
-    }
+    const next = removeHeroFromDeck(slots, heroMartials, index)
+    setSlots(next.slots)
+    setHeroMartials(next.heroMartials)
   }
   
   // 武功选择相关
@@ -239,46 +231,18 @@ export default function DeckPanel() {
   }
   
   const handleEquipMartial = (martial: any) => {
-    if (!selectedMartialSlot) return
-    
-    const { heroIndex, slotIndex } = selectedMartialSlot
-    const heroId = String(slots[heroIndex]!.id)
-    
-    // 更新武功配置
-    const currentMartials = heroMartials[heroId] || []
-    const newMartials = [...currentMartials]
-    newMartials[slotIndex] = martial.configId || martial.id
-    
-    setHeroMartials({
-      ...heroMartials,
-      [heroId]: newMartials
-    })
-    
-    setSelectedMartialSlot(null)
+    const next = equipMartialForHero(slots, heroMartials, selectedMartialSlot, martial)
+    setHeroMartials(next.heroMartials)
+    setSelectedMartialSlot(next.selectedMartialSlot)
   }
   
   const handleRemoveMartial = (heroIndex: number, slotIndex: number) => {
-    const heroId = String(slots[heroIndex]!.id)
-    const currentMartials = heroMartials[heroId] || []
-    
-    if (currentMartials[slotIndex]) {
-      const newMartials = [...currentMartials]
-      newMartials[slotIndex] = ''
-      
-      setHeroMartials({
-        ...heroMartials,
-        [heroId]: newMartials
-      })
-    }
+    setHeroMartials(removeMartialFromHero(slots, heroMartials, heroIndex, slotIndex))
   }
   
   // 可用武功（过滤掉已装备的）
   const getAvailableMartials = (heroIndex: number) => {
-    const hero = slots[heroIndex]
-    if (!hero) return []
-    
-    const equippedIds = Object.values(heroMartials).flat().filter(id => id)
-    return martials.filter(m => !equippedIds.includes(m.configId || m.id))
+    return getAvailableMartialsForHero(slots, heroMartials, heroIndex, martials)
   }
 
   const handleSave = async () => {
@@ -311,7 +275,7 @@ export default function DeckPanel() {
         if (activeDeckType === 'default' || activeDeckType === 'pvp') {
           setFormation({
             ...formation,
-            slots: heroIds.map((id) => typeof id === 'number' ? id : (id ? parseInt(String(id), 10) || null : null)),
+            slots: heroIds.map((id) => id ? String(id) : null),
             name: activeDeckType === 'default' ? '默认阵容' : 'PVP阵容',
             martialAssignment,
           })
@@ -327,7 +291,7 @@ export default function DeckPanel() {
       if (activeDeckType === 'default' || activeDeckType === 'pvp') {
         setFormation({
           ...formation,
-          slots: heroIds.map((id) => typeof id === 'number' ? id : (id ? parseInt(String(id), 10) || null : null)),
+          slots: heroIds.map((id) => id ? String(id) : null),
           name: activeDeckType === 'default' ? '默认阵容' : 'PVP阵容',
           martialAssignment: heroMartials,
         })
@@ -342,7 +306,7 @@ export default function DeckPanel() {
   const totalPower = slots.reduce((sum, s) => sum + (s ? (s.atk || 0) + (s.def || 0) + (s.hp || 0) / 10 : 0), 0)
 
   return (
-    <div className="deck-panel">
+    <div className="deck-panel page-container">
       <div className="deck-header">
         <div className="back-btn" onClick={() => navigate(-1)}>←</div>
         <div className="header-title">⚔ 阵容编辑</div>
@@ -370,18 +334,21 @@ export default function DeckPanel() {
       <div className="deck-formation">
         <div className="formation-title">当前阵容: {activeDeckType === 'default' ? '默认' : activeDeckType.toUpperCase()}</div>
         <div className="formation-slots">
-          {slots.map((hero, i) => (
-            <div
-              key={i}
-              className={`formation-slot ${selectedSlot === i ? 'selected' : ''} ${hero ? 'filled' : 'empty'}`}
-              onClick={() => handleSelectSlot(i)}
-            >
-              {hero ? (
-                <>
+              {slots.map((hero, i) => {
+                const heroImagePath = hero ? resolveHeroImagePath(hero, skinConfigs) : undefined
+
+                return (
+                  <div
+                    key={i}
+                    className={`formation-slot ${selectedSlot === i ? 'selected' : ''} ${hero ? 'filled' : 'empty'}`}
+                    onClick={() => handleSelectSlot(i)}
+                  >
+                    {hero ? (
+                      <>
                   <div className="slot-avatar" style={{ borderColor: QUALITY_COLORS[hero.quality] }}>
-                    {hero.imagePath ? (
+                    {heroImagePath ? (
                       <img 
-                        src={`/images/${hero.imagePath}`} 
+                        src={`/images/${heroImagePath}`} 
                         alt={hero.name}
                         className="hero-image"
                         onError={(e) => {
@@ -432,12 +399,13 @@ export default function DeckPanel() {
                   </div>
                   
                   <div className="slot-remove" onClick={(e) => { e.stopPropagation(); handleRemoveHero(i) }}>✕</div>
-                </>
-              ) : (
-                <div className="slot-empty">+</div>
-              )}
-            </div>
-          ))}
+                      </>
+                    ) : (
+                      <div className="slot-empty">+</div>
+                    )}
+                  </div>
+                )
+              })}
         </div>
       </div>
 
@@ -445,16 +413,19 @@ export default function DeckPanel() {
       <div className="deck-hero-list">
         <div className="list-title">选择侠客</div>
         <div className="hero-grid">
-          {availableHeroes.map(hero => (
-            <div
-              key={hero.id}
-              className={`hero-option quality-${hero.quality}`}
-              onClick={() => handlePlaceHero(hero)}
-            >
+          {availableHeroes.map(hero => {
+            const heroImagePath = resolveHeroImagePath(hero, skinConfigs)
+
+            return (
+              <div
+                key={hero.id}
+                className={`hero-option quality-${hero.quality}`}
+                onClick={() => handlePlaceHero(hero)}
+              >
               <div className="hero-avatar" style={{ borderColor: QUALITY_COLORS[hero.quality] }}>
-                {hero.imagePath ? (
+                {heroImagePath ? (
                   <img 
-                    src={`/images/${hero.imagePath}`} 
+                    src={`/images/${heroImagePath}`} 
                     alt={hero.name}
                     className="hero-image"
                     onError={(e) => {
@@ -468,7 +439,8 @@ export default function DeckPanel() {
               <div className="hero-name">{hero.name}</div>
               <div className="hero-level">Lv.{hero.level}</div>
             </div>
-          ))}
+            )
+          })}
         </div>
       </div>
 

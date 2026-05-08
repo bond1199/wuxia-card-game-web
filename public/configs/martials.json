@@ -14,9 +14,37 @@
     "buffConfig": null,
     "lifesteal": 0.03,
     "acupoints": [
-      { "id": "m_001_acu_01", "name": "剑意初生", "attrType": "damage_boost", "value": 5, "valueUnit": "percent", "materials": [{ "materialId": "mat_001", "count": 3 }], "order": 1 },
-      { "id": "m_001_acu_02", "name": "剑气护体", "attrType": "lifesteal", "value": 2, "valueUnit": "percent", "materials": [{ "materialId": "mat_001", "count": 5 }], "order": 2 }
-    ]
+      {
+        "id": "m_001_acu_01",
+        "name": "剑意初生",
+        "attrType": "damage_boost",
+        "value": 5,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_001",
+            "count": 3
+          }
+        ],
+        "order": 1
+      },
+      {
+        "id": "m_001_acu_02",
+        "name": "剑气护体",
+        "attrType": "lifesteal",
+        "value": 2,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_001",
+            "count": 5
+          }
+        ],
+        "order": 2
+      }
+    ],
+    "imagePath": "martials/martial_001.png",
+    "neiliCost": 2
   },
   {
     "id": "martial_002",
@@ -32,9 +60,41 @@
     "dotConfig": null,
     "buffConfig": null,
     "acupoints": [
-      { "id": "m_002_acu_01", "name": "掌风初聚", "attrType": "damage_boost", "value": 5, "valueUnit": "percent", "materials": [{ "materialId": "mat_001", "count": 5 }], "order": 1 },
-      { "id": "m_002_acu_02", "name": "落英入骨", "attrType": "hit_boost", "value": 3, "valueUnit": "percent", "materials": [{ "materialId": "mat_001", "count": 5 }, { "materialId": "mat_002", "count": 2 }], "order": 2 }
-    ]
+      {
+        "id": "m_002_acu_01",
+        "name": "掌风初聚",
+        "attrType": "damage_boost",
+        "value": 5,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_001",
+            "count": 5
+          }
+        ],
+        "order": 1
+      },
+      {
+        "id": "m_002_acu_02",
+        "name": "落英入骨",
+        "attrType": "hit_boost",
+        "value": 3,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_001",
+            "count": 5
+          },
+          {
+            "materialId": "mat_002",
+            "count": 2
+          }
+        ],
+        "order": 2
+      }
+    ],
+    "imagePath": "martials/martial_002.png",
+    "neiliCost": 3
   },
   {
     "id": "martial_003",
@@ -43,16 +103,53 @@
     "type": "delayed_damage",
     "damageRate": 0.2,
     "baseDamage": 15,
-    "hitRate": 0.90,
+    "hitRate": 0.9,
     "cooldown": 1,
     "effectPath": "effects/martial_burn",
     "sfxPath": "audio/sfx/martial_fine",
-    "dotConfig": { "type": "burn", "damagePerRound": 0.08, "duration": 3, "stackRule": "stack" },
+    "dotConfig": {
+      "type": "burn",
+      "damagePerRound": 0.08,
+      "duration": 3,
+      "stackRule": "stack"
+    },
     "buffConfig": null,
     "acupoints": [
-      { "id": "m_003_acu_01", "name": "火种初燃", "attrType": "duration_boost", "value": 1, "valueUnit": "fixed", "materials": [{ "materialId": "mat_001", "count": 5 }], "order": 1 },
-      { "id": "m_003_acu_02", "name": "烈焰灼心", "attrType": "damage_boost", "value": 8, "valueUnit": "percent", "materials": [{ "materialId": "mat_002", "count": 3 }, { "materialId": "mat_003", "count": 1 }], "order": 2 }
-    ]
+      {
+        "id": "m_003_acu_01",
+        "name": "火种初燃",
+        "attrType": "duration_boost",
+        "value": 1,
+        "valueUnit": "fixed",
+        "materials": [
+          {
+            "materialId": "mat_001",
+            "count": 5
+          }
+        ],
+        "order": 1
+      },
+      {
+        "id": "m_003_acu_02",
+        "name": "烈焰灼心",
+        "attrType": "damage_boost",
+        "value": 8,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_002",
+            "count": 3
+          },
+          {
+            "materialId": "mat_003",
+            "count": 1
+          }
+        ],
+        "order": 2
+      }
+    ],
+    "imagePath": "martials/martial_003.png",
+    "neiliCost": 3
   },
   {
     "id": "martial_004",
@@ -61,17 +158,74 @@
     "type": "heal",
     "damageRate": 0.4,
     "baseDamage": 100,
-    "hitRate": 1.0,
+    "hitRate": 1,
     "cooldown": 3,
     "effectPath": "effects/martial_heal_rare",
     "sfxPath": "audio/sfx/martial_rare",
     "dotConfig": null,
-    "buffConfig": { "buffType": "regenerate", "value": 0.05, "duration": 2 },
+    "buffConfig": {
+      "buffType": "regenerate",
+      "value": 0.05,
+      "duration": 2
+    },
     "acupoints": [
-      { "id": "m_004_acu_01", "name": "阳气初生", "attrType": "damage_boost", "value": 6, "valueUnit": "percent", "materials": [{ "materialId": "mat_001", "count": 8 }, { "materialId": "mat_002", "count": 3 }], "order": 1 },
-      { "id": "m_004_acu_02", "name": "九阳护体", "attrType": "lifesteal", "value": 5, "valueUnit": "percent", "materials": [{ "materialId": "mat_002", "count": 5 }, { "materialId": "mat_003", "count": 2 }], "order": 2 },
-      { "id": "m_004_acu_03", "name": "阳气回春", "attrType": "damage_boost", "value": 10, "valueUnit": "percent", "materials": [{ "materialId": "mat_003", "count": 3 }, { "materialId": "mat_004", "count": 1 }], "order": 3 }
-    ]
+      {
+        "id": "m_004_acu_01",
+        "name": "阳气初生",
+        "attrType": "damage_boost",
+        "value": 6,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_001",
+            "count": 8
+          },
+          {
+            "materialId": "mat_002",
+            "count": 3
+          }
+        ],
+        "order": 1
+      },
+      {
+        "id": "m_004_acu_02",
+        "name": "九阳护体",
+        "attrType": "lifesteal",
+        "value": 5,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_002",
+            "count": 5
+          },
+          {
+            "materialId": "mat_003",
+            "count": 2
+          }
+        ],
+        "order": 2
+      },
+      {
+        "id": "m_004_acu_03",
+        "name": "阳气回春",
+        "attrType": "damage_boost",
+        "value": 10,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_003",
+            "count": 3
+          },
+          {
+            "materialId": "mat_004",
+            "count": 1
+          }
+        ],
+        "order": 3
+      }
+    ],
+    "imagePath": "martials/martial_004.png",
+    "neiliCost": 4
   },
   {
     "id": "martial_005",
@@ -84,13 +238,71 @@
     "cooldown": 1,
     "effectPath": "effects/martial_poison",
     "sfxPath": "audio/sfx/martial_rare",
-    "dotConfig": { "type": "poison", "damagePerRound": 0.1, "duration": 4, "stackRule": "stack" },
+    "dotConfig": {
+      "type": "poison",
+      "damagePerRound": 0.1,
+      "duration": 4,
+      "stackRule": "stack"
+    },
     "buffConfig": null,
     "acupoints": [
-      { "id": "m_005_acu_01", "name": "蛇毒初沁", "attrType": "duration_boost", "value": 1, "valueUnit": "fixed", "materials": [{ "materialId": "mat_001", "count": 8 }, { "materialId": "mat_002", "count": 3 }], "order": 1 },
-      { "id": "m_005_acu_02", "name": "百毒侵体", "attrType": "damage_boost", "value": 8, "valueUnit": "percent", "materials": [{ "materialId": "mat_002", "count": 5 }, { "materialId": "mat_003", "count": 2 }], "order": 2 },
-      { "id": "m_005_acu_03", "name": "剧毒蚀骨", "attrType": "duration_boost", "value": 2, "valueUnit": "fixed", "materials": [{ "materialId": "mat_003", "count": 4 }, { "materialId": "mat_004", "count": 1 }], "order": 3 }
-    ]
+      {
+        "id": "m_005_acu_01",
+        "name": "蛇毒初沁",
+        "attrType": "duration_boost",
+        "value": 1,
+        "valueUnit": "fixed",
+        "materials": [
+          {
+            "materialId": "mat_001",
+            "count": 8
+          },
+          {
+            "materialId": "mat_002",
+            "count": 3
+          }
+        ],
+        "order": 1
+      },
+      {
+        "id": "m_005_acu_02",
+        "name": "百毒侵体",
+        "attrType": "damage_boost",
+        "value": 8,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_002",
+            "count": 5
+          },
+          {
+            "materialId": "mat_003",
+            "count": 2
+          }
+        ],
+        "order": 2
+      },
+      {
+        "id": "m_005_acu_03",
+        "name": "剧毒蚀骨",
+        "attrType": "duration_boost",
+        "value": 2,
+        "valueUnit": "fixed",
+        "materials": [
+          {
+            "materialId": "mat_003",
+            "count": 4
+          },
+          {
+            "materialId": "mat_004",
+            "count": 1
+          }
+        ],
+        "order": 3
+      }
+    ],
+    "imagePath": "martials/martial_005.png",
+    "neiliCost": 4
   },
   {
     "id": "martial_006",
@@ -99,17 +311,70 @@
     "type": "instant_damage",
     "damageRate": 0.65,
     "baseDamage": 60,
-    "hitRate": 0.90,
+    "hitRate": 0.9,
     "cooldown": 1,
     "effectPath": "effects/martial_iron_palm",
     "sfxPath": "audio/sfx/martial_rare",
     "dotConfig": null,
     "buffConfig": null,
     "acupoints": [
-      { "id": "m_006_acu_01", "name": "铁砂初练", "attrType": "damage_boost", "value": 6, "valueUnit": "percent", "materials": [{ "materialId": "mat_001", "count": 8 }, { "materialId": "mat_002", "count": 3 }], "order": 1 },
-      { "id": "m_006_acu_02", "name": "掌力入铁", "attrType": "penetrate", "value": 5, "valueUnit": "percent", "materials": [{ "materialId": "mat_002", "count": 5 }, { "materialId": "mat_003", "count": 2 }], "order": 2 },
-      { "id": "m_006_acu_03", "name": "铁掌碎山", "attrType": "damage_boost", "value": 12, "valueUnit": "percent", "materials": [{ "materialId": "mat_003", "count": 3 }, { "materialId": "mat_004", "count": 1 }], "order": 3 }
-    ]
+      {
+        "id": "m_006_acu_01",
+        "name": "铁砂初练",
+        "attrType": "damage_boost",
+        "value": 6,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_001",
+            "count": 8
+          },
+          {
+            "materialId": "mat_002",
+            "count": 3
+          }
+        ],
+        "order": 1
+      },
+      {
+        "id": "m_006_acu_02",
+        "name": "掌力入铁",
+        "attrType": "penetrate",
+        "value": 5,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_002",
+            "count": 5
+          },
+          {
+            "materialId": "mat_003",
+            "count": 2
+          }
+        ],
+        "order": 2
+      },
+      {
+        "id": "m_006_acu_03",
+        "name": "铁掌碎山",
+        "attrType": "damage_boost",
+        "value": 12,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_003",
+            "count": 3
+          },
+          {
+            "materialId": "mat_004",
+            "count": 1
+          }
+        ],
+        "order": 3
+      }
+    ],
+    "imagePath": "martials/martial_006.png",
+    "neiliCost": 4
   },
   {
     "id": "martial_007",
@@ -123,19 +388,76 @@
     "effectPath": "effects/martial_ice_needle",
     "sfxPath": "audio/sfx/martial_rare",
     "dotConfig": null,
-    "buffConfig": { "buffType": "hit_debuff", "value": -0.1, "duration": 2 },
+    "buffConfig": {
+      "buffType": "hit_debuff",
+      "value": -0.1,
+      "duration": 2
+    },
     "acupoints": [
-      { "id": "m_007_acu_01", "name": "银针初试", "attrType": "damage_boost", "value": 5, "valueUnit": "percent", "materials": [{ "materialId": "mat_001", "count": 8 }, { "materialId": "mat_002", "count": 3 }], "order": 1 },
-      { "id": "m_007_acu_02", "name": "冰封经脉", "attrType": "hit_boost", "value": 5, "valueUnit": "percent", "materials": [{ "materialId": "mat_002", "count": 5 }, { "materialId": "mat_003", "count": 2 }], "order": 2 },
-      { "id": "m_007_acu_03", "name": "寒魄刺骨", "attrType": "cooldown", "value": 1, "valueUnit": "fixed", "materials": [{ "materialId": "mat_003", "count": 3 }, { "materialId": "mat_004", "count": 1 }], "order": 3 }
-    ]
+      {
+        "id": "m_007_acu_01",
+        "name": "银针初试",
+        "attrType": "damage_boost",
+        "value": 5,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_001",
+            "count": 8
+          },
+          {
+            "materialId": "mat_002",
+            "count": 3
+          }
+        ],
+        "order": 1
+      },
+      {
+        "id": "m_007_acu_02",
+        "name": "冰封经脉",
+        "attrType": "hit_boost",
+        "value": 5,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_002",
+            "count": 5
+          },
+          {
+            "materialId": "mat_003",
+            "count": 2
+          }
+        ],
+        "order": 2
+      },
+      {
+        "id": "m_007_acu_03",
+        "name": "寒魄刺骨",
+        "attrType": "neili_efficiency",
+        "value": 1,
+        "valueUnit": "fixed",
+        "materials": [
+          {
+            "materialId": "mat_003",
+            "count": 3
+          },
+          {
+            "materialId": "mat_004",
+            "count": 1
+          }
+        ],
+        "order": 3
+      }
+    ],
+    "imagePath": "martials/martial_007.png",
+    "neiliCost": 4
   },
   {
     "id": "martial_008",
     "name": "降龙十八掌",
     "quality": 4,
     "type": "instant_damage",
-    "damageRate": 1.0,
+    "damageRate": 1,
     "baseDamage": 120,
     "hitRate": 0.88,
     "cooldown": 2,
@@ -144,12 +466,99 @@
     "dotConfig": null,
     "buffConfig": null,
     "acupoints": [
-      { "id": "m_008_acu_01", "name": "龙吟初起", "attrType": "damage_boost", "value": 8, "valueUnit": "percent", "materials": [{ "materialId": "mat_002", "count": 5 }, { "materialId": "mat_003", "count": 2 }], "order": 1 },
-      { "id": "m_008_acu_02", "name": "龙气护体", "attrType": "lifesteal", "value": 8, "valueUnit": "percent", "materials": [{ "materialId": "mat_003", "count": 3 }, { "materialId": "mat_004", "count": 2 }], "order": 2 },
-      { "id": "m_008_acu_03", "name": "龙战于野", "attrType": "penetrate", "value": 10, "valueUnit": "percent", "materials": [{ "materialId": "mat_003", "count": 5 }, { "materialId": "mat_004", "count": 2 }], "order": 3 },
-      { "id": "m_008_acu_04", "name": "亢龙有悔", "attrType": "crit_damage", "value": 20, "valueUnit": "percent", "materials": [{ "materialId": "mat_004", "count": 3 }, { "materialId": "mat_005", "count": 1 }], "order": 4 },
-      { "id": "m_008_acu_05", "name": "飞龙在天", "attrType": "damage_boost", "value": 15, "valueUnit": "percent", "materials": [{ "materialId": "mat_004", "count": 5 }, { "materialId": "mat_005", "count": 2 }], "order": 5 }
-    ]
+      {
+        "id": "m_008_acu_01",
+        "name": "龙吟初起",
+        "attrType": "damage_boost",
+        "value": 8,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_002",
+            "count": 5
+          },
+          {
+            "materialId": "mat_003",
+            "count": 2
+          }
+        ],
+        "order": 1
+      },
+      {
+        "id": "m_008_acu_02",
+        "name": "龙气护体",
+        "attrType": "lifesteal",
+        "value": 8,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_003",
+            "count": 3
+          },
+          {
+            "materialId": "mat_004",
+            "count": 2
+          }
+        ],
+        "order": 2
+      },
+      {
+        "id": "m_008_acu_03",
+        "name": "龙战于野",
+        "attrType": "penetrate",
+        "value": 10,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_003",
+            "count": 5
+          },
+          {
+            "materialId": "mat_004",
+            "count": 2
+          }
+        ],
+        "order": 3
+      },
+      {
+        "id": "m_008_acu_04",
+        "name": "亢龙有悔",
+        "attrType": "crit_damage",
+        "value": 20,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_004",
+            "count": 3
+          },
+          {
+            "materialId": "mat_005",
+            "count": 1
+          }
+        ],
+        "order": 4
+      },
+      {
+        "id": "m_008_acu_05",
+        "name": "飞龙在天",
+        "attrType": "damage_boost",
+        "value": 15,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_004",
+            "count": 5
+          },
+          {
+            "materialId": "mat_005",
+            "count": 2
+          }
+        ],
+        "order": 5
+      }
+    ],
+    "imagePath": "martials/martial_008.png",
+    "neiliCost": 5
   },
   {
     "id": "martial_009",
@@ -163,14 +572,105 @@
     "effectPath": "effects/martial_solitary_sword",
     "sfxPath": "audio/sfx/martial_epic",
     "dotConfig": null,
-    "buffConfig": { "buffType": "crit_buff", "value": 0.15, "duration": 2 },
+    "buffConfig": {
+      "buffType": "crit_buff",
+      "value": 0.15,
+      "duration": 2
+    },
     "acupoints": [
-      { "id": "m_009_acu_01", "name": "无招之始", "attrType": "damage_boost", "value": 8, "valueUnit": "percent", "materials": [{ "materialId": "mat_002", "count": 5 }, { "materialId": "mat_003", "count": 2 }], "order": 1 },
-      { "id": "m_009_acu_02", "name": "破剑式", "attrType": "penetrate", "value": 8, "valueUnit": "percent", "materials": [{ "materialId": "mat_003", "count": 3 }, { "materialId": "mat_004", "count": 2 }], "order": 2 },
-      { "id": "m_009_acu_03", "name": "破刀式", "attrType": "crit_damage", "value": 15, "valueUnit": "percent", "materials": [{ "materialId": "mat_003", "count": 5 }, { "materialId": "mat_004", "count": 2 }], "order": 3 },
-      { "id": "m_009_acu_04", "name": "破枪式", "attrType": "hit_boost", "value": 8, "valueUnit": "percent", "materials": [{ "materialId": "mat_004", "count": 3 }, { "materialId": "mat_005", "count": 1 }], "order": 4 },
-      { "id": "m_009_acu_05", "name": "无招胜有招", "attrType": "damage_boost", "value": 15, "valueUnit": "percent", "materials": [{ "materialId": "mat_004", "count": 5 }, { "materialId": "mat_005", "count": 2 }], "order": 5 }
-    ]
+      {
+        "id": "m_009_acu_01",
+        "name": "无招之始",
+        "attrType": "damage_boost",
+        "value": 8,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_002",
+            "count": 5
+          },
+          {
+            "materialId": "mat_003",
+            "count": 2
+          }
+        ],
+        "order": 1
+      },
+      {
+        "id": "m_009_acu_02",
+        "name": "破剑式",
+        "attrType": "penetrate",
+        "value": 8,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_003",
+            "count": 3
+          },
+          {
+            "materialId": "mat_004",
+            "count": 2
+          }
+        ],
+        "order": 2
+      },
+      {
+        "id": "m_009_acu_03",
+        "name": "破刀式",
+        "attrType": "crit_damage",
+        "value": 15,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_003",
+            "count": 5
+          },
+          {
+            "materialId": "mat_004",
+            "count": 2
+          }
+        ],
+        "order": 3
+      },
+      {
+        "id": "m_009_acu_04",
+        "name": "破枪式",
+        "attrType": "hit_boost",
+        "value": 8,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_004",
+            "count": 3
+          },
+          {
+            "materialId": "mat_005",
+            "count": 1
+          }
+        ],
+        "order": 4
+      },
+      {
+        "id": "m_009_acu_05",
+        "name": "无招胜有招",
+        "attrType": "damage_boost",
+        "value": 15,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_004",
+            "count": 5
+          },
+          {
+            "materialId": "mat_005",
+            "count": 2
+          }
+        ],
+        "order": 5
+      }
+    ],
+    "imagePath": "martials/martial_009.png",
+    "neiliCost": 5
   },
   {
     "id": "martial_010",
@@ -179,22 +679,164 @@
     "type": "instant_damage",
     "damageRate": 1.5,
     "baseDamage": 200,
-    "hitRate": 0.90,
+    "hitRate": 0.9,
     "cooldown": 3,
     "effectPath": "effects/martial_sky_sword",
     "sfxPath": "audio/sfx/martial_legend",
     "dotConfig": null,
-    "buffConfig": { "buffType": "crit_buff", "value": 0.25, "duration": 3 },
+    "buffConfig": {
+      "buffType": "crit_buff",
+      "value": 0.25,
+      "duration": 3
+    },
     "acupoints": [
-      { "id": "m_010_acu_01", "name": "飞仙初悟", "attrType": "damage_boost", "value": 10, "valueUnit": "percent", "materials": [{ "materialId": "mat_003", "count": 5 }, { "materialId": "mat_004", "count": 2 }], "order": 1 },
-      { "id": "m_010_acu_02", "name": "剑意凌云", "attrType": "crit_damage", "value": 15, "valueUnit": "percent", "materials": [{ "materialId": "mat_003", "count": 8 }, { "materialId": "mat_004", "count": 3 }], "order": 2 },
-      { "id": "m_010_acu_03", "name": "飞仙入梦", "attrType": "penetrate", "value": 12, "valueUnit": "percent", "materials": [{ "materialId": "mat_004", "count": 5 }, { "materialId": "mat_005", "count": 2 }], "order": 3 },
-      { "id": "m_010_acu_04", "name": "云海剑光", "attrType": "hit_boost", "value": 10, "valueUnit": "percent", "materials": [{ "materialId": "mat_004", "count": 8 }, { "materialId": "mat_005", "count": 3 }], "order": 4 },
-      { "id": "m_010_acu_05", "name": "天外绝响", "attrType": "damage_boost", "value": 15, "valueUnit": "percent", "materials": [{ "materialId": "mat_005", "count": 5 }, { "materialId": "mat_006", "count": 2 }], "order": 5 },
-      { "id": "m_010_acu_06", "name": "飞仙破空", "attrType": "cooldown", "value": 1, "valueUnit": "fixed", "materials": [{ "materialId": "mat_005", "count": 8 }, { "materialId": "mat_006", "count": 3 }], "order": 6 },
-      { "id": "m_010_acu_07", "name": "仙剑归一", "attrType": "lifesteal", "value": 12, "valueUnit": "percent", "materials": [{ "materialId": "mat_005", "count": 10 }, { "materialId": "mat_006", "count": 5 }], "order": 7 },
-      { "id": "m_010_acu_08", "name": "天外化境", "attrType": "effect_boost", "value": 100, "valueUnit": "percent", "materials": [{ "materialId": "mat_006", "count": 5 }, { "materialId": "mat_007", "count": 2 }], "order": 8 }
-    ]
+      {
+        "id": "m_010_acu_01",
+        "name": "飞仙初悟",
+        "attrType": "damage_boost",
+        "value": 10,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_003",
+            "count": 5
+          },
+          {
+            "materialId": "mat_004",
+            "count": 2
+          }
+        ],
+        "order": 1
+      },
+      {
+        "id": "m_010_acu_02",
+        "name": "剑意凌云",
+        "attrType": "crit_damage",
+        "value": 15,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_003",
+            "count": 8
+          },
+          {
+            "materialId": "mat_004",
+            "count": 3
+          }
+        ],
+        "order": 2
+      },
+      {
+        "id": "m_010_acu_03",
+        "name": "飞仙入梦",
+        "attrType": "penetrate",
+        "value": 12,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_004",
+            "count": 5
+          },
+          {
+            "materialId": "mat_005",
+            "count": 2
+          }
+        ],
+        "order": 3
+      },
+      {
+        "id": "m_010_acu_04",
+        "name": "云海剑光",
+        "attrType": "hit_boost",
+        "value": 10,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_004",
+            "count": 8
+          },
+          {
+            "materialId": "mat_005",
+            "count": 3
+          }
+        ],
+        "order": 4
+      },
+      {
+        "id": "m_010_acu_05",
+        "name": "天外绝响",
+        "attrType": "damage_boost",
+        "value": 15,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_005",
+            "count": 5
+          },
+          {
+            "materialId": "mat_006",
+            "count": 2
+          }
+        ],
+        "order": 5
+      },
+      {
+        "id": "m_010_acu_06",
+        "name": "飞仙破空",
+        "attrType": "neili_efficiency",
+        "value": 1,
+        "valueUnit": "fixed",
+        "materials": [
+          {
+            "materialId": "mat_005",
+            "count": 8
+          },
+          {
+            "materialId": "mat_006",
+            "count": 3
+          }
+        ],
+        "order": 6
+      },
+      {
+        "id": "m_010_acu_07",
+        "name": "仙剑归一",
+        "attrType": "lifesteal",
+        "value": 12,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_005",
+            "count": 10
+          },
+          {
+            "materialId": "mat_006",
+            "count": 5
+          }
+        ],
+        "order": 7
+      },
+      {
+        "id": "m_010_acu_08",
+        "name": "天外化境",
+        "attrType": "effect_boost",
+        "value": 100,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_006",
+            "count": 5
+          },
+          {
+            "materialId": "mat_007",
+            "count": 2
+          }
+        ],
+        "order": 8
+      }
+    ],
+    "imagePath": "martials/martial_010.png",
+    "neiliCost": 6
   },
   {
     "id": "martial_011",
@@ -210,8 +852,23 @@
     "dotConfig": null,
     "buffConfig": null,
     "acupoints": [
-      { "id": "m_011_acu_01", "name": "掌力初成", "attrType": "damage_boost", "value": 5, "valueUnit": "percent", "materials": [{ "materialId": "mat_001", "count": 3 }], "order": 1 }
-    ]
+      {
+        "id": "m_011_acu_01",
+        "name": "掌力初成",
+        "attrType": "damage_boost",
+        "value": 5,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_001",
+            "count": 3
+          }
+        ],
+        "order": 1
+      }
+    ],
+    "imagePath": "martials/martial_011.png",
+    "neiliCost": 2
   },
   {
     "id": "martial_012",
@@ -224,12 +881,49 @@
     "cooldown": 0,
     "effectPath": "effects/martial_poison",
     "sfxPath": "audio/sfx/martial_fine",
-    "dotConfig": { "type": "poison", "damagePerRound": 0.07, "duration": 3, "stackRule": "stack" },
+    "dotConfig": {
+      "type": "poison",
+      "damagePerRound": 0.07,
+      "duration": 3,
+      "stackRule": "stack"
+    },
     "buffConfig": null,
     "acupoints": [
-      { "id": "m_012_acu_01", "name": "蛇影初现", "attrType": "duration_boost", "value": 1, "valueUnit": "fixed", "materials": [{ "materialId": "mat_001", "count": 5 }], "order": 1 },
-      { "id": "m_012_acu_02", "name": "蛇毒入脉", "attrType": "damage_boost", "value": 6, "valueUnit": "percent", "materials": [{ "materialId": "mat_001", "count": 5 }, { "materialId": "mat_002", "count": 2 }], "order": 2 }
-    ]
+      {
+        "id": "m_012_acu_01",
+        "name": "蛇影初现",
+        "attrType": "duration_boost",
+        "value": 1,
+        "valueUnit": "fixed",
+        "materials": [
+          {
+            "materialId": "mat_001",
+            "count": 5
+          }
+        ],
+        "order": 1
+      },
+      {
+        "id": "m_012_acu_02",
+        "name": "蛇毒入脉",
+        "attrType": "damage_boost",
+        "value": 6,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_001",
+            "count": 5
+          },
+          {
+            "materialId": "mat_002",
+            "count": 2
+          }
+        ],
+        "order": 2
+      }
+    ],
+    "imagePath": "martials/martial_012.png",
+    "neiliCost": 3
   },
   {
     "id": "martial_013",
@@ -238,17 +932,57 @@
     "type": "buff",
     "damageRate": 0,
     "baseDamage": 0,
-    "hitRate": 1.0,
+    "hitRate": 1,
     "cooldown": 3,
     "effectPath": "effects/martial_shield",
     "sfxPath": "audio/sfx/martial_fine",
     "dotConfig": null,
-    "buffConfig": { "buffType": "shield", "value": 0.15, "duration": 3 },
-    "secondBuffConfig": { "buffType": "regenerate", "value": 0.04, "duration": 3 },
+    "buffConfig": {
+      "buffType": "shield",
+      "value": 0.15,
+      "duration": 3
+    },
+    "secondBuffConfig": {
+      "buffType": "regenerate",
+      "value": 0.04,
+      "duration": 3
+    },
     "acupoints": [
-      { "id": "m_013_acu_01", "name": "铜皮铁骨", "attrType": "damage_boost", "value": 5, "valueUnit": "percent", "materials": [{ "materialId": "mat_001", "count": 5 }], "order": 1 },
-      { "id": "m_013_acu_02", "name": "金钟护体", "attrType": "heal_boost", "value": 8, "valueUnit": "percent", "materials": [{ "materialId": "mat_001", "count": 5 }, { "materialId": "mat_002", "count": 2 }], "order": 2 }
-    ]
+      {
+        "id": "m_013_acu_01",
+        "name": "铜皮铁骨",
+        "attrType": "damage_boost",
+        "value": 5,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_001",
+            "count": 5
+          }
+        ],
+        "order": 1
+      },
+      {
+        "id": "m_013_acu_02",
+        "name": "金钟护体",
+        "attrType": "heal_boost",
+        "value": 8,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_001",
+            "count": 5
+          },
+          {
+            "materialId": "mat_002",
+            "count": 2
+          }
+        ],
+        "order": 2
+      }
+    ],
+    "imagePath": "martials/martial_013.png",
+    "neiliCost": 3
   },
   {
     "id": "martial_014",
@@ -257,18 +991,80 @@
     "type": "buff",
     "damageRate": 0,
     "baseDamage": 0,
-    "hitRate": 1.0,
+    "hitRate": 1,
     "cooldown": 4,
     "effectPath": "effects/martial_buff_rare",
     "sfxPath": "audio/sfx/martial_rare",
     "dotConfig": null,
-    "buffConfig": { "buffType": "attack_up", "value": 0.15, "duration": 3 },
-    "secondBuffConfig": { "buffType": "regenerate", "value": 0.05, "duration": 3 },
+    "buffConfig": {
+      "buffType": "attack_up",
+      "value": 0.15,
+      "duration": 3
+    },
+    "secondBuffConfig": {
+      "buffType": "regenerate",
+      "value": 0.05,
+      "duration": 3
+    },
     "acupoints": [
-      { "id": "m_014_acu_01", "name": "混元初聚", "attrType": "damage_boost", "value": 6, "valueUnit": "percent", "materials": [{ "materialId": "mat_001", "count": 8 }, { "materialId": "mat_002", "count": 3 }], "order": 1 },
-      { "id": "m_014_acu_02", "name": "气贯全身", "attrType": "lifesteal", "value": 5, "valueUnit": "percent", "materials": [{ "materialId": "mat_002", "count": 5 }, { "materialId": "mat_003", "count": 2 }], "order": 2 },
-      { "id": "m_014_acu_03", "name": "混元归一", "attrType": "damage_boost", "value": 10, "valueUnit": "percent", "materials": [{ "materialId": "mat_003", "count": 3 }, { "materialId": "mat_004", "count": 1 }], "order": 3 }
-    ]
+      {
+        "id": "m_014_acu_01",
+        "name": "混元初聚",
+        "attrType": "damage_boost",
+        "value": 6,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_001",
+            "count": 8
+          },
+          {
+            "materialId": "mat_002",
+            "count": 3
+          }
+        ],
+        "order": 1
+      },
+      {
+        "id": "m_014_acu_02",
+        "name": "气贯全身",
+        "attrType": "lifesteal",
+        "value": 5,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_002",
+            "count": 5
+          },
+          {
+            "materialId": "mat_003",
+            "count": 2
+          }
+        ],
+        "order": 2
+      },
+      {
+        "id": "m_014_acu_03",
+        "name": "混元归一",
+        "attrType": "damage_boost",
+        "value": 10,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_003",
+            "count": 3
+          },
+          {
+            "materialId": "mat_004",
+            "count": 1
+          }
+        ],
+        "order": 3
+      }
+    ],
+    "imagePath": "martials/martial_014.png",
+    "neiliCost": 4,
+    "neiliRecover": 2
   },
   {
     "id": "martial_015",
@@ -282,13 +1078,74 @@
     "effectPath": "effects/martial_debuff",
     "sfxPath": "audio/sfx/martial_rare",
     "dotConfig": null,
-    "buffConfig": { "buffType": "attack_down", "value": -0.2, "duration": 2 },
-    "secondBuffConfig": { "buffType": "defense_down", "value": -0.15, "duration": 2 },
+    "buffConfig": {
+      "buffType": "attack_down",
+      "value": -0.2,
+      "duration": 2
+    },
+    "secondBuffConfig": {
+      "buffType": "defense_down",
+      "value": -0.15,
+      "duration": 2
+    },
     "acupoints": [
-      { "id": "m_015_acu_01", "name": "迷心初试", "attrType": "hit_boost", "value": 4, "valueUnit": "percent", "materials": [{ "materialId": "mat_001", "count": 8 }, { "materialId": "mat_002", "count": 3 }], "order": 1 },
-      { "id": "m_015_acu_02", "name": "魂魄侵蚀", "attrType": "duration_boost", "value": 1, "valueUnit": "fixed", "materials": [{ "materialId": "mat_002", "count": 5 }, { "materialId": "mat_003", "count": 2 }], "order": 2 },
-      { "id": "m_015_acu_03", "name": "神魂颠倒", "attrType": "damage_boost", "value": 8, "valueUnit": "percent", "materials": [{ "materialId": "mat_003", "count": 3 }, { "materialId": "mat_004", "count": 1 }], "order": 3 }
-    ]
+      {
+        "id": "m_015_acu_01",
+        "name": "迷心初试",
+        "attrType": "hit_boost",
+        "value": 4,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_001",
+            "count": 8
+          },
+          {
+            "materialId": "mat_002",
+            "count": 3
+          }
+        ],
+        "order": 1
+      },
+      {
+        "id": "m_015_acu_02",
+        "name": "魂魄侵蚀",
+        "attrType": "duration_boost",
+        "value": 1,
+        "valueUnit": "fixed",
+        "materials": [
+          {
+            "materialId": "mat_002",
+            "count": 5
+          },
+          {
+            "materialId": "mat_003",
+            "count": 2
+          }
+        ],
+        "order": 2
+      },
+      {
+        "id": "m_015_acu_03",
+        "name": "神魂颠倒",
+        "attrType": "damage_boost",
+        "value": 8,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_003",
+            "count": 3
+          },
+          {
+            "materialId": "mat_004",
+            "count": 1
+          }
+        ],
+        "order": 3
+      }
+    ],
+    "imagePath": "martials/martial_015.png",
+    "neiliCost": 4
   },
   {
     "id": "martial_016",
@@ -304,10 +1161,63 @@
     "dotConfig": null,
     "buffConfig": null,
     "acupoints": [
-      { "id": "m_016_acu_01", "name": "掌力初凝", "attrType": "damage_boost", "value": 6, "valueUnit": "percent", "materials": [{ "materialId": "mat_001", "count": 8 }, { "materialId": "mat_002", "count": 3 }], "order": 1 },
-      { "id": "m_016_acu_02", "name": "碎心之力", "attrType": "penetrate", "value": 6, "valueUnit": "percent", "materials": [{ "materialId": "mat_002", "count": 5 }, { "materialId": "mat_003", "count": 2 }], "order": 2 },
-      { "id": "m_016_acu_03", "name": "心碎无痕", "attrType": "crit_damage", "value": 12, "valueUnit": "percent", "materials": [{ "materialId": "mat_003", "count": 3 }, { "materialId": "mat_004", "count": 1 }], "order": 3 }
-    ]
+      {
+        "id": "m_016_acu_01",
+        "name": "掌力初凝",
+        "attrType": "damage_boost",
+        "value": 6,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_001",
+            "count": 8
+          },
+          {
+            "materialId": "mat_002",
+            "count": 3
+          }
+        ],
+        "order": 1
+      },
+      {
+        "id": "m_016_acu_02",
+        "name": "碎心之力",
+        "attrType": "penetrate",
+        "value": 6,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_002",
+            "count": 5
+          },
+          {
+            "materialId": "mat_003",
+            "count": 2
+          }
+        ],
+        "order": 2
+      },
+      {
+        "id": "m_016_acu_03",
+        "name": "心碎无痕",
+        "attrType": "crit_damage",
+        "value": 12,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_003",
+            "count": 3
+          },
+          {
+            "materialId": "mat_004",
+            "count": 1
+          }
+        ],
+        "order": 3
+      }
+    ],
+    "imagePath": "martials/martial_016.png",
+    "neiliCost": 4
   },
   {
     "id": "martial_017",
@@ -316,21 +1226,120 @@
     "type": "hybrid",
     "damageRate": 0.3,
     "baseDamage": 40,
-    "hitRate": 0.90,
+    "hitRate": 0.9,
     "cooldown": 2,
     "effectPath": "effects/martial_stick",
     "sfxPath": "audio/sfx/martial_epic",
     "dotConfig": null,
-    "buffConfig": { "buffType": "speed_up", "value": 0.2, "duration": 2 },
-    "secondBuffConfig": { "buffType": "regenerate", "value": 0.05, "duration": 2 },
-    "debuffConfig": { "debuffType": "defense_down", "value": -0.15, "duration": 2 },
+    "buffConfig": {
+      "buffType": "speed_up",
+      "value": 0.2,
+      "duration": 2
+    },
+    "secondBuffConfig": {
+      "buffType": "regenerate",
+      "value": 0.05,
+      "duration": 2
+    },
+    "debuffConfig": {
+      "debuffType": "defense_down",
+      "value": -0.15,
+      "duration": 2
+    },
     "acupoints": [
-      { "id": "m_017_acu_01", "name": "棒影初现", "attrType": "damage_boost", "value": 8, "valueUnit": "percent", "materials": [{ "materialId": "mat_002", "count": 5 }, { "materialId": "mat_003", "count": 2 }], "order": 1 },
-      { "id": "m_017_acu_02", "name": "灵巧步伐", "attrType": "hit_boost", "value": 6, "valueUnit": "percent", "materials": [{ "materialId": "mat_002", "count": 5 }, { "materialId": "mat_003", "count": 2 }], "order": 2 },
-      { "id": "m_017_acu_03", "name": "棒打狗头", "attrType": "penetrate", "value": 8, "valueUnit": "percent", "materials": [{ "materialId": "mat_003", "count": 3 }, { "materialId": "mat_004", "count": 2 }], "order": 3 },
-      { "id": "m_017_acu_04", "name": "天下无狗", "attrType": "crit_damage", "value": 15, "valueUnit": "percent", "materials": [{ "materialId": "mat_004", "count": 3 }, { "materialId": "mat_005", "count": 1 }], "order": 4 },
-      { "id": "m_017_acu_05", "name": "绝世棒法", "attrType": "damage_boost", "value": 12, "valueUnit": "percent", "materials": [{ "materialId": "mat_004", "count": 5 }, { "materialId": "mat_005", "count": 2 }], "order": 5 }
-    ]
+      {
+        "id": "m_017_acu_01",
+        "name": "棒影初现",
+        "attrType": "damage_boost",
+        "value": 8,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_002",
+            "count": 5
+          },
+          {
+            "materialId": "mat_003",
+            "count": 2
+          }
+        ],
+        "order": 1
+      },
+      {
+        "id": "m_017_acu_02",
+        "name": "灵巧步伐",
+        "attrType": "hit_boost",
+        "value": 6,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_002",
+            "count": 5
+          },
+          {
+            "materialId": "mat_003",
+            "count": 2
+          }
+        ],
+        "order": 2
+      },
+      {
+        "id": "m_017_acu_03",
+        "name": "棒打狗头",
+        "attrType": "penetrate",
+        "value": 8,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_003",
+            "count": 3
+          },
+          {
+            "materialId": "mat_004",
+            "count": 2
+          }
+        ],
+        "order": 3
+      },
+      {
+        "id": "m_017_acu_04",
+        "name": "天下无狗",
+        "attrType": "crit_damage",
+        "value": 15,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_004",
+            "count": 3
+          },
+          {
+            "materialId": "mat_005",
+            "count": 1
+          }
+        ],
+        "order": 4
+      },
+      {
+        "id": "m_017_acu_05",
+        "name": "绝世棒法",
+        "attrType": "damage_boost",
+        "value": 12,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_004",
+            "count": 5
+          },
+          {
+            "materialId": "mat_005",
+            "count": 2
+          }
+        ],
+        "order": 5
+      }
+    ],
+    "imagePath": "martials/martial_017.png",
+    "neiliCost": 5
   },
   {
     "id": "martial_018",
@@ -339,20 +1348,111 @@
     "type": "instant_damage",
     "damageRate": 1.2,
     "baseDamage": 150,
-    "hitRate": 0.90,
+    "hitRate": 0.9,
     "cooldown": 2,
     "effectPath": "effects/martial_dragon_palm",
     "sfxPath": "audio/sfx/martial_epic",
     "dotConfig": null,
-    "buffConfig": { "buffType": "attack_up", "value": 0.1, "duration": 2 },
+    "buffConfig": {
+      "buffType": "attack_up",
+      "value": 0.1,
+      "duration": 2
+    },
     "lifesteal": 0.04,
     "acupoints": [
-      { "id": "m_018_acu_01", "name": "龙威初显", "attrType": "damage_boost", "value": 8, "valueUnit": "percent", "materials": [{ "materialId": "mat_002", "count": 5 }, { "materialId": "mat_003", "count": 2 }], "order": 1 },
-      { "id": "m_018_acu_02", "name": "龙吟四海", "attrType": "lifesteal", "value": 6, "valueUnit": "percent", "materials": [{ "materialId": "mat_003", "count": 3 }, { "materialId": "mat_004", "count": 2 }], "order": 2 },
-      { "id": "m_018_acu_03", "name": "龙战于野", "attrType": "penetrate", "value": 10, "valueUnit": "percent", "materials": [{ "materialId": "mat_003", "count": 5 }, { "materialId": "mat_004", "count": 2 }], "order": 3 },
-      { "id": "m_018_acu_04", "name": "飞龙在天", "attrType": "crit_damage", "value": 18, "valueUnit": "percent", "materials": [{ "materialId": "mat_004", "count": 3 }, { "materialId": "mat_005", "count": 1 }], "order": 4 },
-      { "id": "m_018_acu_05", "name": "亢龙有悔·极", "attrType": "damage_boost", "value": 15, "valueUnit": "percent", "materials": [{ "materialId": "mat_004", "count": 5 }, { "materialId": "mat_005", "count": 2 }], "order": 5 }
-    ]
+      {
+        "id": "m_018_acu_01",
+        "name": "龙威初显",
+        "attrType": "damage_boost",
+        "value": 8,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_002",
+            "count": 5
+          },
+          {
+            "materialId": "mat_003",
+            "count": 2
+          }
+        ],
+        "order": 1
+      },
+      {
+        "id": "m_018_acu_02",
+        "name": "龙吟四海",
+        "attrType": "lifesteal",
+        "value": 6,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_003",
+            "count": 3
+          },
+          {
+            "materialId": "mat_004",
+            "count": 2
+          }
+        ],
+        "order": 2
+      },
+      {
+        "id": "m_018_acu_03",
+        "name": "龙战于野",
+        "attrType": "penetrate",
+        "value": 10,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_003",
+            "count": 5
+          },
+          {
+            "materialId": "mat_004",
+            "count": 2
+          }
+        ],
+        "order": 3
+      },
+      {
+        "id": "m_018_acu_04",
+        "name": "飞龙在天",
+        "attrType": "crit_damage",
+        "value": 18,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_004",
+            "count": 3
+          },
+          {
+            "materialId": "mat_005",
+            "count": 1
+          }
+        ],
+        "order": 4
+      },
+      {
+        "id": "m_018_acu_05",
+        "name": "亢龙有悔·极",
+        "attrType": "damage_boost",
+        "value": 15,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_004",
+            "count": 5
+          },
+          {
+            "materialId": "mat_005",
+            "count": 2
+          }
+        ],
+        "order": 5
+      }
+    ],
+    "imagePath": "martials/martial_018.png",
+    "neiliCost": 5
   },
   {
     "id": "martial_019",
@@ -365,15 +1465,111 @@
     "cooldown": 2,
     "effectPath": "effects/martial_bleed",
     "sfxPath": "audio/sfx/martial_epic",
-    "dotConfig": { "type": "bleed", "damagePerRound": 0.1, "duration": 3, "stackRule": "stack" },
-    "buffConfig": { "buffType": "crit_up", "value": 0.25, "duration": 3 },
+    "dotConfig": {
+      "type": "bleed",
+      "damagePerRound": 0.1,
+      "duration": 3,
+      "stackRule": "stack"
+    },
+    "buffConfig": {
+      "buffType": "crit_up",
+      "value": 0.25,
+      "duration": 3
+    },
     "acupoints": [
-      { "id": "m_019_acu_01", "name": "葵花初绽", "attrType": "damage_boost", "value": 8, "valueUnit": "percent", "materials": [{ "materialId": "mat_002", "count": 5 }, { "materialId": "mat_003", "count": 2 }], "order": 1 },
-      { "id": "m_019_acu_02", "name": "绣花针影", "attrType": "crit_damage", "value": 12, "valueUnit": "percent", "materials": [{ "materialId": "mat_003", "count": 3 }, { "materialId": "mat_004", "count": 2 }], "order": 2 },
-      { "id": "m_019_acu_03", "name": "葵花向日", "attrType": "duration_boost", "value": 2, "valueUnit": "fixed", "materials": [{ "materialId": "mat_003", "count": 5 }, { "materialId": "mat_004", "count": 2 }], "order": 3 },
-      { "id": "m_019_acu_04", "name": "花开花落", "attrType": "penetrate", "value": 8, "valueUnit": "percent", "materials": [{ "materialId": "mat_004", "count": 3 }, { "materialId": "mat_005", "count": 1 }], "order": 4 },
-      { "id": "m_019_acu_05", "name": "葵花宝典·极", "attrType": "damage_boost", "value": 15, "valueUnit": "percent", "materials": [{ "materialId": "mat_004", "count": 5 }, { "materialId": "mat_005", "count": 2 }], "order": 5 }
-    ]
+      {
+        "id": "m_019_acu_01",
+        "name": "葵花初绽",
+        "attrType": "damage_boost",
+        "value": 8,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_002",
+            "count": 5
+          },
+          {
+            "materialId": "mat_003",
+            "count": 2
+          }
+        ],
+        "order": 1
+      },
+      {
+        "id": "m_019_acu_02",
+        "name": "绣花针影",
+        "attrType": "crit_damage",
+        "value": 12,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_003",
+            "count": 3
+          },
+          {
+            "materialId": "mat_004",
+            "count": 2
+          }
+        ],
+        "order": 2
+      },
+      {
+        "id": "m_019_acu_03",
+        "name": "葵花向日",
+        "attrType": "duration_boost",
+        "value": 2,
+        "valueUnit": "fixed",
+        "materials": [
+          {
+            "materialId": "mat_003",
+            "count": 5
+          },
+          {
+            "materialId": "mat_004",
+            "count": 2
+          }
+        ],
+        "order": 3
+      },
+      {
+        "id": "m_019_acu_04",
+        "name": "花开花落",
+        "attrType": "penetrate",
+        "value": 8,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_004",
+            "count": 3
+          },
+          {
+            "materialId": "mat_005",
+            "count": 1
+          }
+        ],
+        "order": 4
+      },
+      {
+        "id": "m_019_acu_05",
+        "name": "葵花宝典·极",
+        "attrType": "damage_boost",
+        "value": 15,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_004",
+            "count": 5
+          },
+          {
+            "materialId": "mat_005",
+            "count": 2
+          }
+        ],
+        "order": 5
+      }
+    ],
+    "imagePath": "martials/martial_019.png",
+    "neiliCost": 5
   },
   {
     "id": "martial_020",
@@ -387,19 +1583,161 @@
     "effectPath": "effects/martial_heavy_sword",
     "sfxPath": "audio/sfx/martial_legend",
     "dotConfig": null,
-    "buffConfig": { "buffType": "crit_up", "value": 0.2, "duration": 3 },
+    "buffConfig": {
+      "buffType": "crit_up",
+      "value": 0.2,
+      "duration": 3
+    },
     "penetrate": 0.3,
     "lifesteal": 0.06,
     "acupoints": [
-      { "id": "m_020_acu_01", "name": "重剑无锋", "attrType": "damage_boost", "value": 10, "valueUnit": "percent", "materials": [{ "materialId": "mat_003", "count": 5 }, { "materialId": "mat_004", "count": 2 }], "order": 1 },
-      { "id": "m_020_acu_02", "name": "大巧不工", "attrType": "penetrate", "value": 12, "valueUnit": "percent", "materials": [{ "materialId": "mat_003", "count": 8 }, { "materialId": "mat_004", "count": 3 }], "order": 2 },
-      { "id": "m_020_acu_03", "name": "剑意初生", "attrType": "crit_damage", "value": 15, "valueUnit": "percent", "materials": [{ "materialId": "mat_004", "count": 5 }, { "materialId": "mat_005", "count": 2 }], "order": 3 },
-      { "id": "m_020_acu_04", "name": "力劈华山", "attrType": "damage_boost", "value": 12, "valueUnit": "percent", "materials": [{ "materialId": "mat_004", "count": 5 }, { "materialId": "mat_005", "count": 2 }], "order": 4 },
-      { "id": "m_020_acu_05", "name": "无招之境", "attrType": "hit_boost", "value": 10, "valueUnit": "percent", "materials": [{ "materialId": "mat_004", "count": 3 }, { "materialId": "mat_005", "count": 1 }], "order": 5 },
-      { "id": "m_020_acu_06", "name": "剑气纵横", "attrType": "lifesteal", "value": 10, "valueUnit": "percent", "materials": [{ "materialId": "mat_005", "count": 5 }, { "materialId": "mat_006", "count": 2 }], "order": 6 },
-      { "id": "m_020_acu_07", "name": "重剑破空", "attrType": "cooldown", "value": -1, "valueUnit": "fixed", "materials": [{ "materialId": "mat_005", "count": 8 }, { "materialId": "mat_006", "count": 3 }], "order": 7 },
-      { "id": "m_020_acu_08", "name": "独孤剑意", "attrType": "effect_boost", "value": 100, "valueUnit": "percent", "materials": [{ "materialId": "mat_006", "count": 5 }, { "materialId": "mat_007", "count": 2 }], "order": 8 }
-    ]
+      {
+        "id": "m_020_acu_01",
+        "name": "重剑无锋",
+        "attrType": "damage_boost",
+        "value": 10,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_003",
+            "count": 5
+          },
+          {
+            "materialId": "mat_004",
+            "count": 2
+          }
+        ],
+        "order": 1
+      },
+      {
+        "id": "m_020_acu_02",
+        "name": "大巧不工",
+        "attrType": "penetrate",
+        "value": 12,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_003",
+            "count": 8
+          },
+          {
+            "materialId": "mat_004",
+            "count": 3
+          }
+        ],
+        "order": 2
+      },
+      {
+        "id": "m_020_acu_03",
+        "name": "剑意初生",
+        "attrType": "crit_damage",
+        "value": 15,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_004",
+            "count": 5
+          },
+          {
+            "materialId": "mat_005",
+            "count": 2
+          }
+        ],
+        "order": 3
+      },
+      {
+        "id": "m_020_acu_04",
+        "name": "力劈华山",
+        "attrType": "damage_boost",
+        "value": 12,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_004",
+            "count": 5
+          },
+          {
+            "materialId": "mat_005",
+            "count": 2
+          }
+        ],
+        "order": 4
+      },
+      {
+        "id": "m_020_acu_05",
+        "name": "无招之境",
+        "attrType": "hit_boost",
+        "value": 10,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_004",
+            "count": 3
+          },
+          {
+            "materialId": "mat_005",
+            "count": 1
+          }
+        ],
+        "order": 5
+      },
+      {
+        "id": "m_020_acu_06",
+        "name": "剑气纵横",
+        "attrType": "lifesteal",
+        "value": 10,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_005",
+            "count": 5
+          },
+          {
+            "materialId": "mat_006",
+            "count": 2
+          }
+        ],
+        "order": 6
+      },
+      {
+        "id": "m_020_acu_07",
+        "name": "重剑破空",
+        "attrType": "neili_efficiency",
+        "value": -1,
+        "valueUnit": "fixed",
+        "materials": [
+          {
+            "materialId": "mat_005",
+            "count": 8
+          },
+          {
+            "materialId": "mat_006",
+            "count": 3
+          }
+        ],
+        "order": 7
+      },
+      {
+        "id": "m_020_acu_08",
+        "name": "独孤剑意",
+        "attrType": "effect_boost",
+        "value": 100,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_006",
+            "count": 5
+          },
+          {
+            "materialId": "mat_007",
+            "count": 2
+          }
+        ],
+        "order": 8
+      }
+    ],
+    "imagePath": "martials/martial_020.png",
+    "neiliCost": 6
   },
   {
     "id": "martial_021",
@@ -408,25 +1746,172 @@
     "type": "heal",
     "damageRate": 0,
     "baseDamage": 200,
-    "hitRate": 1.0,
+    "hitRate": 1,
     "cooldown": 4,
     "effectPath": "effects/martial_heal_legend",
     "sfxPath": "audio/sfx/martial_legend",
     "dotConfig": null,
-    "buffConfig": { "buffType": "shield", "value": 0.2, "duration": 3 },
-    "secondBuffConfig": { "buffType": "regenerate", "value": 0.08, "duration": 3 },
+    "buffConfig": {
+      "buffType": "shield",
+      "value": 0.2,
+      "duration": 3
+    },
+    "secondBuffConfig": {
+      "buffType": "regenerate",
+      "value": 0.08,
+      "duration": 3
+    },
     "healBase": 250,
     "healRate": 0.5,
     "story": "少林镇派绝学，达摩祖师面壁九年所创。可洗髓易筋，脱胎换骨。不仅能治愈重伤，更能为队友罩上护盾，是传说级治疗武功的巅峰之作。",
     "acupoints": [
-      { "id": "m_021_acu_01", "name": "易筋初悟", "attrType": "heal_boost", "value": 10, "valueUnit": "percent", "materials": [{ "materialId": "mat_003", "count": 5 }, { "materialId": "mat_004", "count": 2 }], "order": 1 },
-      { "id": "m_021_acu_02", "name": "洗髓伐毛", "attrType": "lifesteal", "value": 8, "valueUnit": "percent", "materials": [{ "materialId": "mat_004", "count": 5 }, { "materialId": "mat_005", "count": 2 }], "order": 2 },
-      { "id": "m_021_acu_03", "name": "梵音护体", "attrType": "heal_boost", "value": 12, "valueUnit": "percent", "materials": [{ "materialId": "mat_004", "count": 8 }, { "materialId": "mat_005", "count": 3 }], "order": 3 },
-      { "id": "m_021_acu_04", "name": "金刚不坏", "attrType": "resist", "value": 10, "valueUnit": "fixed", "materials": [{ "materialId": "mat_005", "count": 5 }, { "materialId": "mat_006", "count": 2 }], "order": 4 },
-      { "id": "m_021_acu_05", "name": "易筋归元", "attrType": "damage_boost", "value": 10, "valueUnit": "percent", "materials": [{ "materialId": "mat_005", "count": 8 }, { "materialId": "mat_006", "count": 3 }], "order": 5 },
-      { "id": "m_021_acu_06", "name": "佛心普照", "attrType": "heal_boost", "value": 15, "valueUnit": "percent", "materials": [{ "materialId": "mat_006", "count": 5 }, { "materialId": "mat_007", "count": 2 }], "order": 6 },
-      { "id": "m_021_acu_07", "name": "达摩遗韵", "attrType": "effect_boost", "value": 100, "valueUnit": "percent", "materials": [{ "materialId": "mat_006", "count": 8 }, { "materialId": "mat_007", "count": 5 }], "order": 7 },
-      { "id": "m_021_acu_08", "name": "无上正觉", "attrType": "cooldown", "value": -1, "valueUnit": "fixed", "materials": [{ "materialId": "mat_007", "count": 5 }, { "materialId": "mat_008", "count": 2 }], "order": 8 }
-    ]
+      {
+        "id": "m_021_acu_01",
+        "name": "易筋初悟",
+        "attrType": "heal_boost",
+        "value": 10,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_003",
+            "count": 5
+          },
+          {
+            "materialId": "mat_004",
+            "count": 2
+          }
+        ],
+        "order": 1
+      },
+      {
+        "id": "m_021_acu_02",
+        "name": "洗髓伐毛",
+        "attrType": "lifesteal",
+        "value": 8,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_004",
+            "count": 5
+          },
+          {
+            "materialId": "mat_005",
+            "count": 2
+          }
+        ],
+        "order": 2
+      },
+      {
+        "id": "m_021_acu_03",
+        "name": "梵音护体",
+        "attrType": "heal_boost",
+        "value": 12,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_004",
+            "count": 8
+          },
+          {
+            "materialId": "mat_005",
+            "count": 3
+          }
+        ],
+        "order": 3
+      },
+      {
+        "id": "m_021_acu_04",
+        "name": "金刚不坏",
+        "attrType": "resist",
+        "value": 10,
+        "valueUnit": "fixed",
+        "materials": [
+          {
+            "materialId": "mat_005",
+            "count": 5
+          },
+          {
+            "materialId": "mat_006",
+            "count": 2
+          }
+        ],
+        "order": 4
+      },
+      {
+        "id": "m_021_acu_05",
+        "name": "易筋归元",
+        "attrType": "damage_boost",
+        "value": 10,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_005",
+            "count": 8
+          },
+          {
+            "materialId": "mat_006",
+            "count": 3
+          }
+        ],
+        "order": 5
+      },
+      {
+        "id": "m_021_acu_06",
+        "name": "佛心普照",
+        "attrType": "heal_boost",
+        "value": 15,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_006",
+            "count": 5
+          },
+          {
+            "materialId": "mat_007",
+            "count": 2
+          }
+        ],
+        "order": 6
+      },
+      {
+        "id": "m_021_acu_07",
+        "name": "达摩遗韵",
+        "attrType": "effect_boost",
+        "value": 100,
+        "valueUnit": "percent",
+        "materials": [
+          {
+            "materialId": "mat_006",
+            "count": 8
+          },
+          {
+            "materialId": "mat_007",
+            "count": 5
+          }
+        ],
+        "order": 7
+      },
+      {
+        "id": "m_021_acu_08",
+        "name": "无上正觉",
+        "attrType": "neili_efficiency",
+        "value": -1,
+        "valueUnit": "fixed",
+        "materials": [
+          {
+            "materialId": "mat_007",
+            "count": 5
+          },
+          {
+            "materialId": "mat_008",
+            "count": 2
+          }
+        ],
+        "order": 8
+      }
+    ],
+    "imagePath": "martials/martial_021.png",
+    "neiliCost": 6,
+    "neiliRecover": 3
   }
 ]

@@ -1,335 +1,407 @@
-import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+/**
+ * LoginPanel - 水墨风登录页
+ *
+ * 设计语言：对齐主城（MainPanel）水墨风设计系统
+ * 登录方式：手机号+验证码为主，微信为辅
+ * 不提供游客一键登录
+ */
+import { useState, useEffect, useCallback } from 'react'
 import { useGameStore } from '../../store/gameStore'
-import { playerApi, heroApi, martialApi, gachaApi, activityApi } from '../../net/api'
-import { wsManager } from '../../net/websocket'
+import { playerApi } from '../../net/api'
 import './LoginPanel.css'
 
-// 微信小程序类型声明
-declare const wx: {
-  login: (options: { success: (res: { code: string }) => void; fail: (err: any) => void }) => void
-} | undefined
+type LoginTab = 'phone' | 'wechat' | 'password'
 
-// 展示用侠客数据
-const HEROES = [
-  { id: 1, name: '张无忌', title: '明教教主', quality: 'legendary' as const, stars: 5 },
-  { id: 2, name: '杨过', title: '神雕大侠', quality: 'legendary' as const, stars: 5 },
-  { id: 3, name: '郭靖', title: '北侠', quality: 'epic' as const, stars: 4 },
-]
+interface LoginState {
+  phone: string
+  code: string
+  password: string
+}
 
 export default function LoginPanel() {
-  const navigate = useNavigate()
-  const { login, setHeroes, setMartials, setGachaPity, setSignIn, setDailyTasks, addToast } = useGameStore()
-  
-  const [isLoading, setIsLoading] = useState(false)
-  const [currentHeroIndex, setCurrentHeroIndex] = useState(0)
-  const [error, setError] = useState('')
-  
-  // 手机号登录状态
-  const [showPhoneLogin, setShowPhoneLogin] = useState(false)
-  const [phone, setPhone] = useState('')
-  const [password, setPassword] = useState('')
-  
-  const currentHero = HEROES[currentHeroIndex]
+  const { login, addToast, setLoading, setError } = useGameStore()
 
-  // 加载玩家初始数据
-  const loadInitialData = async () => {
-    try {
-      const [heroesRes, martialsRes, gachaRes, tasksRes] = await Promise.all([
-        heroApi.getList().catch(() => ({ data: { list: [] } })),
-        martialApi.getList().catch(() => ({ data: { list: [] } })),
-        gachaApi.getPity('standard').catch(() => ({ data: { pity_count: 0 } })),
-        activityApi.getDailyTasks().catch(() => ({ data: { tasks: [], signed: false, sign_day: 0 } }))
-      ])
+  /* ── 登录状态 ── */
+  const [activeTab, setActiveTab] = useState<LoginTab>('phone')
+  const [form, setForm] = useState<LoginState>({ phone: '', code: '', password: '' })
+  const [loading, setLoadingLocal] = useState(false)
 
-      setHeroes(heroesRes.data?.list || [])
-      setMartials(martialsRes.data?.list || [])
-      setGachaPity(gachaRes.data?.pity_count || 0)
-      setSignIn(tasksRes.data?.signed || false, tasksRes.data?.sign_day || 0)
-      setDailyTasks(tasksRes.data?.tasks || [])
-    } catch (err) {
-      console.error('加载初始数据失败:', err)
+  /* ── 验证码倒计时 ── */
+  const [cooldown, setCooldown] = useState(0)
+  useEffect(() => {
+    if (cooldown <= 0) return
+    const timer = setTimeout(() => setCooldown(c => c - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [cooldown])
+
+  /* ── 输入处理 ── */
+  const updateField = <K extends keyof LoginState>(field: K, value: string) =>
+    setForm(prev => ({ ...prev, [field]: value }))
+
+  /* ── 发送验证码 ── */
+  const handleSendCode = async () => {
+    const phone = form.phone.trim()
+    if (!phone) {
+      addToast({ message: '请输入手机号码', type: 'warning' })
+      return
     }
-  }
+    if (!/^1[3-9]\d{9}$/.test(phone)) {
+      addToast({ message: '手机号码格式不正确', type: 'warning' })
+      return
+    }
 
-  // 微信快捷登录
-  const handleWeChatLogin = async () => {
-    setIsLoading(true)
-    setError('')
-    
     try {
-      let code: string
-      
-      // 检测是否在微信小程序环境中
-      if (typeof wx !== 'undefined' && wx.login) {
-        // 微信小程序环境：调用 wx.login
-        const wxResult = await new Promise<{ code: string }>((resolve, reject) => {
-          wx.login({
-            success: (res) => resolve({ code: res.code }),
-            fail: reject
-          })
-        })
-        code = wxResult.code
-      } else {
-        // 非微信环境：使用模拟 code（开发环境）
-        // 实际项目中应该弹出提示让用户使用微信打开
-        code = `wechat_test_001`
-      }
-      
-      const res = await playerApi.loginWithWeChat(code) as any
-
-      const token = res.data?.token
-      const refreshToken = res.data?.refresh_token
-      const player = res.data?.player_data
-
-      if (!token) {
-        throw new Error(res.msg || '登录失败：未获取到 token')
-      }
-
-      const playerId = player?.id || player?.player_id
-      if (playerId !== undefined && playerId !== null) {
-        localStorage.setItem('playerId', String(playerId))
-      }
-      login(token, player, refreshToken)
-      wsManager.connect(token)
-      await loadInitialData()
-      
-      addToast({ message: `欢迎回来，${player?.nick_name || '侠客'}！`, type: 'success', duration: 2000 })
-      navigate('/')
+      await playerApi.sendSmsCode(phone)
+      setCooldown(60)
+      addToast({ message: '验证码已发送', type: 'success' })
     } catch (err: any) {
-      console.error('微信登录失败:', err)
-      const errorMsg = err?.msg || err?.message || '网络错误，请检查网络后重试'
-      setError(errorMsg)
-      addToast({ message: errorMsg, type: 'error', duration: 3000 })
-    } finally {
-      setIsLoading(false)
+      addToast({
+        message: err?.response?.data?.message || err?.message || '发送失败，请稍后重试',
+        type: 'error',
+        duration: 4000,
+      })
     }
   }
 
-  // 手机号密码登录
+  /* ── 手机号+验证码登录 ── */
   const handlePhoneLogin = async () => {
-    if (!phone || !password) {
+    const phone = form.phone.trim()
+    const code = form.code.trim()
+
+    if (!phone) {
+      addToast({ message: '请输入手机号码', type: 'warning' })
+      return
+    }
+    if (!/^1[3-9]\d{9}$/.test(phone)) {
+      addToast({ message: '手机号码格式不正确', type: 'warning' })
+      return
+    }
+    if (!code) {
+      addToast({ message: '请输入验证码', type: 'warning' })
+      return
+    }
+
+    setLoadingLocal(true)
+    setLoading(true)
+    setError(null)
+
+    try {
+      const res: any = await playerApi.loginWithPhone(phone, code)
+      if (res.code === 0) {
+        const { token, refresh_token, player } = res.data || {}
+        login(token, player || {}, refresh_token)
+        addToast({ message: `${player?.name || '少侠'}，欢迎来到江湖！`, type: 'success' })
+      } else {
+        throw new Error(res.message || '登录失败')
+      }
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || err?.message || '登录失败，请检查手机号和验证码'
+      addToast({ message: msg, type: 'error', duration: 4000 })
+      setError(msg)
+    } finally {
+      setLoadingLocal(false)
+      setLoading(false)
+    }
+  }
+
+  /* ── 手机号+密码登录 ── */
+  const handlePasswordLogin = async () => {
+    const phone = form.phone.trim()
+    const pwd = form.password
+
+    if (!phone || !pwd) {
       addToast({ message: '请输入手机号和密码', type: 'warning' })
       return
     }
-    
-    setIsLoading(true)
-    setError('')
-    
+
+    setLoadingLocal(true)
+    setLoading(true)
+    setError(null)
+
     try {
-      const res = await playerApi.loginWithPhone(phone, password) as any
-
-      const token = res.data?.token
-      const refreshToken = res.data?.refresh_token
-      const player = res.data?.player_data
-
-      if (!token) {
-        throw new Error(res.msg || '登录失败：未获取到 token')
+      const res: any = await playerApi.loginWithPhone(phone, pwd)
+      if (res.code === 0) {
+        const { token, refresh_token, player } = res.data || {}
+        login(token, player || {}, refresh_token)
+        addToast({ message: `${player?.name || '少侠'}，欢迎回到江湖！`, type: 'success' })
+      } else {
+        throw new Error(res.message || '登录失败')
       }
-
-      const playerId = player?.id || player?.player_id
-      if (playerId !== undefined && playerId !== null) {
-        localStorage.setItem('playerId', String(playerId))
-      }
-      login(token, player, refreshToken)
-      wsManager.connect(token)
-      await loadInitialData()
-      
-      addToast({ message: `欢迎回来，${player?.nick_name || '侠客'}！`, type: 'success', duration: 2000 })
-      navigate('/')
     } catch (err: any) {
-      console.error('手机号登录失败:', err)
-      const errorMsg = err?.msg || err?.message || '手机号或密码错误'
-      setError(errorMsg)
-      addToast({ message: errorMsg, type: 'error', duration: 3000 })
+      const msg = err?.response?.data?.message || err?.message || '登录失败'
+      addToast({ message: msg, type: 'error', duration: 4000 })
+      setError(msg)
     } finally {
-      setIsLoading(false)
+      setLoadingLocal(false)
+      setLoading(false)
     }
   }
 
-  // 切换到手机号登录
-  const handleShowPhoneLogin = () => {
-    setShowPhoneLogin(true)
+  /* ── 微信登录 ── */
+  const handleWechatLogin = useCallback(() => {
+    // H5 环境：跳转微信 OAuth 或提示暂不可用
+    // 后续可接入微信开放平台网页授权
+    const isWechat = /MicroMessenger/i.test(navigator.userAgent)
+    if (isWechat) {
+      // 微信内置浏览器环境 — 调用 wx.login 获取 code
+      if ((window as any).wx && (window as any).wx.login) {
+        ;(window as any).wx.login({
+          success: (res: any) => {
+            handleWxCode(res.code)
+          },
+          fail: () => {
+            addToast({ message: '微信授权失败', type: 'error' })
+          },
+        })
+      } else {
+        addToast({ message: '微信 SDK 未就绪，请在微信中打开', type: 'info' })
+      }
+    } else {
+      addToast({ message: '微信登录需在微信客户端中使用', type: 'info', duration: 3500 })
+    }
+  }, [])
+
+  const handleWxCode = async (code: string) => {
+    setLoadingLocal(true)
+    setLoading(true)
+    setError(null)
+    try {
+      const res: any = await playerApi.loginWithWeChat(code)
+      if (res.code === 0) {
+        const { token, refresh_token, player } = res.data || {}
+        login(token, player || {}, refresh_token)
+        addToast({ message: `${player?.name || '少侠'}，欢迎来到江湖！`, type: 'success' })
+      } else {
+        throw new Error(res.message || '微信登录失败')
+      }
+    } catch (err: any) {
+      addToast({
+        message: err?.response?.data?.message || err?.message || '微信登录失败',
+        type: 'error',
+        duration: 4000,
+      })
+      setError(err?.message || '微信登录失败')
+    } finally {
+      setLoadingLocal(false)
+      setLoading(false)
+    }
   }
 
-  // 切换回微信登录
-  const handleBackToWeChat = () => {
-    setShowPhoneLogin(false)
-    setPhone('')
-    setPassword('')
-    setError('')
+  /* ── 提交入口（根据当前 tab 分流） ── */
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (loading) return
+    if (activeTab === 'phone') handlePhoneLogin()
+    else if (activeTab === 'password') handlePasswordLogin()
+    else handleWechatLogin()
   }
+
+  /* ── 切换 tab 时清空无关字段 ── */
+  const switchTab = (tab: LoginTab) => {
+    setActiveTab(tab)
+    if (tab === 'phone') setForm(prev => ({ ...prev, code: '', password: '' }))
+    if (tab === 'password') setForm(prev => ({ ...prev, code: '' }))
+  }
+
+  /* ==================== RENDER ==================== */
 
   return (
-    <div className="login-panel">
-      {/* 背景场景 */}
-      <div className="scene-bg">
-        <div className="moon"></div>
-        <div className="stars">
-          {Array.from({ length: 50 }).map((_, i) => (
-            <div 
-              key={i} 
-              className="star"
-              style={{
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 60}%`,
-                animationDelay: `${Math.random() * 2}s`
-              }}
-            />
-          ))}
-        </div>
-        <div className="mountains">
-          <div className="mountain mountain-1"></div>
-          <div className="mountain mountain-2"></div>
-          <div className="mountain mountain-3"></div>
-        </div>
-      </div>
-      
-      {/* 飘落粒子 */}
-      <div className="particles">
-        {Array.from({ length: 15 }).map((_, i) => (
-          <div 
-            key={i}
-            className="particle"
-            style={{
-              left: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 10}s`,
-              animationDuration: `${10 + Math.random() * 10}s`
-            }}
-          />
-        ))}
-      </div>
-      
-      {/* 主容器 */}
-      <div className="container">
-        {/* 侠客展示 */}
-        <div className="hero-showcase">
-          <div className={`hero-card quality-${currentHero.quality}`}>
-            <div className="quality-badge"></div>
-            <span className="quality-text">
-              {currentHero.quality === 'legendary' ? '传说' : currentHero.quality === 'epic' ? '史诗' : '稀有'}
-            </span>
-            <div className="hero-avatar">
-              <span className="avatar-placeholder">⚔️</span>
-            </div>
-            <div className="hero-info">
-              <div className="hero-name">{currentHero.name}</div>
-              <div className="hero-title">{currentHero.title}</div>
-              <div className="hero-stars">
-                {Array.from({ length: currentHero.stars }).map((_, i) => (
-                  <span key={i} className="star-icon">★</span>
-                ))}
-              </div>
-            </div>
+    <div className="login-page">
+      {/* ═══ 水墨山水背景层 ═══ */}
+      {/* 远山（最淡） */}
+      <div className="login-bg login-bg-far" />
+      {/* 中山 */}
+      <div className="login-bg login-bg-mid" />
+      {/* 近山（最深） */}
+      <div className="login-bg login-bg-near" />
+      {/* 雾气/水面反射 */}
+      <div className="login-bg login-bg-mist" />
+      {/* 宣纸纹理叠加 */}
+      <div className="paper-texture" />
+
+      {/* ═══ 月亮光晕（装饰） ═══ */}
+      <div className="moon-glow" />
+
+      {/* ═══ 飞鸟剪影 ═══ */}
+      <div className="birds-deco">孤鹜齐飞</div>
+
+      {/* ═══ 主内容区 ═══ */}
+      <main className="login-main">
+        {/* 游戏标题区 */}
+        <header className="login-header">
+          <h1 className="login-title">
+            <span className="title-char">武</span>
+            <span className="title-char">侠</span>
+            <span className="title-char">风</span>
+            <span className="title-char">云</span>
+          </h1>
+          <p className="login-subtitle">一入江湖岁月催 · 仗剑天涯任平生</p>
+          {/* 品质色分隔线 */}
+          <div className="login-divider">
+            <span className="divider-line" />
+            <span className="divider-glyph">☯</span>
+            <span className="divider-line" />
           </div>
-          
-          {/* 切换指示器 */}
-          <div className="hero-indicators">
-            {HEROES.map((_, i) => (
-              <div 
-                key={i}
-                className={`indicator ${i === currentHeroIndex ? 'active' : ''}`}
-                onClick={() => setCurrentHeroIndex(i)}
-              />
-            ))}
-          </div>
-        </div>
-        
-        {/* 游戏标题 */}
-        <div className="game-title">
-          <div className="title-main">武侠·剑心录</div>
-          <div className="title-sub">江湖路远 剑心不灭</div>
-        </div>
-        
-        {/* 错误提示 */}
-        {error && (
-          <div className="login-error">
-            {error}
-          </div>
-        )}
-        
-        {/* 登录区域 */}
-        <div className="login-section">
-          {!showPhoneLogin ? (
-            <>
-              {/* 微信快捷登录主按钮 */}
-              <button 
-                className="login-btn wechat-btn" 
-                onClick={handleWeChatLogin}
-                disabled={isLoading}
-              >
-                {isLoading ? (
-                  '登录中...'
-                ) : (
-                  <>
-                    <svg className="wechat-icon" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348z"/>
-                    </svg>
-                    微信快捷登录
-                  </>
-                )}
-              </button>
-              
-              {/* 手机号登录小按钮 */}
-              <button 
-                className="login-btn phone-btn"
-                onClick={handleShowPhoneLogin}
-                disabled={isLoading}
-              >
-                <span className="phone-icon">📱</span>
-                手机号登录
-              </button>
-            </>
-          ) : (
-            <>
-              {/* 手机号登录表单 */}
-              <div className="phone-login-form">
-                <div className="form-title">手机号登录</div>
-                
-                <div className="form-input-group">
+        </header>
+
+        {/* 登录表单面板 */}
+        <form className="login-form glass-panel-ink" onSubmit={handleSubmit} noValidate>
+          {/* Tab 切换栏 */}
+          <nav className="login-tabs" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'phone'}
+              className={`login-tab${activeTab === 'phone' ? ' active' : ''}`}
+              onClick={() => switchTab('phone')}
+            >
+              <span className="tab-icon">📱</span> 验证码
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'password'}
+              className={`login-tab${activeTab === 'password' ? ' active' : ''}`}
+              onClick={() => switchTab('password')}
+            >
+              <span className="tab-icon">🔑</span> 密码
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'wechat'}
+              className={`login-tab${activeTab === 'wechat' ? ' active' : ''}`}
+              onClick={() => switchTab('wechat')}
+            >
+              <span className="tab-icon">💬</span> 微信
+            </button>
+          </nav>
+
+          {/* Tab 内容 */}
+          <div className="login-tab-content">
+
+            {/* ─── 手机号+验证码 ─── */}
+            {activeTab !== 'wechat' && (
+              <>
+                {/* 手机号输入 */}
+                <div className="input-group">
+                  <label className="input-label" htmlFor="phone-input">
+                    手机号码
+                  </label>
                   <input
+                    id="phone-input"
                     type="tel"
-                    className="form-input"
-                    placeholder="请输入手机号"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    inputMode="numeric"
                     maxLength={11}
+                    placeholder="请输入11位手机号"
+                    value={form.phone}
+                    onChange={e => updateField('phone', e.target.value.replace(/\D/g, '').slice(0, 11))}
+                    className="ink-input"
+                    autoComplete="tel"
                   />
                 </div>
-                
-                <div className="form-input-group">
-                  <input
-                    type="password"
-                    className="form-input"
-                    placeholder="请输入密码"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
+
+                {/* 验证码 / 密码输入 */}
+                <div className="input-group">
+                  <label className="input-label" htmlFor={activeTab === 'phone' ? 'code-input' : 'pwd-input'}>
+                    {activeTab === 'phone' ? '短信验证码' : '登录密码'}
+                  </label>
+                  <div className="input-with-btn">
+                    <input
+                      id={activeTab === 'phone' ? 'code-input' : 'pwd-input'}
+                      type={activeTab === 'password' ? 'password' : 'text'}
+                      inputMode={activeTab === 'phone' ? 'numeric' : undefined}
+                      maxLength={activeTab === 'phone' ? 6 : undefined}
+                      placeholder={activeTab === 'phone' ? '请输入6位验证码' : '请输入登录密码'}
+                      value={activeTab === 'phone' ? form.code : form.password}
+                      onChange={e => {
+                        const val = activeTab === 'phone'
+                          ? e.target.value.replace(/\D/g, '').slice(0, 6)
+                          : e.target.value
+                        updateField(activeTab === 'phone' ? 'code' : 'password', val)
+                      }}
+                      className="ink-input flex-1"
+                      autoComplete={activeTab === 'password' ? 'current-password' : 'one-time-code'}
+                    />
+                    {activeTab === 'phone' && (
+                      <button
+                        type="button"
+                        className={`sms-code-btn${cooldown > 0 ? ' cooldown' : ''}`}
+                        onClick={handleSendCode}
+                        disabled={cooldown > 0 || loading}
+                      >
+                        {cooldown > 0 ? `${cooldown}s后重发` : '获取验证码'}
+                      </button>
+                    )}
+                  </div>
                 </div>
-                
-                <button 
-                  className="login-btn phone-submit-btn"
-                  onClick={handlePhoneLogin}
-                  disabled={isLoading || !phone || !password}
+
+                {/* 提交按钮 */}
+                <button
+                  type="submit"
+                  className={`seal-btn-ink login-submit${loading ? ' submitting' : ''}`}
+                  disabled={loading}
                 >
-                  {isLoading ? '登录中...' : '登录'}
+                  {loading ? (
+                    <span className="btn-loading"><span className="spinner" /> 进入江湖...</span>
+                  ) : (
+                    activeTab === 'phone' ? '登 录' : '进 入 江 湖'
+                  )}
                 </button>
-                
-                <button 
-                  className="back-btn"
-                  onClick={handleBackToWeChat}
+              </>
+            )}
+
+            {/* ─── 微信登录（非表单提交） ─── */}
+            {activeTab === 'wechat' && (
+              <div className="wechat-login-content">
+                <div className="wechat-placeholder">
+                  <span className="wechat-icon-large">💬</span>
+                  <p className="wechat-hint">使用微信扫码或授权登录</p>
+                </div>
+                <button
+                  type="button"
+                  className="seal-btn-ink login-submit wechat-submit"
+                  onClick={handleWechatLogin}
+                  disabled={loading}
                 >
-                  返回微信登录
+                  {loading ? (
+                    <span className="btn-loading"><span className="spinner" /> 连接中...</span>
+                  ) : (
+                    '微信一键登录'
+                  )}
                 </button>
+                <p className="wechat-note">
+                  需要在微信客户端内打开本页面
+                </p>
               </div>
-            </>
-          )}
-        </div>
-        
-        {/* 底部信息 */}
-        <div className="footer-info">
-          <p>v1.0.0 | <a href="#">用户协议</a> | <a href="#">隐私政策</a></p>
-        </div>
+            )}
+
+            {/* 底部协议 */}
+            <p className="login-agreement">
+              登录即表示同意{' '}
+              <a href="#" className="link-gold" onClick={e => e.preventDefault()}>用户协议</a>
+              {' '}和{' '}
+              <a href="#" className="link-gold" onClick={e => e.preventDefault()}>隐私政策</a>
+            </p>
+          </div>
+        </form>
+
+        {/* 底部版本信息 */}
+        <footer className="login-footer">
+          <span className="version-tag">武侠风云 v2.0</span>
+        </footer>
+      </main>
+
+      {/* ═══ 环境光粒子装饰 ═══ */}
+      <div className="login-particles">
+        {[...Array(6)].map((_, i) => (
+          <span key={i} className="lp-particle" style={{
+            '--lp-x': `${12 + i * 15}%`,
+            '--lp-y': `${8 + (i % 3) * 25}%`,
+            '--lp-delay': `${i * 0.8}s`,
+            '--lp-size': `${3 + (i % 3)}px`,
+          } as React.CSSProperties} />
+        ))}
       </div>
     </div>
   )

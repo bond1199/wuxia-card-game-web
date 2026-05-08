@@ -32,6 +32,9 @@ export type WsEventType =
   | 'error'
   | 'kick'
   | 'ack'
+  // 聊天
+  | 'chat_send'
+  | 'chat_message'
   // 兼容旧事件名（映射到新事件）
   | 'pvp:matched'
   | 'pvp:action'
@@ -541,7 +544,7 @@ class WebSocketManager {
 
   /** 发送战斗操作 - 与后端 battle_action 一致 */
   async sendBattleAction(roomId: string, turn: number, action: {
-    action_type: 'use_martial' | 'skip' | 'auto'
+    action_type: 'use_martial' | 'meditate' | 'skip' | 'auto'
     martial_id?: string
     target_id?: string
   }): Promise<void> {
@@ -606,6 +609,14 @@ class WebSocketManager {
     } else if (action.action === 'cancel') {
       this.sendPvpCancel()
     }
+  }
+
+  /** 发送聊天消息 */
+  sendChatMessage(channel: 'world' | 'guild', content: string) {
+    return this.send({
+      type: 'chat_send',
+      data: { channel, content }
+    })
   }
 
   /** 获取连接状态 */

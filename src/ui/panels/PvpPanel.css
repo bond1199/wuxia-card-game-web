@@ -1,20 +1,41 @@
+/* ============================================================
+ * PvpPanel.css - 水墨武侠天梯
+ * 战场残阳背景 + 书卷式面板 + 印章按钮
+ * ============================================================ */
+
 .pvp-panel {
   width: 100%;
   height: 100%;
-  background: linear-gradient(180deg, #0a0a1a 0%, #1a1a2e 100%);
   display: flex;
   flex-direction: column;
-  color: #fff;
-  overflow-y: auto;
+  overflow: hidden;
+  position: relative;
+
+  /* 战场残阳背景 — 继承 bg-battle 风格 */
+  background:
+    radial-gradient(ellipse 100% 50% at 50% 10%, rgba(194,120,60,0.18) 0%, transparent 55%),
+    radial-gradient(ellipse 80% 40% at 30% 20%, rgba(180,90,50,0.1) 0%, transparent 50%),
+    linear-gradient(180deg,
+      #3d2a1a 0%, #4a3020 15%, #5c3a22 30%,
+      #3a2515 55%, #251a0f 75%, #120c08 100%
+    );
+  color: var(--paper-white);
+  font-family: var(--font-body);
 }
 
+/* ============================================================
+ * 顶部导航 — 书卷式
+ * ============================================================ */
 .pvp-header {
+  position: relative;
+  z-index: 50;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px;
-  background: rgba(0, 0, 0, 0.4);
-  border-bottom: 1px solid rgba(212, 168, 67, 0.2);
+  padding: clamp(10px, 2.5vh, 14px) clamp(12px, 3vw, 18px);
+  background: linear-gradient(180deg, rgba(10,8,6,0.94) 0%, rgba(10,8,6,0.7) 80%, transparent 100%);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(201,162,39,0.12);
 }
 
 .pvp-header .back-btn {
@@ -23,33 +44,52 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(26,21,18,0.7);
   border-radius: 50%;
+  border: 1px solid rgba(201,162,39,0.15);
   cursor: pointer;
-  font-size: 20px;
+  font-size: 16px;
+  color: var(--ink-faint);
+  transition: all var(--transition-normal);
+}
+.pvp-header .back-btn:hover {
+  background: rgba(26,21,18,0.9);
+  color: var(--gold-light);
+  border-color: rgba(201,162,39,0.3);
 }
 
 .pvp-header .header-title {
-  font-size: 18px;
-  font-weight: bold;
-  color: var(--color-gold);
+  font-size: clamp(16px, 4vw, 22px);
+  font-weight: 900;
+  color: var(--paper-white);
+  font-family: var(--font-brush);
+  letter-spacing: 4px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.5);
 }
 
+/* ============================================================
+ * 段位徽章 — 品质色体系
+ * ============================================================ */
 .rank-badge {
-  padding: 4px 12px;
-  background: rgba(212, 168, 67, 0.15);
-  border-radius: 10px;
-  font-size: 12px;
-  color: #D4A843;
-  font-weight: bold;
-  border: 1px solid rgba(212, 168, 67, 0.3);
+  padding: 4px 14px;
+  background: rgba(26,21,18,0.8);
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--gold-light);
+  font-weight: 700;
+  border: 1px solid rgba(201,162,39,0.2);
+  font-family: var(--font-body);
+  letter-spacing: 1px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.3);
 }
 
-/* 段位展示 */
+/* ============================================================
+ * 段位展示区 — 毛玻璃面板
+ * ============================================================ */
 .rank-display {
   text-align: center;
-  padding: 24px 16px;
-  background: linear-gradient(180deg, rgba(212, 168, 67, 0.1) 0%, transparent 100%);
+  padding: clamp(20px, 4vh, 32px) clamp(16px, 3vw, 24px);
+  background: linear-gradient(180deg, rgba(194,58,58,0.08) 0%, transparent 100%);
 }
 
 .rank-icon {
@@ -61,19 +101,30 @@
   align-items: center;
   justify-content: center;
   font-size: 36px;
-  box-shadow: 0 0 20px rgba(212, 168, 67, 0.4);
+  background: rgba(26,21,18,0.85);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(201,162,39,0.25);
+  box-shadow:
+    0 0 30px rgba(194,58,58,0.25),
+    inset 0 0 20px rgba(201,162,39,0.08);
 }
 
 .rank-name {
-  font-size: 22px;
-  font-weight: bold;
+  font-size: clamp(20px, 5vw, 26px);
+  font-weight: 900;
   margin-bottom: 4px;
+  color: var(--paper-white);
+  font-family: var(--font-brush);
+  letter-spacing: 3px;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.6);
 }
 
 .rank-stars {
-  font-size: 16px;
-  color: #FFD700;
+  font-size: 14px;
+  color: var(--gold-light);
   margin-bottom: 12px;
+  letter-spacing: 2px;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.4);
 }
 
 .rank-progress {
@@ -82,57 +133,70 @@
 }
 
 .progress-bar {
-  height: 8px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
   overflow: hidden;
   margin-bottom: 6px;
+  border: 0.5px solid rgba(201,162,39,0.1);
 }
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #D4A843, #FFD700);
-  border-radius: 4px;
+  background: linear-gradient(90deg, var(--gold-ancient), var(--cinnabar));
+  border-radius: 3px;
+  box-shadow: 0 0 8px rgba(201,162,39,0.3);
+  transition: width 0.3s ease;
 }
 
 .progress-text {
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.4);
+  font-size: 10px;
+  color: var(--ink-faint);
+  font-family: var(--font-serif);
 }
 
-/* Tab 切换 */
+/* ============================================================
+ * Tab 切换 — 印章风格
+ * ============================================================ */
 .pvp-tabs {
   display: flex;
-  background: rgba(0, 0, 0, 0.3);
+  justify-content: center;
+  gap: 10px;
+  padding: clamp(10px, 2vh, 14px) clamp(12px, 3vw, 18px);
+  background: rgba(10,8,6,0.6);
+  backdrop-filter: blur(8px);
 }
 
 .pvp-tab {
-  flex: 1;
-  padding: 12px;
-  text-align: center;
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.5);
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s;
-  position: relative;
+  transition: all var(--transition-normal);
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(201,162,39,0.1);
+  color: var(--ink-faint);
+  font-family: var(--font-body);
+  letter-spacing: 1px;
+}
+.pvp-tab:hover {
+  color: var(--paper-warm);
+  border-color: rgba(201,162,39,0.2);
 }
 
 .pvp-tab.active {
-  color: #D4A843;
-  font-weight: bold;
+  background: linear-gradient(135deg, var(--gold-ancient), #a08018);
+  color: var(--ink-black);
+  border-color: transparent;
+  font-family: var(--font-brush);
+  letter-spacing: 2px;
+  box-shadow: 0 0 20px rgba(201,162,39,0.3);
 }
 
-.pvp-tab.active::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 25%;
-  width: 50%;
-  height: 2px;
-  background: #D4A843;
-}
-
-/* 匹配区域 */
+/* ============================================================
+ * 匹配区域 — 书卷式
+ * ============================================================ */
 .match-section {
   flex: 1;
   padding: 20px 16px;
@@ -153,40 +217,52 @@
 
 .info-label {
   display: block;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.4);
+  font-size: 11px;
+  color: var(--ink-faint);
   margin-bottom: 4px;
+  font-family: var(--font-serif);
 }
 
 .info-value {
   font-size: 18px;
-  font-weight: bold;
-  color: #D4A843;
+  font-weight: 900;
+  color: var(--gold-light);
+  font-family: var(--font-brush);
+  letter-spacing: 1px;
 }
 
+/* ── 匹配按钮 — 印章风格 ── */
 .match-btn {
-  padding: 16px 48px;
-  font-size: 18px;
-  font-weight: bold;
-  background: linear-gradient(135deg, #D4A843, #c4942e);
-  border: none;
-  border-radius: 12px;
-  color: #fff;
+  padding: 14px 48px;
+  font-size: 16px;
+  font-weight: 900;
+  background: linear-gradient(135deg, rgba(194,58,58,0.92) 0%, rgba(139,26,26,0.92) 100%);
+  border: 1.5px solid rgba(232,212,139,0.3);
+  border-radius: 6px;
+  color: var(--paper-white);
+  font-family: var(--font-brush);
+  letter-spacing: 3px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all var(--transition-normal);
+  box-shadow:
+    0 4px 24px rgba(194,58,58,0.35),
+    inset 0 1px 0 rgba(255,255,255,0.1);
 }
-
 .match-btn:hover {
-  transform: scale(1.05);
-  box-shadow: 0 4px 20px rgba(212, 168, 67, 0.4);
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 32px rgba(194,58,58,0.45),
+    0 0 40px rgba(194,58,58,0.2),
+    inset 0 1px 0 rgba(255,255,255,0.1);
 }
-
 .match-btn:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
   cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
-/* 匹配动画 */
+/* ── 匹配动画 ── */
 .matching-animation {
   margin-top: 32px;
   text-align: center;
@@ -195,37 +271,44 @@
 .match-circle {
   width: 60px;
   height: 60px;
-  border: 3px solid rgba(212, 168, 67, 0.2);
-  border-top-color: #D4A843;
+  border: 3px solid rgba(201,162,39,0.2);
+  border-top-color: var(--gold-ancient);
   border-radius: 50%;
   margin: 0 auto 12px;
   animation: spin 1s linear infinite;
+  box-shadow: 0 0 20px rgba(201,162,39,0.15);
 }
-
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
 
 .match-text {
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+  color: var(--ink-faint);
+  font-family: var(--font-body);
 }
 
-/* 对手卡片 */
+/* ============================================================
+ * 对手卡片 — 毛玻璃面板
+ * ============================================================ */
 .opponent-card {
   width: 100%;
   max-width: 320px;
-  background: rgba(255, 255, 255, 0.04);
-  border-radius: 16px;
+  background: rgba(26,21,18,0.85);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius-lg);
   padding: 20px;
-  border: 1px solid rgba(212, 168, 67, 0.2);
+  border: 1px solid rgba(201,162,39,0.15);
+  border-left: 3px solid var(--gold-ancient);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
 }
 
 .opponent-header {
   text-align: center;
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.5);
+  font-size: 12px;
+  color: var(--ink-faint);
   margin-bottom: 16px;
+  font-family: var(--font-serif);
 }
 
 .opponent-info {
@@ -237,23 +320,29 @@
   width: 64px;
   height: 64px;
   margin: 0 auto 8px;
-  background: rgba(0, 0, 0, 0.3);
+  background: rgba(16,12,18,0.7);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 32px;
+  border: 2px solid rgba(201,162,39,0.2);
+  box-shadow: 0 0 20px rgba(0,0,0,0.3);
 }
 
 .opponent-name {
   font-size: 18px;
-  font-weight: bold;
+  font-weight: 900;
   margin-bottom: 4px;
+  color: var(--paper-white);
+  font-family: var(--font-brush);
+  letter-spacing: 2px;
 }
 
 .opponent-tier {
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+  color: var(--ink-faint);
+  font-family: var(--font-body);
 }
 
 .opponent-stats {
@@ -262,8 +351,8 @@
   gap: 32px;
   margin-bottom: 20px;
   padding: 12px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(201,162,39,0.1);
+  border-bottom: 1px solid rgba(201,162,39,0.1);
 }
 
 .stat-item {
@@ -272,15 +361,17 @@
 
 .stat-label {
   display: block;
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.4);
+  font-size: 10px;
+  color: var(--ink-faint);
   margin-bottom: 2px;
+  font-family: var(--font-serif);
 }
 
 .stat-value {
   font-size: 16px;
-  font-weight: bold;
-  color: #D4A843;
+  font-weight: 900;
+  color: var(--gold-light);
+  font-family: var(--font-brush);
 }
 
 .opponent-actions {
@@ -288,7 +379,9 @@
   gap: 12px;
 }
 
-/* 排行榜区域 */
+/* ============================================================
+ * 排行榜区域 — 书卷式列表
+ * ============================================================ */
 .rank-section {
   flex: 1;
   padding: 12px 16px;
@@ -306,8 +399,15 @@
   align-items: center;
   gap: 12px;
   padding: 12px;
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: 10px;
+  background: rgba(26,21,18,0.7);
+  backdrop-filter: blur(8px);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(201,162,39,0.08);
+  transition: all var(--transition-normal);
+}
+.rank-item:hover {
+  background: rgba(26,21,18,0.85);
+  border-color: rgba(201,162,39,0.15);
 }
 
 .rank-index {
@@ -316,11 +416,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(212, 168, 67, 0.15);
+  background: rgba(201,162,39,0.12);
   border-radius: 50%;
-  font-size: 12px;
-  font-weight: bold;
-  color: #D4A843;
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--gold-light);
+  font-family: var(--font-brush);
 }
 
 .rank-avatar {
@@ -329,9 +430,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.3);
+  background: rgba(16,12,18,0.7);
   border-radius: 50%;
-  font-size: 20px;
+  font-size: 18px;
+  border: 1px solid rgba(201,162,39,0.15);
 }
 
 .rank-info {
@@ -340,16 +442,91 @@
 
 .rank-player-name {
   font-size: 14px;
-  font-weight: bold;
+  font-weight: 700;
+  color: var(--paper-white);
+  font-family: var(--font-body);
 }
 
 .rank-player-tier {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.5);
+  font-size: 11px;
+  color: var(--ink-faint);
+  font-family: var(--font-serif);
 }
 
 .rank-power {
   font-size: 14px;
-  font-weight: bold;
-  color: #D4A843;
+  font-weight: 900;
+  color: var(--gold-light);
+  font-family: var(--font-brush);
+}
+
+/* ── 当前玩家高亮 ── */
+.current-player {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  background: rgba(194,58,58,0.12);
+  backdrop-filter: blur(10px);
+  border-radius: var(--radius-md);
+  margin-top: 12px;
+  border: 1px solid rgba(194,58,58,0.25);
+  border-left: 3px solid var(--cinnabar);
+}
+
+.current-player .rank-index {
+  background: rgba(194,58,58,0.2);
+  color: var(--cinnabar);
+}
+
+.current-player .rank-power {
+  color: var(--jade-pale);
+}
+
+/* ============================================================
+ * 响应式适配
+ * ============================================================ */
+@media (max-width: 380px) {
+  .pvp-header {
+    padding: 8px 10px;
+  }
+  .match-info {
+    gap: 20px;
+  }
+  .match-btn {
+    padding: 12px 36px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 520px) and (orientation: landscape) {
+  .rank-display {
+    padding: 12px 16px;
+  }
+  .rank-icon {
+    width: 56px;
+    height: 56px;
+    font-size: 24px;
+  }
+}
+
+@media (min-width: 768px) {
+  .pvp-panel {
+    background:
+      radial-gradient(ellipse 120% 60% at 50% 8%, rgba(194,120,60,0.22) 0%, transparent 50%),
+      radial-gradient(ellipse 90% 45% at 28% 18%, rgba(180,90,50,0.14) 0%, transparent 45%),
+      linear-gradient(180deg,
+        #3d2a1a 0%, #4a3020 15%, #5c3a22 30%,
+        #3a2515 55%, #251a0f 75%, #120c08 100%
+      );
+  }
+  .opponent-card {
+    max-width: 400px;
+  }
+}
+
+/* 安全区域适配 */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .rank-section {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
 }

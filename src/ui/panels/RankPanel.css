@@ -1,20 +1,40 @@
+/* ============================================================
+ * RankPanel.css - 水墨武侠排行榜
+ * 书卷式面板 + 品质奖牌 + 金银铜色
+ * ============================================================ */
+
 .rank-panel {
   width: 100%;
   height: 100%;
-  background: linear-gradient(180deg, #0a0a1a 0%, #1a1a2e 100%);
   display: flex;
   flex-direction: column;
-  color: #fff;
   overflow: hidden;
+  position: relative;
+
+  /* 暖墨背景 — 继承主城风格 */
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 10%, rgba(201,162,39,0.08) 0%, transparent 50%),
+    linear-gradient(180deg,
+      #2d241c 0%, #3a3028 15%, #4a3f32 30%,
+      #3d342a 55%, #2a231c 75%, #1a1512 100%
+    );
+  color: var(--paper-white);
+  font-family: var(--font-body);
 }
 
+/* ============================================================
+ * 顶部导航 — 书卷式
+ * ============================================================ */
 .rank-header {
+  position: relative;
+  z-index: 50;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px;
-  background: rgba(0, 0, 0, 0.4);
-  border-bottom: 1px solid rgba(212, 168, 67, 0.2);
+  padding: clamp(10px, 2.5vh, 14px) clamp(12px, 3vw, 18px);
+  background: linear-gradient(180deg, rgba(10,8,6,0.94) 0%, rgba(10,8,6,0.7) 80%, transparent 100%);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(201,162,39,0.12);
 }
 
 .rank-header .back-btn {
@@ -23,48 +43,67 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(26,21,18,0.7);
   border-radius: 50%;
+  border: 1px solid rgba(201,162,39,0.15);
   cursor: pointer;
-  font-size: 20px;
+  font-size: 16px;
+  color: var(--ink-faint);
+  transition: all var(--transition-normal);
+}
+.rank-header .back-btn:hover {
+  background: rgba(26,21,18,0.9);
+  color: var(--gold-light);
+  border-color: rgba(201,162,39,0.3);
 }
 
 .rank-header .header-title {
-  font-size: 18px;
-  font-weight: bold;
-  color: var(--color-gold);
+  font-size: clamp(16px, 4vw, 22px);
+  font-weight: 900;
+  color: var(--paper-white);
+  font-family: var(--font-brush);
+  letter-spacing: 4px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.5);
 }
 
-/* 排行榜类型 */
+/* ============================================================
+ * 排行榜类型 Tab — 印章风格
+ * ============================================================ */
 .rank-types {
   display: flex;
-  background: rgba(0, 0, 0, 0.3);
+  justify-content: center;
+  gap: 10px;
+  padding: clamp(10px, 2vh, 14px) clamp(12px, 3vw, 18px);
+  background: rgba(10,8,6,0.6);
+  backdrop-filter: blur(8px);
 }
 
 .rank-type {
   flex: 1;
+  max-width: 100px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 12px;
+  padding: 10px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all var(--transition-normal);
   position: relative;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(201,162,39,0.1);
+  border-radius: var(--radius-md);
+  color: var(--ink-faint);
+}
+.rank-type:hover {
+  border-color: rgba(201,162,39,0.2);
+  color: var(--paper-warm);
 }
 
 .rank-type.active {
-  background: rgba(212, 168, 67, 0.1);
-}
-
-.rank-type.active::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 20%;
-  width: 60%;
-  height: 2px;
-  background: #D4A843;
+  background: linear-gradient(135deg, var(--gold-ancient), #a08018);
+  border-color: transparent;
+  color: var(--ink-black);
+  box-shadow: 0 0 20px rgba(201,162,39,0.3);
 }
 
 .type-icon {
@@ -72,22 +111,31 @@
 }
 
 .type-label {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.6);
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font-body);
+  letter-spacing: 1px;
 }
 
-.rank-type.active .type-label {
-  color: #D4A843;
-}
-
-/* Top 3 展示 */
+/* ============================================================
+ * Top 3 展示 — 品质奖牌
+ * ============================================================ */
 .top-three {
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  gap: 8px;
-  padding: 20px 16px;
-  background: linear-gradient(180deg, rgba(212, 168, 67, 0.08), transparent);
+  gap: 12px;
+  padding: 24px 16px;
+  background: linear-gradient(180deg, rgba(201,162,39,0.08) 0%, transparent 100%);
+}
+
+.rank-state {
+  width: 100%;
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--ink-faint);
+  font-size: 13px;
+  font-family: var(--font-serif);
 }
 
 .top-player {
@@ -101,6 +149,7 @@
 .top-player.rank-2 { order: 1; }
 .top-player.rank-3 { order: 3; }
 
+/* ── 奖牌图标 — 品质色 ── */
 .top-icon {
   font-size: 28px;
   margin-bottom: -8px;
@@ -113,33 +162,55 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(26,21,18,0.85);
+  backdrop-filter: blur(8px);
   border-radius: 50%;
   font-size: 28px;
   border: 3px solid;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
 }
 
-.rank-1 .top-avatar { border-color: #FFD700; box-shadow: 0 0 20px rgba(255, 215, 0, 0.4); }
-.rank-2 .top-avatar { border-color: #C0C0C0; }
-.rank-3 .top-avatar { border-color: #CD7F32; }
+/* 金牌 — 神品色 */
+.rank-1 .top-avatar {
+  border-color: var(--q-mythical);
+  box-shadow:
+    0 0 24px rgba(201,162,39,0.4),
+    0 4px 20px rgba(0,0,0,0.4);
+}
+
+/* 银牌 — 玄品色 */
+.rank-2 .top-avatar {
+  border-color: var(--q-epic);
+  box-shadow: 0 0 16px rgba(124,92,191,0.25);
+}
+
+/* 铜牌 — 上品色 */
+.rank-3 .top-avatar {
+  border-color: var(--q-rare);
+}
 
 .top-name {
   font-size: 13px;
-  font-weight: bold;
+  font-weight: 700;
   margin-top: 6px;
   max-width: 70px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  color: var(--paper-white);
+  font-family: var(--font-body);
 }
 
 .top-value {
   font-size: 11px;
-  color: #D4A843;
+  color: var(--gold-light);
   margin-top: 2px;
+  font-family: var(--font-brush);
 }
 
-/* 排行榜列表 */
+/* ============================================================
+ * 排行榜列表 — 书卷式
+ * ============================================================ */
 .rank-list {
   flex: 1;
   overflow-y: auto;
@@ -149,9 +220,10 @@
 .list-header {
   display: flex;
   padding: 10px 12px;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.4);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 11px;
+  color: var(--ink-faint);
+  border-bottom: 1px solid rgba(201,162,39,0.08);
+  font-family: var(--font-serif);
 }
 
 .list-header span:nth-child(1) { width: 50px; text-align: center; }
@@ -162,22 +234,34 @@
   display: flex;
   align-items: center;
   padding: 10px 12px;
-  background: rgba(255, 255, 255, 0.02);
-  border-radius: 8px;
+  background: rgba(26,21,18,0.8);
+  backdrop-filter: blur(8px);
+  border-radius: var(--radius-md);
   margin-bottom: 6px;
+  border: 1px solid rgba(201,162,39,0.08);
+  border-left: 3px solid var(--ink-faint);
+  transition: all var(--transition-normal);
+}
+.rank-item:hover {
+  background: rgba(26,21,18,0.9);
+  border-color: rgba(201,162,39,0.15);
 }
 
 .item-rank {
   width: 50px;
   text-align: center;
   font-size: 14px;
-  font-weight: bold;
+  font-weight: 900;
+  font-family: var(--font-brush);
+  color: var(--ink-faint);
 }
 
+/* ── 前三名奖牌 ── */
 .medal {
   font-size: 20px;
 }
 
+/* ── 玩家信息 ── */
 .item-player {
   flex: 1;
   display: flex;
@@ -191,44 +275,109 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.3);
+  background: rgba(16,12,18,0.7);
   border-radius: 50%;
   font-size: 18px;
+  border: 1px solid rgba(201,162,39,0.15);
 }
 
 .player-name {
   font-size: 14px;
-  font-weight: bold;
+  font-weight: 700;
+  color: var(--paper-white);
+  font-family: var(--font-body);
 }
 
 .player-level {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--ink-faint);
+  font-family: var(--font-serif);
 }
 
 .item-value {
   width: 80px;
   text-align: right;
   font-size: 14px;
-  font-weight: bold;
-  color: #D4A843;
+  font-weight: 900;
+  color: var(--gold-light);
+  font-family: var(--font-brush);
 }
 
-/* 当前玩家 */
+/* ============================================================
+ * 当前玩家 — 高亮卡片
+ * ============================================================ */
 .current-player {
   display: flex;
   align-items: center;
   padding: 12px;
-  background: rgba(212, 168, 67, 0.1);
-  border-radius: 10px;
+  background: rgba(194,58,58,0.12);
+  backdrop-filter: blur(10px);
+  border-radius: var(--radius-md);
   margin-top: 12px;
-  border: 1px solid rgba(212, 168, 67, 0.3);
+  border: 1px solid rgba(194,58,58,0.25);
+  border-left: 3px solid var(--cinnabar);
 }
 
 .current-player .item-rank {
-  color: #D4A843;
+  color: var(--cinnabar);
 }
 
 .current-player .item-value {
-  color: #4CAF50;
+  color: var(--jade-pale);
+}
+
+/* ============================================================
+ * 响应式适配
+ * ============================================================ */
+@media (max-width: 380px) {
+  .rank-header {
+    padding: 8px 10px;
+  }
+  .rank-types {
+    gap: 6px;
+    padding: 8px 10px;
+  }
+  .rank-type {
+    padding: 8px;
+    max-width: 80px;
+  }
+  .top-three {
+    gap: 8px;
+    padding: 16px 12px;
+  }
+  .top-avatar {
+    width: 48px;
+    height: 48px;
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 520px) and (orientation: landscape) {
+  .top-three {
+    padding: 12px 16px;
+  }
+  .top-avatar {
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+  }
+}
+
+@media (min-width: 768px) {
+  .rank-list {
+    padding: 0 24px 24px;
+  }
+  .rank-item,
+  .current-player {
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* 安全区域适配 */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .rank-list {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
 }

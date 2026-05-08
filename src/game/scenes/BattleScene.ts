@@ -4,12 +4,14 @@
  */
 import Phaser from 'phaser'
 import { getMartialConfig } from '../../config/martialConfig'
+import { WUXIA_UI_TEXT, getBattleResultCopy } from '../../config/wuxiaUiText'
 
 // 战斗单位数据
 interface BattleUnit {
   id: number
   instanceId?: string
   configId?: string  // 侠客配置ID（如 "hero_001"）
+  imagePath?: string
   heroId?: number    // 侠客数字ID
   name: string
   hp: number
@@ -33,6 +35,7 @@ interface BattleUnit {
   hpTrailEvent?: Phaser.Time.TimerEvent
   statusBadgeLayer?: Phaser.GameObjects.Container
   activeStatusEffects?: BattleStatusEffect[]
+  heroImage?: Phaser.GameObjects.Image  // 角色立绘图像引用
 }
 
 // 手牌数据
@@ -40,6 +43,7 @@ interface HandCard {
   id: number
   martialId: string  // 武功配置ID
   ownerHeroId?: string
+  imagePath?: string
   name: string
   cost: number
   desc: string
@@ -84,6 +88,13 @@ const HIT_STOP_MS = 70
 const HEAVY_HIT_STOP_MS = 95
 const MARTIAL_LABEL_SMALL_MS = 420
 const MARTIAL_LABEL_LARGE_MS = 700
+const BATTLE_LAYER_UNIT_BASE = 200
+const BATTLE_LAYER_HAND = 420
+const BATTLE_LAYER_ACTION = 440
+const BATTLE_LAYER_MESSAGE = 900
+const BATTLE_LAYER_EFFECT = 980
+const BATTLE_LAYER_CALLOUT = 1020
+const BATTLE_LAYER_OVERLAY = 1200
 
 interface DamageNumberOptions {
   sourceLabel?: string
@@ -167,6 +178,8 @@ interface BattleActionPlayback {
   actionType?: string
   martial_id?: string
   martialId?: string
+  martial_name?: string
+  martialName?: string
   target_id?: string
   targetId?: string
 }
@@ -179,6 +192,8 @@ interface BattleDamagePlayback {
   damage?: number
   martial_id?: string
   martialId?: string
+  martial_name?: string
+  martialName?: string
   is_crit?: boolean
   isCrit?: boolean
 }
@@ -208,10 +223,14 @@ export class BattleScene extends Phaser.Scene {
   private timerEvent?: Phaser.Time.TimerEvent  // 定时器引用
   private isPlayerTurn: boolean = true
   private battleEnded: boolean = false
+  private playerCurrentNeili: number = 5
+  private playerMaxNeili: number = 10
+  private enemyCurrentNeili: number = 5
+  private enemyMaxNeili: number = 10
   private selectedCardIndex: number = -1
   private selectedTargetIndex: number = -1
   private selectedTargetSide: 'ally' | 'enemy' = 'enemy'
-  private battleType: 'pve' | 'pvp' = 'pve'  // 战斗类型：PVE 或 PVP
+  private battleType: 'pve' | 'pvp' | 'coop' = 'pve'  // 战斗类型：PVE / PVP / Coop
 
   // 操作状态（PVP 模式）
   private playerSubmitted: boolean = false  // 玩家是否已提交操作
@@ -222,7 +241,12 @@ export class BattleScene extends Phaser.Scene {
   // UI 元素
   private roundText!: Phaser.GameObjects.Text
   private timerText!: Phaser.GameObjects.Text
+  private neiliText!: Phaser.GameObjects.Text
+  private enemyNeiliText!: Phaser.GameObjects.Text
   private timerBar!: Phaser.GameObjects.Graphics  // 倒计时进度条
+  private playerNeiliBar!: Phaser.GameObjects.Graphics
+  private enemyNeiliBar!: Phaser.GameObjects.Graphics
+  private topHudLayer?: Phaser.GameObjects.Container
   private handContainer!: Phaser.GameObjects.Container
   private cardContainers: Phaser.GameObjects.Container[] = []  // 存储手牌容器
   private actionButtons: Phaser.GameObjects.Container[] = []
@@ -233,12 +257,297 @@ export class BattleScene extends Phaser.Scene {
   // 操作状态指示器（PVP 模式）
   private playerStatusIcon?: Phaser.GameObjects.Text  // 玩家状态图标
   private enemyStatusIcon?: Phaser.GameObjects.Text   // 敌方状态图标
+  private unitRadius: number = 42
+  private unitInnerRadius: number = 36
+  private unitPortraitSize: number = 60
+  private unitNameOffsetY: number = 52
+  private unitHpTextOffsetY: number = -64
+  private unitStatusOffsetX: number = 28
+  private unitStatusOffsetY: number = -30
+  private unitNameFontSize: string = '12px'
+  private unitHpFontSize: string = '10px'
+  private unitCharFontSize: string = '24px'
+  private unitHpBarWidth: number = HP_BAR_WIDTH
+  private unitHpBarHeight: number = HP_BAR_HEIGHT
+  private unitHpBarX: number = HP_BAR_X
+  private unitHpBarY: number = HP_BAR_Y
+  private fieldDividerY: number = 0
+  private handLayoutY: number = 0
+  private actionDockY: number = 0
+  private unitCardWidth: number = 82
+  private unitCardHeight: number = 132
+  private unitPortraitHeight: number = 92
+  private unitStatusRowY: number = 0
+  private handCardWidth: number = 84
+  private handCardHeight: number = 118
+  private handCardGap: number = 14
+  private handCardHoverLift: number = 16
+  private actionButtonWidth: number = 106
+  private actionButtonHeight: number = 44
+  private actionButtonGap: number = 12
+  private battleBackdrop?: Phaser.GameObjects.Graphics
+  private battleVsText?: Phaser.GameObjects.Text
 
   // 回调
   private onBattleEnd?: (result: 'win' | 'lose' | 'draw') => void
   private onTurnSubmit?: (actions: any[]) => void
   // 需要预加载的侠客ID列表（从 init 数据中提取）
   private heroIdsToLoad: string[] = []
+  private heroPortraitAssets: Array<{ key: string; url: string }> = []
+  private martialPortraitAssets: Array<{ key: string; url: string }> = []
+
+  private toHeroTextureMeta(
+    configId: string | number | undefined,
+    heroId: number | undefined,
+    imagePath?: string,
+  ): { key: string; url: string } | null {
+    if (imagePath) {
+      const normalizedPath = imagePath.startsWith('/images/') ? imagePath : `/images/${imagePath.replace(/^\/+/, '')}`
+      const normalizedKey = imagePath.replace(/^\/+/, '').replace(/[/.]/g, '_')
+      return {
+        key: `hero_asset_${normalizedKey}`,
+        url: normalizedPath,
+      }
+    }
+
+    if (configId !== undefined && configId !== null) {
+      if (typeof configId === 'string' && configId.startsWith('hero_')) {
+        return {
+          key: configId,
+          url: `/images/heroes/${configId}.png`,
+        }
+      }
+
+      const num = typeof configId === 'string' ? parseInt(configId, 10) : configId
+      if (!Number.isNaN(num) && num > 0) {
+        const normalizedId = `hero_${String(num).padStart(3, '0')}`
+        return {
+          key: normalizedId,
+          url: `/images/heroes/${normalizedId}.png`,
+        }
+      }
+    }
+
+    if (heroId !== undefined && heroId !== null && heroId > 0) {
+      const normalizedId = `hero_${String(heroId).padStart(3, '0')}`
+      return {
+        key: normalizedId,
+        url: `/images/heroes/${normalizedId}.png`,
+      }
+    }
+
+    return null
+  }
+
+  private toMartialTextureMeta(
+    martialId: string | undefined,
+    imagePath?: string,
+  ): { key: string; url: string } | null {
+    const normalizedImagePath = imagePath?.trim()
+    if (normalizedImagePath) {
+      const normalizedPath = normalizedImagePath.startsWith('/images/')
+        ? normalizedImagePath
+        : `/images/${normalizedImagePath.replace(/^\/+/, '')}`
+      const normalizedKey = normalizedImagePath.replace(/^\/+/, '').replace(/[/.]/g, '_')
+      return {
+        key: `martial_asset_${normalizedKey}`,
+        url: normalizedPath,
+      }
+    }
+
+    const config = martialId ? getMartialConfig(martialId) : undefined
+    if (config?.imagePath) {
+      const normalizedPath = config.imagePath.startsWith('/images/')
+        ? config.imagePath
+        : `/images/${config.imagePath.replace(/^\/+/, '')}`
+      const normalizedKey = config.imagePath.replace(/^\/+/, '').replace(/[/.]/g, '_')
+      return {
+        key: `martial_asset_${normalizedKey}`,
+        url: normalizedPath,
+      }
+    }
+
+    return null
+  }
+
+  private fitImageWithinBox(
+    image: Phaser.GameObjects.Image,
+    textureKey: string,
+    boxWidth: number,
+    boxHeight: number,
+    scaleBoost = 1,
+  ) {
+    const source = this.textures.get(textureKey)?.getSourceImage() as { width?: number; height?: number } | undefined
+    const sourceWidth = Number(source?.width || 0)
+    const sourceHeight = Number(source?.height || 0)
+
+    if (!sourceWidth || !sourceHeight) {
+      image.setDisplaySize(boxWidth, boxHeight)
+      return
+    }
+
+    const scale = Math.min(boxWidth / sourceWidth, boxHeight / sourceHeight) * scaleBoost
+    image.setDisplaySize(sourceWidth * scale, sourceHeight * scale)
+  }
+
+  private fitImageCoverWithinBox(
+    image: Phaser.GameObjects.Image,
+    textureKey: string,
+    boxWidth: number,
+    boxHeight: number,
+    scaleBoost = 1,
+  ) {
+    const source = this.textures.get(textureKey)?.getSourceImage() as { width?: number; height?: number } | undefined
+    const sourceWidth = Number(source?.width || 0)
+    const sourceHeight = Number(source?.height || 0)
+
+    if (!sourceWidth || !sourceHeight) {
+      image.setDisplaySize(boxWidth, boxHeight)
+      return
+    }
+
+    const scale = Math.max(boxWidth / sourceWidth, boxHeight / sourceHeight) * scaleBoost
+    image.setDisplaySize(sourceWidth * scale, sourceHeight * scale)
+  }
+
+  private getMartialCardGlyph(card: HandCard) {
+    if (card.name.includes('剑')) return '剑'
+    if (card.name.includes('刀')) return '刀'
+    if (card.name.includes('枪')) return '枪'
+    if (card.name.includes('掌')) return '掌'
+    if (card.name.includes('拳')) return '拳'
+    if (card.name.includes('针')) return '针'
+    if (card.name.includes('毒')) return '毒'
+    if (card.name.includes('功')) return '功'
+    if (card.type === 'defense') return '守'
+    if (card.type === 'support') return '辅'
+    return '攻'
+  }
+
+  private getMartialCardTypeLabel(card: HandCard) {
+    switch (card.type) {
+      case 'defense':
+        return '守式'
+      case 'support':
+        return '奇式'
+      default:
+        return '攻式'
+    }
+  }
+
+  private getMartialAccentText(card: HandCard) {
+    if (card.type === 'support') return '回气养势'
+    if (card.type === 'defense') return '守中藏锋'
+    if (card.name.includes('毒')) return '侵脉'
+    if (card.name.includes('剑')) return '剑意'
+    if (card.name.includes('掌')) return '掌劲'
+    return '出手'
+  }
+
+  private getUnitCampLabel(unit: BattleUnit) {
+    return unit.isPlayer ? '我方' : '敌阵'
+  }
+
+  private getUnitCampColor(unit: BattleUnit) {
+    return unit.isPlayer ? 0x5D8BFF : 0xD96A5E
+  }
+
+  private drawMartialCardArt(
+    cardContainer: Phaser.GameObjects.Container,
+    card: HandCard,
+    qualityColor: number,
+    qualityCss: string,
+    cardWidth: number,
+    cardHeight: number,
+  ) {
+    const artY = -cardHeight / 2 + 26
+    const artHeight = Math.round(cardHeight * 0.46)
+    const artWidth = cardWidth - 12
+    const glyph = this.getMartialCardGlyph(card)
+    const typeLabel = this.getMartialCardTypeLabel(card)
+    const martialTextureMeta = this.toMartialTextureMeta(card.martialId, card.imagePath)
+    const martialTextureKey = martialTextureMeta?.key
+    const artX = -cardWidth / 2 + 6
+
+    const artPanel = this.add.graphics()
+    artPanel.fillStyle(0x141b2a, 0.95)
+    artPanel.fillRoundedRect(artX, artY, artWidth, artHeight, 10)
+    artPanel.lineStyle(1, qualityColor, 0.24)
+    artPanel.strokeRoundedRect(artX, artY, artWidth, artHeight, 10)
+    cardContainer.add(artPanel)
+
+    if (martialTextureKey && this.textures.exists(martialTextureKey)) {
+      const martialImage = this.add.image(0, artY + artHeight / 2, martialTextureKey)
+      this.fitImageWithinBox(martialImage, martialTextureKey, artWidth, artHeight, 1)
+      cardContainer.add(martialImage)
+
+      const artShade = this.add.graphics()
+      artShade.fillStyle(qualityColor, 0.08)
+      artShade.fillRoundedRect(artX, artY, artWidth, 18, 10)
+      artShade.fillStyle(0x05070d, 0.18)
+      artShade.fillRoundedRect(artX, artY, artWidth, artHeight, 10)
+      artShade.fillStyle(0xffffff, 0.05)
+      artShade.fillRoundedRect(artX + 8, artY + 8, artWidth - 16, artHeight * 0.28, 12)
+      artShade.fillStyle(0x05070d, 0.42)
+      artShade.fillRoundedRect(artX, artY + artHeight - 34, artWidth, 34, 0)
+      artShade.lineStyle(1, qualityColor, 0.28)
+      artShade.strokeRoundedRect(artX + 1, artY + 1, artWidth - 2, artHeight - 2, 10)
+      cardContainer.add(artShade)
+    } else {
+      const motif = this.add.graphics()
+      motif.lineStyle(2, qualityColor, 0.24)
+      if (card.type === 'attack') {
+        motif.beginPath()
+        motif.moveTo(-cardWidth / 2 + 18, artY + artHeight - 14)
+        motif.lineTo(cardWidth / 2 - 18, artY + 18)
+        motif.strokePath()
+        motif.beginPath()
+        motif.moveTo(-cardWidth / 2 + 26, artY + artHeight - 2)
+        motif.lineTo(cardWidth / 2 - 10, artY + 30)
+        motif.strokePath()
+      } else if (card.type === 'defense') {
+        motif.strokeRoundedRect(-18, artY + 18, 36, artHeight - 34, 12)
+        motif.beginPath()
+        motif.moveTo(-16, artY + 30)
+        motif.lineTo(0, artY + 18)
+        motif.lineTo(16, artY + 30)
+        motif.strokePath()
+      } else {
+        motif.strokeCircle(0, artY + artHeight / 2, 22)
+        motif.strokeCircle(0, artY + artHeight / 2, 10)
+      }
+      cardContainer.add(motif)
+
+      const aura = this.add.graphics()
+      aura.fillStyle(qualityColor, 0.1)
+      aura.fillEllipse(0, artY + artHeight / 2 + 6, artWidth * 0.7, artHeight * 0.68)
+      cardContainer.add(aura)
+
+      const glyphText = this.add.text(0, artY + artHeight / 2 - 4, glyph, {
+        fontSize: `${Phaser.Math.Clamp(cardWidth * 0.42, 26, 36)}px`,
+        color: qualityCss,
+        fontStyle: 'bold',
+        fontFamily: 'KaiTi, STKaiti, PingFang SC, Microsoft YaHei, sans-serif',
+      }).setOrigin(0.5).setAlpha(0.9)
+      cardContainer.add(glyphText)
+    }
+
+    const typePill = this.add.graphics()
+    typePill.fillStyle(0x09101a, 0.94)
+    typePill.fillRoundedRect(-cardWidth / 2 + 12, artY + artHeight - 20, 38, 14, 7)
+    typePill.lineStyle(1, qualityColor, 0.32)
+    typePill.strokeRoundedRect(-cardWidth / 2 + 12, artY + artHeight - 20, 38, 14, 7)
+    cardContainer.add(typePill)
+
+    cardContainer.add(
+      this.add.text(-cardWidth / 2 + 31, artY + artHeight - 13, typeLabel, {
+        fontSize: `${Phaser.Math.Clamp(cardWidth * 0.1, 8, 9)}px`,
+        color: '#f0ddb1',
+        fontStyle: 'bold',
+        fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
+      }).setOrigin(0.5)
+    )
+  }
 
   constructor() {
     super({ key: 'BattleScene' })
@@ -246,16 +555,27 @@ export class BattleScene extends Phaser.Scene {
 
   /** 预加载资源 */
   preload() {
-    // 使用从 init 中提取的侠客ID，只加载阵容中的侠客图片
-    const heroIds = this.heroIdsToLoad.length > 0 
-      ? this.heroIdsToLoad 
-      : ['hero_001', 'hero_002', 'hero_003', 'hero_004', 'hero_005', 
-         'hero_006', 'hero_007', 'hero_008', 'hero_009', 'hero_011',
-         'hero_012', 'hero_013', 'hero_014', 'hero_015']  // 回退到默认测试数据
-    
-    heroIds.forEach(heroId => {
-      // 使用与 DeckPanel 相同的路径格式：/images/heroes/hero_xxx.png
-      this.load.image(heroId, `/images/heroes/${heroId}.png`)
+    const heroAssets = this.heroPortraitAssets.length > 0
+      ? this.heroPortraitAssets
+      : [
+          'hero_001', 'hero_002', 'hero_003', 'hero_004', 'hero_005',
+          'hero_006', 'hero_007', 'hero_008', 'hero_009', 'hero_011',
+          'hero_012', 'hero_013', 'hero_014', 'hero_015',
+        ].map((heroId) => ({
+          key: heroId,
+          url: `/images/heroes/${heroId}.png`,
+        }))
+
+    heroAssets.forEach(({ key, url }) => {
+      if (!this.textures.exists(key)) {
+        this.load.image(key, url)
+      }
+    })
+
+    this.martialPortraitAssets.forEach(({ key, url }) => {
+      if (!this.textures.exists(key)) {
+        this.load.image(key, url)
+      }
     })
     
     // 忽略图片加载错误，避免控制台报错
@@ -267,46 +587,42 @@ export class BattleScene extends Phaser.Scene {
   /** 从 playerUnits 和 enemyUnits 提取需要预加载的侠客ID */
   private extractHeroIds(): string[] {
     const heroIdSet = new Set<string>()
-    
-    // 辅助函数：将 configId 或 heroId 转换为图片文件名格式
-    // configId 可能是: "hero_001", "1", "001"
-    // heroId 是数字: 1, 2, 3
-    const toHeroImageId = (configId: string | number | undefined, heroId: number | undefined): string | null => {
-      if (configId !== undefined && configId !== null) {
-        // 如果已经是 hero_xxx 格式，直接返回
-        if (typeof configId === 'string' && configId.startsWith('hero_')) {
-          return configId
-        }
-        // 如果是纯数字字符串或数字，转换为 hero_xxx 格式
-        const num = typeof configId === 'string' ? parseInt(configId) : configId
-        if (!isNaN(num)) {
-          return `hero_${String(num).padStart(3, '0')}`
-        }
-      }
-      // 备用：使用 heroId（数字）
-      if (heroId !== undefined && heroId !== null) {
-        return `hero_${String(heroId).padStart(3, '0')}`
-      }
-      return null
-    }
-    
+    const heroAssets = new Map<string, string>()
+
     // 从玩家阵容提取
     this.playerUnits.forEach(unit => {
-      const imageId = toHeroImageId(unit.configId, unit.heroId)
-      if (imageId) {
-        heroIdSet.add(imageId)
+      const asset = this.toHeroTextureMeta(unit.configId, unit.heroId, unit.imagePath)
+      if (asset) {
+        heroIdSet.add(asset.key)
+        heroAssets.set(asset.key, asset.url)
       }
     })
     
     // 从敌方阵容提取
     this.enemyUnits.forEach(unit => {
-      const imageId = toHeroImageId(unit.configId, unit.heroId)
-      if (imageId) {
-        heroIdSet.add(imageId)
+      const asset = this.toHeroTextureMeta(unit.configId, unit.heroId, unit.imagePath)
+      if (asset) {
+        heroIdSet.add(asset.key)
+        heroAssets.set(asset.key, asset.url)
       }
     })
+
+    this.heroPortraitAssets = Array.from(heroAssets.entries()).map(([key, url]) => ({ key, url }))
     
     return Array.from(heroIdSet)
+  }
+
+  private extractMartialAssets() {
+    const martialAssets = new Map<string, string>()
+
+    this.handCards.forEach((card) => {
+      const asset = this.toMartialTextureMeta(card.martialId, card.imagePath)
+      if (asset) {
+        martialAssets.set(asset.key, asset.url)
+      }
+    })
+
+    this.martialPortraitAssets = Array.from(martialAssets.entries()).map(([key, url]) => ({ key, url }))
   }
 
   init(data: any) {
@@ -331,6 +647,10 @@ export class BattleScene extends Phaser.Scene {
 
     // 接收最大回合数参数（从后端获取）
     this.maxRounds = data?.maxRounds || 30
+    this.playerCurrentNeili = Number(data?.playerCurrentNeili ?? this.playerCurrentNeili)
+    this.playerMaxNeili = Number(data?.playerMaxNeili ?? this.playerMaxNeili)
+    this.enemyCurrentNeili = Number(data?.enemyCurrentNeili ?? this.enemyCurrentNeili)
+    this.enemyMaxNeili = Number(data?.enemyMaxNeili ?? this.enemyMaxNeili)
 
     if (data?.onBattleEnd) this.onBattleEnd = data.onBattleEnd
     if (data?.onTurnSubmit) this.onTurnSubmit = data.onTurnSubmit
@@ -381,15 +701,40 @@ export class BattleScene extends Phaser.Scene {
 
     // 提取需要预加载的侠客ID（从 playerUnits 和 enemyUnits 中提取 configId）
     this.heroIdsToLoad = this.extractHeroIds()
+    this.extractMartialAssets()
   }
 
   create() {
     const { width, height } = this.scale
 
+    this.roundText = this.add.text(-9999, -9999, '', {
+      fontSize: '1px',
+      color: '#ffffff',
+      fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
+    }).setVisible(false)
+    this.timerText = this.add.text(-9999, -9999, '', {
+      fontSize: '1px',
+      color: '#ffffff',
+      fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
+    }).setVisible(false)
+    this.neiliText = this.add.text(-9999, -9999, '', {
+      fontSize: '1px',
+      color: '#9fe9ff',
+      fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
+    }).setVisible(false)
+    this.enemyNeiliText = this.add.text(-9999, -9999, '', {
+      fontSize: '1px',
+      color: '#ffb38a',
+      fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
+    }).setVisible(false)
+    this.timerBar = this.add.graphics().setVisible(false)
+    this.playerNeiliBar = this.add.graphics().setVisible(false)
+    this.enemyNeiliBar = this.add.graphics().setVisible(false)
+
+    this.applyResponsiveLayout(width, height)
+
     // 绘制背景
     this.drawBackground(width, height)
-
-    // 绘制顶部信息栏
     this.drawTopBar(width)
 
     // 绘制战斗区域
@@ -401,8 +746,99 @@ export class BattleScene extends Phaser.Scene {
     // 绘制操作按钮
     this.drawActionButtons(width, height)
 
+    this.scale.on('resize', this.handleResize, this)
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off('resize', this.handleResize, this)
+    })
+
     // 启动回合计时器
     this.startTurnTimer()
+  }
+
+  private applyResponsiveLayout(width: number, height: number) {
+    const shortSide = Math.min(width, height)
+    const isShortScreen = height < 760
+    const visibleHandCount = Phaser.Math.Clamp(this.handCards.length || 6, 3, 6)
+    this.unitRadius = Phaser.Math.Clamp(shortSide * 0.058, 34, 48)
+    this.unitInnerRadius = Math.round(this.unitRadius * 0.86)
+    this.unitCardWidth = Math.round(Phaser.Math.Clamp(shortSide * 0.19, 78, 98))
+    this.unitCardHeight = Math.round(this.unitCardWidth * 1.65)
+    this.unitPortraitSize = Math.round(this.unitCardWidth - 14)
+    this.unitPortraitHeight = Math.round(this.unitCardHeight - 34)
+    this.unitNameOffsetY = Math.round(this.unitCardHeight * 0.33)
+    this.unitHpTextOffsetY = Math.round(this.unitCardHeight * 0.18)
+    this.unitStatusOffsetX = 0
+    this.unitStatusOffsetY = Math.round(this.unitCardHeight / 2 + 14)
+    this.unitStatusRowY = Math.round(this.unitCardHeight / 2 + 14)
+    this.unitNameFontSize = `${Phaser.Math.Clamp(shortSide * 0.016, 11, 14)}px`
+    this.unitHpFontSize = `${Phaser.Math.Clamp(shortSide * 0.013, 9, 11)}px`
+    this.unitCharFontSize = `${Phaser.Math.Clamp(shortSide * 0.04, 20, 26)}px`
+    this.unitHpBarWidth = Math.round(this.unitCardWidth - 18)
+    this.unitHpBarHeight = Phaser.Math.Clamp(Math.round(this.unitRadius * 0.16), 5, 8)
+    this.unitHpBarX = -Math.round(this.unitHpBarWidth / 2)
+    this.unitHpBarY = Math.round(this.unitCardHeight * 0.26)
+    this.fieldDividerY = height * (isShortScreen ? 0.5 : 0.54)
+    this.handCardWidth = Math.round(
+      Phaser.Math.Clamp((width - 72) / (visibleHandCount + 0.7), 62, 92)
+    )
+    this.handCardHeight = Math.round(this.handCardWidth * 1.52)
+    this.handCardGap = Math.round(Phaser.Math.Clamp(this.handCardWidth * 0.1, 6, 12))
+    this.handCardHoverLift = Math.round(Phaser.Math.Clamp(this.handCardHeight * 0.12, 12, 18))
+    this.actionButtonGap = Math.round(Phaser.Math.Clamp(width * 0.024, 8, 12))
+    this.actionButtonWidth = Math.round(
+      Phaser.Math.Clamp((width - 32 - this.actionButtonGap * 2) / 3, 78, 112)
+    )
+    this.actionButtonHeight = Math.round(Phaser.Math.Clamp(height * 0.055, 38, 46))
+    const dockBottomMargin = Phaser.Math.Clamp(height * 0.02, 16, 22)
+    this.actionDockY = height - dockBottomMargin - this.actionButtonHeight / 2
+    const trayEstimatedHeight = this.handCardHeight + Phaser.Math.Clamp(height * 0.05, 36, 46)
+    this.handLayoutY = this.actionDockY - this.actionButtonHeight / 2 - 14 - trayEstimatedHeight / 2
+  }
+
+  private handleResize(gameSize: Phaser.Structs.Size) {
+    this.rebuildResponsiveLayout(gameSize.width, gameSize.height)
+  }
+
+  private rebuildResponsiveLayout(width: number, height: number) {
+    this.applyResponsiveLayout(width, height)
+
+    this.hudMessageTimer?.remove(false)
+    this.hudMessageTimer = undefined
+    this.hudMessage?.destroy()
+    this.hudMessage = undefined
+
+    this.battleBackdrop?.destroy()
+    this.battleBackdrop = undefined
+    this.battleVsText?.destroy()
+    this.battleVsText = undefined
+
+    this.handContainer?.destroy(true)
+    this.cardContainers = []
+
+    this.actionButtons.forEach((button) => button.destroy())
+    this.actionButtons = []
+
+    ;[...this.playerUnits, ...this.enemyUnits].forEach((unit) => {
+      unit.sprite?.destroy()
+      unit.sprite = undefined
+      unit.hpBar = undefined
+      unit.hpTrailBar = undefined
+      unit.hpText = undefined
+      unit.nameText = undefined
+      unit.statusBadgeLayer = undefined
+      unit.originX = undefined
+      unit.originY = undefined
+    })
+
+    this.drawBackground(width, height)
+    this.drawTopBar(width)
+    this.drawBattleArea(width, height)
+    this.drawHandCards(width, height)
+    this.drawActionButtons(width, height)
+
+    if (this.selectedCardIndex >= 0 && this.cardContainers[this.selectedCardIndex]) {
+      this.cardContainers[this.selectedCardIndex].setY(-this.handCardHoverLift)
+    }
   }
 
   /** 加载测试战斗数据 */
@@ -431,6 +867,7 @@ export class BattleScene extends Phaser.Scene {
   /** 绘制背景 */
   private drawBackground(width: number, height: number) {
     const bg = this.add.graphics()
+    this.battleBackdrop = bg
 
     // 渐变背景
     bg.fillGradientStyle(0x0a0a1a, 0x0a0a1a, 0x151835, 0x1a1a2e, 1)
@@ -438,18 +875,26 @@ export class BattleScene extends Phaser.Scene {
 
     // 中央光晕
     bg.fillStyle(0x645090, 0.08)
-    bg.fillCircle(width / 2, height * 0.35, 200)
+    bg.fillCircle(width / 2, height * 0.46, Math.min(width, height) * 0.22)
 
     // 地面线
     bg.lineStyle(1, 0xD4A843, 0.15)
     bg.beginPath()
-    bg.moveTo(0, height * 0.55)
-    bg.lineTo(width, height * 0.55)
+    bg.moveTo(0, this.fieldDividerY)
+    bg.lineTo(width, this.fieldDividerY)
     bg.strokePath()
   }
 
   /** 绘制顶部信息栏 */
   private drawTopBar(width: number) {
+    this.topHudLayer?.destroy(true)
+    this.playerStatusIcon?.destroy()
+    this.playerStatusIcon = undefined
+    this.enemyStatusIcon?.destroy()
+    this.enemyStatusIcon = undefined
+
+    const layer = this.add.container(0, 0).setDepth(BATTLE_LAYER_MESSAGE - 40)
+    this.topHudLayer = layer
     const barHeight = 58
     const bar = this.add.graphics()
     bar.fillStyle(0x050613, 0.8)
@@ -461,6 +906,7 @@ export class BattleScene extends Phaser.Scene {
     bar.moveTo(0, barHeight)
     bar.lineTo(width, barHeight)
     bar.strokePath()
+    layer.add(bar)
 
     // 回合信息
     this.roundText = this.add.text(width / 2, 10, `第 ${this.currentRound}/${this.maxRounds} 回合`, {
@@ -469,6 +915,7 @@ export class BattleScene extends Phaser.Scene {
       fontStyle: 'bold',
       fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
     }).setOrigin(0.5, 0)
+    layer.add(this.roundText)
 
     // 倒计时文字
     this.timerText = this.add.text(width / 2, 29, `⏱ ${this.turnTimer}s`, {
@@ -477,25 +924,27 @@ export class BattleScene extends Phaser.Scene {
       fontStyle: 'bold',
       fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
     }).setOrigin(0.5, 0)
+    layer.add(this.timerText)
 
     // 倒计时进度条
     this.timerBar = this.add.graphics()
+    layer.add(this.timerBar)
     this.updateTimerBar(width)
 
     // 我方/敌方标识
-    this.add.text(16, 10, '我方', {
+    layer.add(this.add.text(16, 10, '我方', {
       fontSize: '12px',
       color: '#4CAF50',
       fontStyle: 'bold',
       fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
-    })
+    }))
 
-    this.add.text(width - 16, 10, '对手', {
+    layer.add(this.add.text(width - 16, 10, '对手', {
       fontSize: '12px',
       color: '#ff6464',
       fontStyle: 'bold',
       fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
-    }).setOrigin(1, 0)
+    }).setOrigin(1, 0))
 
     // PVP 模式操作状态指示器（初始隐藏）
     if (this.battleType === 'pvp') {
@@ -527,25 +976,25 @@ export class BattleScene extends Phaser.Scene {
 
     // 玩家状态
     if (this.playerTimedOut) {
-      this.playerStatusIcon.setText('已超时')
+      this.playerStatusIcon.setText('时限已尽')
       this.playerStatusIcon.setColor('#FF5722')  // 红色
     } else if (this.playerSubmitted) {
-      this.playerStatusIcon.setText('已提交')
+      this.playerStatusIcon.setText('已落子')
       this.playerStatusIcon.setColor('#4CAF50')  // 绿色
     } else {
-      this.playerStatusIcon.setText('思考中')
+      this.playerStatusIcon.setText('思索中')
       this.playerStatusIcon.setColor('#FFA000')  // 黄色
     }
 
     // 敌方状态
     if (this.enemyTimedOut) {
-      this.enemyStatusIcon.setText('已超时')
+      this.enemyStatusIcon.setText('时限已尽')
       this.enemyStatusIcon.setColor('#FF5722')  // 红色
     } else if (this.enemySubmitted) {
-      this.enemyStatusIcon.setText('已提交')
+      this.enemyStatusIcon.setText('已落子')
       this.enemyStatusIcon.setColor('#4CAF50')  // 绿色
     } else {
-      this.enemyStatusIcon.setText('思考中')
+      this.enemyStatusIcon.setText('思索中')
       this.enemyStatusIcon.setColor('#FFA000')  // 黄色
     }
 
@@ -604,6 +1053,14 @@ export class BattleScene extends Phaser.Scene {
     this.updateStatusIndicators()
   }
 
+  public triggerAutoBattle() {
+    this.onAutoBattle()
+  }
+
+  public triggerSkipTurn() {
+    this.onSkipTurn()
+  }
+
   /** 更新倒计时进度条 */
   private updateTimerBar(width: number) {
     if (!this.timerBar) return
@@ -652,75 +1109,311 @@ export class BattleScene extends Phaser.Scene {
     this.timerText.setColor(color)
   }
 
+  private getCardNeiliRecover(card?: HandCard) {
+    if (!card?.martialId) return 0
+
+    const config = getMartialConfig(card.martialId)
+    const recover = Number(config?.neiliRecover ?? (config as any)?.neili_recover ?? 0)
+    return Number.isFinite(recover) && recover > 0 ? recover : 0
+  }
+
+  private getSelectedCardNeiliPreview() {
+    if (this.selectedCardIndex < 0 || this.selectedCardIndex >= this.handCards.length) {
+      return null
+    }
+
+    const card = this.handCards[this.selectedCardIndex]
+    if (!card) return null
+
+    const before = this.playerCurrentNeili
+    const recover = this.getCardNeiliRecover(card)
+    const after = Phaser.Math.Clamp(before - card.cost + recover, 0, this.playerMaxNeili)
+    return {
+      before,
+      after,
+      cost: card.cost,
+      recover,
+    }
+  }
+
+  private drawNeiliGauge(
+    graphics: Phaser.GameObjects.Graphics,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    current: number,
+    max: number,
+    fillColor: number,
+    preview?: { before: number; after: number; recover: number },
+  ) {
+    graphics.clear()
+
+    const safeMax = Math.max(1, Math.min(max || 0, 12))
+    const gap = 3
+    const innerPadding = 5
+    const slotWidth = (width - innerPadding * 2 - gap * (safeMax - 1)) / safeMax
+    const slotHeight = height - innerPadding * 2
+
+    graphics.fillStyle(0x0a1020, 0.95)
+    graphics.fillRoundedRect(x, y, width, height, 12)
+    graphics.lineStyle(1.2, fillColor, 0.3)
+    graphics.strokeRoundedRect(x, y, width, height, 12)
+
+    for (let i = 0; i < safeMax; i++) {
+      const slotX = x + innerPadding + i * (slotWidth + gap)
+      const slotY = y + innerPadding
+      graphics.fillStyle(0x172033, 0.9)
+      graphics.fillRoundedRect(slotX, slotY, slotWidth, slotHeight, 4)
+
+      if (i < current) {
+        graphics.fillStyle(fillColor, 0.95)
+        graphics.fillRoundedRect(slotX, slotY, slotWidth, slotHeight, 4)
+        graphics.fillStyle(0xffffff, 0.08)
+        graphics.fillRoundedRect(slotX, slotY, slotWidth, Math.max(3, slotHeight * 0.38), 4)
+      }
+    }
+
+    if (preview && preview.after !== preview.before) {
+      const start = Math.min(preview.before, preview.after)
+      const end = Math.max(preview.before, preview.after)
+      const isRecover = preview.after > preview.before
+
+      for (let i = start; i < end; i++) {
+        if (i >= safeMax) break
+        const slotX = x + innerPadding + i * (slotWidth + gap)
+        const slotY = y + innerPadding
+        const color = isRecover ? 0x79e28f : 0xf0b75f
+        const alpha = isRecover ? 0.68 : 0.4
+
+        graphics.fillStyle(color, alpha)
+        graphics.fillRoundedRect(slotX, slotY, slotWidth, slotHeight, 4)
+        graphics.lineStyle(1, isRecover ? 0xdff9e6 : 0xf8e6b5, 0.78)
+        graphics.strokeRoundedRect(slotX, slotY, slotWidth, slotHeight, 4)
+      }
+    }
+  }
+
+  private updateNeiliText() {
+    if (!this.neiliText || !this.enemyNeiliText || !this.playerNeiliBar || !this.enemyNeiliBar) return
+
+    const width = this.scale.width
+    const gaugeWidth = Math.round(Phaser.Math.Clamp(width * 0.24, 86, 120))
+    const gaugeHeight = 16
+    const gaugeGap = Math.round(Phaser.Math.Clamp(width * 0.08, 20, 34))
+    const totalWidth = gaugeWidth * 2 + gaugeGap
+    const startX = Math.max(14, Math.round((width - totalWidth) / 2))
+    const playerGaugeX = startX
+    const enemyGaugeX = width - startX - gaugeWidth
+    const gaugeY = 30
+    const preview = this.getSelectedCardNeiliPreview()
+
+    this.neiliText
+      .setPosition(playerGaugeX, 12)
+      .setText(
+        preview
+          ? `我方内劲 ${preview.before}/${this.playerMaxNeili} → ${preview.after}/${this.playerMaxNeili}`
+          : `我方内劲 ${this.playerCurrentNeili}/${this.playerMaxNeili}`
+      )
+
+    this.enemyNeiliText
+      .setPosition(enemyGaugeX + gaugeWidth, 12)
+      .setText(`对手内劲 ${this.enemyCurrentNeili}/${this.enemyMaxNeili}`)
+
+    this.drawNeiliGauge(
+      this.playerNeiliBar,
+      playerGaugeX,
+      gaugeY,
+      gaugeWidth,
+      gaugeHeight,
+      this.playerCurrentNeili,
+      this.playerMaxNeili,
+      0x61d5ff,
+      preview ?? undefined,
+    )
+
+    this.drawNeiliGauge(
+      this.enemyNeiliBar,
+      enemyGaugeX,
+      gaugeY,
+      gaugeWidth,
+      gaugeHeight,
+      this.enemyCurrentNeili,
+      this.enemyMaxNeili,
+      0xd98e5a,
+    )
+  }
+
+  private getFormationPositions(width: number, baseY: number, count: number, _isPlayer: boolean) {
+    if (count <= 0) return []
+    if (count === 1) return [{ x: width / 2, y: baseY }]
+
+    const fieldWidth = Math.min(width - 72, width * 0.72)
+    const spacing = Math.min(fieldWidth / Math.max(1, count - 1), this.unitCardWidth * 1.28)
+    const startX = width / 2 - spacing * (count - 1) / 2
+    const yOffsets = new Array(count).fill(0)
+
+    return Array.from({ length: count }, (_, index) => ({
+      x: startX + index * spacing,
+      y: baseY + (yOffsets[index] || 0),
+    }))
+  }
+
   /** 绘制战斗区域 */
   private drawBattleArea(width: number, height: number) {
-    const areaTop = 56
-    const areaHeight = height * 0.45
+    const topInset = Phaser.Math.Clamp(height * 0.085, 42, 86)
+    const enemyY = Phaser.Math.Clamp(
+      height * (height < 760 ? 0.22 : 0.24),
+      topInset + this.unitCardHeight / 2,
+      this.fieldDividerY - this.unitCardHeight * 0.9,
+    )
+    const playerY = Phaser.Math.Clamp(
+      height * (height < 760 ? 0.47 : 0.5),
+      enemyY + this.unitCardHeight * 1.18,
+      this.handLayoutY - this.unitCardHeight * 0.95,
+    )
 
-    // 敌方单位（上方）
-    const enemyStartX = width / 2 - (this.enemyUnits.length - 1) * 70
-    this.enemyUnits.forEach((unit, i) => {
-      const x = enemyStartX + i * 140
-      const y = areaTop + 60
-      this.createUnitSprite(unit, x, y)
+    this.getFormationPositions(width, enemyY, this.enemyUnits.length, false).forEach(({ x, y }, index) => {
+      this.createUnitSprite(this.enemyUnits[index], x, y)
     })
 
-    // 玩家单位（下方）
-    const playerStartX = width / 2 - (this.playerUnits.length - 1) * 70
-    this.playerUnits.forEach((unit, i) => {
-      const x = playerStartX + i * 140
-      const y = areaTop + areaHeight - 60
-      this.createUnitSprite(unit, x, y)
+    this.getFormationPositions(width, playerY, this.playerUnits.length, true).forEach(({ x, y }, index) => {
+      this.createUnitSprite(this.playerUnits[index], x, y)
     })
 
-    // VS 分隔
-    this.add.text(width / 2, areaTop + areaHeight / 2, 'VS', {
-      fontSize: '24px',
+    this.battleVsText = this.add.text(width / 2, (enemyY + playerY) / 2, 'VS', {
+      fontSize: `${Phaser.Math.Clamp(Math.min(width, height) * 0.036, 18, 28)}px`,
       color: '#D4A843',
       fontStyle: 'bold',
       fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
-    }).setOrigin(0.5).setAlpha(0.4)
+    }).setOrigin(0.5).setAlpha(0.28)
   }
 
   /** 创建战斗单位精灵 */
   private createUnitSprite(unit: BattleUnit, x: number, y: number) {
     const container = this.add.container(x, y)
+    container.setDepth(BATTLE_LAYER_UNIT_BASE + y)
     unit.originX = x
     unit.originY = y
     const qualityColor = QUALITY_COLORS[unit.quality] || QUALITY_COLORS.common
     const qualityCss = QUALITY_CSS[unit.quality] || QUALITY_CSS.common
 
-    // 背景圆
-    const bg = this.add.graphics()
-    bg.fillStyle(qualityColor, 0.2)
-    bg.fillCircle(0, 0, 42)
-    bg.lineStyle(2, qualityColor, 0.6)
-    bg.strokeCircle(0, 0, 42)
-    container.add(bg)
+    const cardX = -this.unitCardWidth / 2
+    const cardY = -this.unitCardHeight / 2
+    const cardRadius = 14
 
-    // 内圈
-    const inner = this.add.graphics()
-    inner.fillStyle(0x1a1a2e, 0.9)
-    inner.fillCircle(0, 0, 36)
-    container.add(inner)
+    const shadow = this.add.graphics()
+    shadow.fillStyle(0x000000, 0.26)
+    shadow.fillRoundedRect(cardX + 4, cardY + 6, this.unitCardWidth, this.unitCardHeight, cardRadius)
+    container.add(shadow)
+
+    const pedestal = this.add.graphics()
+    pedestal.fillStyle(this.getUnitCampColor(unit), 0.12)
+    pedestal.fillEllipse(0, cardY + this.unitCardHeight - 6, this.unitCardWidth * 0.92, 18)
+    container.add(pedestal)
+
+    const frame = this.add.graphics()
+    frame.fillStyle(0x0d1321, 0.96)
+    frame.fillRoundedRect(cardX, cardY, this.unitCardWidth, this.unitCardHeight, cardRadius)
+    frame.fillStyle(qualityColor, 0.15)
+    frame.fillRoundedRect(cardX + 2, cardY + 2, this.unitCardWidth - 4, 24, cardRadius - 4)
+    frame.lineStyle(2, qualityColor, 0.82)
+    frame.strokeRoundedRect(cardX, cardY, this.unitCardWidth, this.unitCardHeight, cardRadius)
+    container.add(frame)
+
+    const sideAccent = this.add.graphics()
+    sideAccent.fillStyle(qualityColor, 0.3)
+    sideAccent.fillRoundedRect(cardX + 4, cardY + 26, 5, this.unitCardHeight - 58, 4)
+    container.add(sideAccent)
+
+    const targetHint = this.add.graphics().setAlpha(0)
+    container.add(targetHint)
+    container.setData('targetHint', targetHint)
+
+    const castHint = this.add.graphics().setAlpha(0)
+    container.add(castHint)
+    container.setData('castHint', castHint)
+
+    const lockHint = this.add.graphics().setAlpha(0)
+    container.add(lockHint)
+    container.setData('lockHint', lockHint)
+
+    const campColor = this.getUnitCampColor(unit)
+    const campBadge = this.add.graphics()
+    campBadge.fillStyle(0x09111b, 0.96)
+    campBadge.fillRoundedRect(cardX + 8, cardY + 8, 30, 16, 8)
+    campBadge.lineStyle(1, campColor, 0.72)
+    campBadge.strokeRoundedRect(cardX + 8, cardY + 8, 30, 16, 8)
+    container.add(campBadge)
+
+    container.add(
+      this.add.text(cardX + 23, cardY + 16, this.getUnitCampLabel(unit), {
+        fontSize: '9px',
+        color: unit.isPlayer ? '#DCE7FF' : '#FFE0D9',
+        fontStyle: 'bold',
+        fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
+      }).setOrigin(0.5)
+    )
+
+    const qualityBadge = this.add.graphics()
+    qualityBadge.fillStyle(0x09111b, 0.9)
+    qualityBadge.fillRoundedRect(cardX + this.unitCardWidth - 28, cardY + 8, 20, 16, 8)
+    qualityBadge.lineStyle(1, qualityColor, 0.72)
+    qualityBadge.strokeRoundedRect(cardX + this.unitCardWidth - 28, cardY + 8, 20, 16, 8)
+    container.add(qualityBadge)
+
+    container.add(
+      this.add.text(cardX + this.unitCardWidth - 18, cardY + 16, unit.quality === 'legendary' ? '绝' : unit.quality === 'epic' ? '奇' : unit.quality === 'rare' ? '精' : '凡', {
+        fontSize: '9px',
+        color: qualityCss,
+        fontStyle: 'bold',
+        fontFamily: 'STKaiti, KaiTi, PingFang SC, Microsoft YaHei, sans-serif',
+      }).setOrigin(0.5)
+    )
 
     // 尝试加载侠客立绘图片
     let heroImage: Phaser.GameObjects.Image | null = null
-    if (unit.configId) {
-      const textureKey = unit.configId  // 直接使用 configId 作为 key（如 "hero_001"）
-      if (this.textures.exists(textureKey)) {
-        heroImage = this.add.image(0, 0, textureKey)
-        heroImage.setDisplaySize(60, 60)  // 设置图片大小
-        heroImage.setOrigin(0.5)
-        container.add(heroImage)
+    const textureMeta = this.toHeroTextureMeta(unit.configId, unit.heroId, unit.imagePath)
+    const textureKey = textureMeta?.key
+    if (textureKey && this.textures.exists(textureKey)) {
+      // 设置纹理为线性过滤模式，提升缩放后的清晰度
+      const texture = this.textures.get(textureKey)
+      if (texture) {
+        texture.setFilter(Phaser.Textures.FilterMode.LINEAR)
       }
+      heroImage = this.add.image(0, cardY + this.unitPortraitHeight / 2 + 6, textureKey)
+      this.fitImageWithinBox(heroImage, textureKey, this.unitCardWidth - 10, this.unitPortraitHeight - 4, 1)
+      heroImage.setOrigin(0.5, 0.5)
+      container.add(heroImage)
+
+      // ===== 角色动画系统 =====
+      // 1. 呼吸待机动画 - 轻微的 Y 轴浮动 + 透明度呼吸
+      this.tweens.add({
+        targets: heroImage,
+        y: heroImage.y - 3,
+        alpha: 0.92,
+        duration: 1500,
+        ease: 'Sine.easeInOut',
+        yoyo: true,
+        repeat: -1,
+      })
+
+      // 2. 保存动画引用到 unit 对象，供攻击/受击时使用
+      unit.heroImage = heroImage
     }
 
     // 如果没有侠客图片，显示角色首字
     if (!heroImage) {
+      const portraitFallback = this.add.graphics()
+      portraitFallback.fillStyle(0x162032, 1)
+      portraitFallback.fillRoundedRect(cardX + 4, cardY + 4, this.unitCardWidth - 8, this.unitPortraitHeight, cardRadius - 5)
+      portraitFallback.lineStyle(1, qualityColor, 0.35)
+      portraitFallback.strokeRoundedRect(cardX + 4, cardY + 4, this.unitCardWidth - 8, this.unitPortraitHeight, cardRadius - 5)
+      container.add(portraitFallback)
+
       const nameChar = unit.name.charAt(0)
-      const charText = this.add.text(0, -4, nameChar, {
-        fontSize: '24px',
+      const charText = this.add.text(0, cardY + this.unitPortraitHeight / 2, nameChar, {
+        fontSize: this.unitCharFontSize,
         color: qualityCss,
         fontStyle: 'bold',
         fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
@@ -728,18 +1421,33 @@ export class BattleScene extends Phaser.Scene {
       container.add(charText)
     }
 
-    // 名称
-    unit.nameText = this.add.text(0, 52, unit.name, {
-      fontSize: '12px',
+    const portraitShade = this.add.graphics()
+    portraitShade.fillGradientStyle(0x000000, 0x000000, 0x000000, 0x000000, 0)
+    portraitShade.fillStyle(0x04070d, 0.34)
+    portraitShade.fillRoundedRect(cardX + 4, cardY + this.unitPortraitHeight - 24, this.unitCardWidth - 8, 28, 0)
+    container.add(portraitShade)
+
+    const namePlate = this.add.graphics()
+    namePlate.fillStyle(0x0b111e, 0.96)
+    namePlate.fillRoundedRect(cardX + 4, cardY + this.unitCardHeight - 36, this.unitCardWidth - 8, 30, 10)
+    namePlate.lineStyle(1, qualityColor, 0.42)
+    namePlate.strokeRoundedRect(cardX + 4, cardY + this.unitCardHeight - 36, this.unitCardWidth - 8, 30, 10)
+    container.add(namePlate)
+
+    unit.nameText = this.add.text(0, cardY + this.unitCardHeight - 21, unit.name, {
+      fontSize: this.unitNameFontSize,
       color: '#ffffff',
+      fontStyle: 'bold',
       fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
+      wordWrap: { width: this.unitCardWidth - 18 },
+      align: 'center',
     }).setOrigin(0.5)
     container.add(unit.nameText)
 
     // 血条背景
     const hpBg = this.add.graphics()
     hpBg.fillStyle(0x333333, 0.8)
-    hpBg.fillRoundedRect(HP_BAR_X, HP_BAR_Y, HP_BAR_WIDTH, HP_BAR_HEIGHT, 3)
+    hpBg.fillRoundedRect(this.unitHpBarX, this.unitHpBarY, this.unitHpBarWidth, this.unitHpBarHeight, 3)
     container.add(hpBg)
 
     unit.hpTrailBar = this.add.graphics()
@@ -750,15 +1458,19 @@ export class BattleScene extends Phaser.Scene {
     container.add(unit.hpBar)
     this.updateHpBar(unit, true)
 
-    // 血量文字
-    unit.hpText = this.add.text(0, -64, `${unit.hp}/${unit.maxHp}`, {
-      fontSize: '10px',
+    const hpGlow = this.add.graphics()
+    hpGlow.fillStyle(qualityColor, 0.1)
+    hpGlow.fillRoundedRect(this.unitHpBarX - 4, this.unitHpBarY - 4, this.unitHpBarWidth + 8, this.unitHpBarHeight + 8, 8)
+    container.add(hpGlow)
+
+    unit.hpText = this.add.text(0, this.unitHpTextOffsetY, `${unit.hp}/${unit.maxHp}`, {
+      fontSize: this.unitHpFontSize,
       color: '#ffffff',
       fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
     }).setOrigin(0.5)
     container.add(unit.hpText)
 
-    unit.statusBadgeLayer = this.add.container(28, -30)
+    unit.statusBadgeLayer = this.add.container(this.unitStatusOffsetX, this.unitStatusOffsetY)
     container.add(unit.statusBadgeLayer)
     this.refreshStatusBadges(unit)
 
@@ -766,8 +1478,11 @@ export class BattleScene extends Phaser.Scene {
     this.updateUnitVisualState(unit)
 
     // 可点击（选择目标）
-    bg.setInteractive(new Phaser.Geom.Circle(0, 0, 42), Phaser.Geom.Circle.Contains)
-    bg.on('pointerdown', () => {
+    frame.setInteractive(
+      new Phaser.Geom.Rectangle(cardX, cardY, this.unitCardWidth, this.unitCardHeight),
+      Phaser.Geom.Rectangle.Contains,
+    )
+    frame.on('pointerdown', () => {
       if (!this.isPlayerTurn || this.selectedCardIndex < 0) return
 
       const selectedCard = this.handCards[this.selectedCardIndex]
@@ -783,7 +1498,7 @@ export class BattleScene extends Phaser.Scene {
         this.onSelectTarget(unit, targetIndex, targetSide)
       }
     })
-    bg.on('pointerover', () => {
+    frame.on('pointerover', () => {
       if (!this.isPlayerTurn || this.selectedCardIndex < 0) return
 
       const selectedCard = this.handCards[this.selectedCardIndex]
@@ -801,7 +1516,7 @@ export class BattleScene extends Phaser.Scene {
         })
       }
     })
-    bg.on('pointerout', () => {
+    frame.on('pointerout', () => {
       this.tweens.add({
         targets: container,
         scaleX: 1,
@@ -811,11 +1526,159 @@ export class BattleScene extends Phaser.Scene {
     })
   }
 
+  private getFloatingSafeTop() {
+    return Phaser.Math.Clamp(this.scale.height * 0.26, 188, 236)
+  }
+
+  private refreshTargetHighlights() {
+    const hasActiveSelection = this.isPlayerTurn && !this.battleEnded && this.selectedCardIndex >= 0
+    const highlightSide = this.selectedTargetSide
+
+    ;[...this.playerUnits, ...this.enemyUnits].forEach((unit) => {
+      const hint = unit.sprite?.getData('targetHint') as Phaser.GameObjects.Graphics | undefined
+      if (!hint) return
+
+      this.tweens.killTweensOf(hint)
+      hint.clear()
+      hint.setAlpha(0)
+
+      if (!hasActiveSelection || unit.hp <= 0) return
+
+      const isSelectable =
+        (highlightSide === 'enemy' && !unit.isPlayer) ||
+        (highlightSide === 'ally' && unit.isPlayer)
+      if (!isSelectable) return
+
+      const qualityColor = QUALITY_COLORS[unit.quality] || QUALITY_COLORS.common
+      const cardX = -this.unitCardWidth / 2
+      const cardY = -this.unitCardHeight / 2
+      const isSelectedTarget =
+        this.selectedTargetIndex >= 0 &&
+        this.selectedTargetSide === highlightSide &&
+        ((highlightSide === 'enemy' ? this.enemyUnits[this.selectedTargetIndex] : this.playerUnits[this.selectedTargetIndex]) === unit)
+
+      hint.fillStyle(qualityColor, isSelectedTarget ? 0.14 : 0.08)
+      hint.fillRoundedRect(cardX - 5, cardY - 5, this.unitCardWidth + 10, this.unitCardHeight + 10, 18)
+      hint.lineStyle(isSelectedTarget ? 3 : 2, isSelectedTarget ? 0xf6e3b7 : qualityColor, isSelectedTarget ? 0.95 : 0.58)
+      hint.strokeRoundedRect(cardX - 5, cardY - 5, this.unitCardWidth + 10, this.unitCardHeight + 10, 18)
+      hint.setAlpha(isSelectedTarget ? 1 : 0.78)
+
+      if (!isSelectedTarget) {
+        this.tweens.add({
+          targets: hint,
+          alpha: 0.32,
+          duration: 480,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        })
+      }
+    })
+  }
+
+  private resolveCardOwnerUnit(card: HandCard) {
+    const ownerKey = String(card.ownerHeroId || '').trim()
+    if (ownerKey) {
+      const exactInstance = this.playerUnits.find((unit) => String(unit.instanceId || '').trim() === ownerKey)
+      if (exactInstance) return exactInstance
+
+      const exactId = this.playerUnits.find((unit) => String(unit.id) === ownerKey)
+      if (exactId) return exactId
+
+      const exactConfig = this.playerUnits.find((unit) => String(unit.configId || '').trim() === ownerKey)
+      if (exactConfig) return exactConfig
+
+      const fuzzyMatch = this.findUnitByBattleId(ownerKey)
+      if (fuzzyMatch?.isPlayer) return fuzzyMatch
+    }
+
+    return this.playerUnits.find(unit => unit.hp > 0) || this.playerUnits[0]
+  }
+
+  private playCastMarker(unit: BattleUnit, color: number) {
+    const marker = unit.sprite?.getData('castHint') as Phaser.GameObjects.Graphics | undefined
+    if (!marker) return
+
+    const cardX = -this.unitCardWidth / 2
+    const cardY = -this.unitCardHeight / 2
+    this.tweens.killTweensOf(marker)
+    marker.clear()
+    marker.lineStyle(2, 0xf6e3b7, 0.9)
+    marker.strokeRoundedRect(cardX - 3, cardY - 3, this.unitCardWidth + 6, this.unitCardHeight + 6, 16)
+    marker.fillStyle(color, 0.16)
+    marker.fillEllipse(0, cardY + this.unitCardHeight - 6, this.unitCardWidth * 0.96, 20)
+    marker.fillStyle(0xf6e3b7, 0.2)
+    marker.fillRoundedRect(cardX + 10, cardY + 8, this.unitCardWidth - 20, 12, 8)
+    marker.setAlpha(0)
+
+    this.tweens.add({
+      targets: marker,
+      alpha: 1,
+      duration: 90,
+      yoyo: true,
+      hold: 120,
+      ease: 'Sine.easeInOut',
+      onComplete: () => {
+        marker.clear()
+        marker.setAlpha(0)
+      },
+    })
+  }
+
+  private playLockMarker(unit: BattleUnit, color: number) {
+    const marker = unit.sprite?.getData('lockHint') as Phaser.GameObjects.Graphics | undefined
+    if (!marker) return
+
+    const cardX = -this.unitCardWidth / 2
+    const cardY = -this.unitCardHeight / 2
+    const corner = 14
+    this.tweens.killTweensOf(marker)
+    marker.clear()
+    marker.lineStyle(2.5, color, 0.95)
+
+    marker.beginPath()
+    marker.moveTo(cardX - 4, cardY + 14)
+    marker.lineTo(cardX - 4, cardY - 4)
+    marker.lineTo(cardX + 14, cardY - 4)
+    marker.moveTo(cardX + this.unitCardWidth - 14, cardY - 4)
+    marker.lineTo(cardX + this.unitCardWidth + 4, cardY - 4)
+    marker.lineTo(cardX + this.unitCardWidth + 4, cardY + 14)
+    marker.moveTo(cardX - 4, cardY + this.unitCardHeight - 14)
+    marker.lineTo(cardX - 4, cardY + this.unitCardHeight + 4)
+    marker.lineTo(cardX + 14, cardY + this.unitCardHeight + 4)
+    marker.moveTo(cardX + this.unitCardWidth - 14, cardY + this.unitCardHeight + 4)
+    marker.lineTo(cardX + this.unitCardWidth + 4, cardY + this.unitCardHeight + 4)
+    marker.lineTo(cardX + this.unitCardWidth + 4, cardY + this.unitCardHeight - 14)
+    marker.strokePath()
+
+    marker.lineStyle(1.5, 0xf6e3b7, 0.72)
+    marker.strokeCircle(0, 0, Math.min(this.unitCardWidth, this.unitCardHeight) * 0.18)
+    marker.setAlpha(0)
+
+    this.tweens.add({
+      targets: marker,
+      alpha: 1,
+      scaleX: 1.05,
+      scaleY: 1.05,
+      duration: 110,
+      yoyo: true,
+      hold: 140,
+      ease: 'Sine.easeInOut',
+      onComplete: () => {
+        marker.clear()
+        marker.setAlpha(0)
+        marker.setScale(1, 1)
+      },
+    })
+  }
+
   private resetUnitPosition(unit: BattleUnit) {
     if (!unit.sprite) return
 
     this.tweens.killTweensOf(unit.sprite)
     unit.sprite.setPosition(unit.originX ?? unit.sprite.x, unit.originY ?? unit.sprite.y)
+    unit.sprite.setScale(1, 1)
+    unit.sprite.setAngle(0)
   }
 
   private updateUnitVisualState(unit: BattleUnit) {
@@ -878,6 +1741,12 @@ export class BattleScene extends Phaser.Scene {
     playerUnits?: ServerBattleUnit[],
     enemyUnits?: ServerBattleUnit[],
     handCards?: HandCard[],
+    neiliState?: {
+      playerCurrentNeili?: number
+      playerMaxNeili?: number
+      enemyCurrentNeili?: number
+      enemyMaxNeili?: number
+    },
   ) {
     if (playerUnits?.length) {
       this.syncUnits(playerUnits)
@@ -893,9 +1762,27 @@ export class BattleScene extends Phaser.Scene {
     } else {
       this.updateHandCardStates()
     }
+
+    if (neiliState) {
+      this.syncNeiliState(neiliState)
+    }
   }
 
-  public waitForServerTurnResolution(message = '结算中...') {
+  public syncNeiliState(neiliState: {
+    playerCurrentNeili?: number
+    playerMaxNeili?: number
+    enemyCurrentNeili?: number
+    enemyMaxNeili?: number
+  }) {
+    this.playerCurrentNeili = Number(neiliState.playerCurrentNeili ?? this.playerCurrentNeili)
+    this.playerMaxNeili = Number(neiliState.playerMaxNeili ?? this.playerMaxNeili)
+    this.enemyCurrentNeili = Number(neiliState.enemyCurrentNeili ?? this.enemyCurrentNeili)
+    this.enemyMaxNeili = Number(neiliState.enemyMaxNeili ?? this.enemyMaxNeili)
+    this.updateNeiliText()
+    this.updateHandCardStates()
+  }
+
+  public waitForServerTurnResolution(message: string = WUXIA_UI_TEXT.battle.status.resolving) {
     if (this.battleEnded) return
 
     this.isPlayerTurn = false
@@ -931,29 +1818,29 @@ export class BattleScene extends Phaser.Scene {
   private drawHpBarGraphic(graphics: Phaser.GameObjects.Graphics, ratio: number) {
     graphics.clear()
 
-    const barWidth = HP_BAR_WIDTH * ratio
+    const barWidth = this.unitHpBarWidth * ratio
     const barColor = ratio > 0.5 ? 0x4CAF50 : ratio > 0.25 ? 0xFFA000 : 0xF44336
 
     graphics.fillStyle(barColor, 1)
-    graphics.fillRoundedRect(HP_BAR_X, HP_BAR_Y, barWidth, HP_BAR_HEIGHT, 3)
+    graphics.fillRoundedRect(this.unitHpBarX, this.unitHpBarY, barWidth, this.unitHpBarHeight, 3)
   }
 
   private drawHpTrailBar(unit: BattleUnit, ratio: number) {
     if (!unit.hpTrailBar) return
 
-    const targetWidth = HP_BAR_WIDTH * ratio
+    const targetWidth = this.unitHpBarWidth * ratio
     const currentWidth = unit.hpTrailBar.getData('width') ?? targetWidth
 
     this.tweens.killTweensOf(unit.hpTrailBar)
     unit.hpTrailBar.clear()
     unit.hpTrailBar.fillStyle(0xC94A3B, 0.72)
-    unit.hpTrailBar.fillRoundedRect(HP_BAR_X, HP_BAR_Y, currentWidth, HP_BAR_HEIGHT, 3)
+    unit.hpTrailBar.fillRoundedRect(this.unitHpBarX, this.unitHpBarY, currentWidth, this.unitHpBarHeight, 3)
     unit.hpTrailBar.setData('width', currentWidth)
 
     if (Math.abs(currentWidth - targetWidth) < 0.5) {
       unit.hpTrailBar.clear()
       unit.hpTrailBar.fillStyle(0xC94A3B, 0.72)
-      unit.hpTrailBar.fillRoundedRect(HP_BAR_X, HP_BAR_Y, targetWidth, HP_BAR_HEIGHT, 3)
+      unit.hpTrailBar.fillRoundedRect(this.unitHpBarX, this.unitHpBarY, targetWidth, this.unitHpBarHeight, 3)
       unit.hpTrailBar.setData('width', targetWidth)
       return
     }
@@ -967,7 +1854,7 @@ export class BattleScene extends Phaser.Scene {
         const value = tween.getValue() ?? targetWidth
         unit.hpTrailBar?.clear()
         unit.hpTrailBar?.fillStyle(0xC94A3B, 0.72)
-        unit.hpTrailBar?.fillRoundedRect(HP_BAR_X, HP_BAR_Y, value, HP_BAR_HEIGHT, 3)
+        unit.hpTrailBar?.fillRoundedRect(this.unitHpBarX, this.unitHpBarY, value, this.unitHpBarHeight, 3)
         unit.hpTrailBar?.setData('width', value)
       }
     })
@@ -1015,13 +1902,18 @@ export class BattleScene extends Phaser.Scene {
     this.selectedTargetIndex = -1
     this.selectedTargetSide = 'enemy'
     this.drawHandCards(this.scale.width, this.scale.height)
+    this.refreshTargetHighlights()
   }
 
   private isCardDisabled(card: HandCard): boolean {
     if (!card.ownerHeroId) return false
 
     const owner = this.findUnitByBattleId(card.ownerHeroId)
-    return !!owner && owner.hp <= 0
+    if (owner && owner.hp <= 0) {
+      return true
+    }
+
+    return card.cost > this.playerCurrentNeili
   }
 
   private updateHandCardStates() {
@@ -1030,7 +1922,13 @@ export class BattleScene extends Phaser.Scene {
       if (!cardContainer) return
 
       const disabled = this.isCardDisabled(card)
+      const selectionGlow = cardContainer.getData('selectionGlow') as Phaser.GameObjects.Graphics | undefined
+      const selectionSpark = cardContainer.getData('selectionSpark') as Phaser.GameObjects.Graphics | undefined
       cardContainer.setAlpha(disabled ? 0.35 : 1)
+      if (disabled) {
+        selectionGlow?.setAlpha(0)
+        selectionSpark?.setAlpha(0)
+      }
 
       cardContainer.list.forEach((child) => {
         const tintable = child as Phaser.GameObjects.GameObject & {
@@ -1053,17 +1951,17 @@ export class BattleScene extends Phaser.Scene {
 
   /** 绘制手牌区 */
   private drawHandCards(width: number, height: number) {
-    const handY = height * 0.76
-    const cardWidth = 84
-    const cardHeight = 118
-    const cardGap = 14
+    const handY = this.handLayoutY
+    const cardWidth = this.handCardWidth
+    const cardHeight = this.handCardHeight
+    const cardGap = this.handCardGap
     const totalWidth = this.handCards.length * (cardWidth + cardGap) - cardGap
     const startX = (width - totalWidth) / 2 + cardWidth / 2
 
-    this.handContainer = this.add.container(width / 2, handY)
+    this.handContainer = this.add.container(width / 2, handY).setDepth(BATTLE_LAYER_HAND)
 
-    const trayWidth = Math.min(width - 36, Math.max(totalWidth + 72, width * 0.72))
-    const trayHeight = 178
+    const trayWidth = Math.min(width - 24, Math.max(totalWidth + 44, width * 0.8))
+    const trayHeight = cardHeight + Phaser.Math.Clamp(height * 0.06, 42, 54)
     const trayBg = this.add.graphics()
     trayBg.fillStyle(0x0a0d20, 0.9)
     trayBg.fillRoundedRect(-trayWidth / 2, -trayHeight / 2, trayWidth, trayHeight, 24)
@@ -1074,8 +1972,8 @@ export class BattleScene extends Phaser.Scene {
     this.handContainer.add(trayBg)
 
     this.handContainer.add(
-      this.add.text(-trayWidth / 2 + 18, -trayHeight / 2 + 14, '战术手牌', {
-        fontSize: '12px',
+      this.add.text(-trayWidth / 2 + 18, -trayHeight / 2 + 14, WUXIA_UI_TEXT.battle.labels.hand, {
+        fontSize: `${Phaser.Math.Clamp(cardWidth * 0.16, 11, 13)}px`,
         color: '#D4A843',
         fontStyle: 'bold',
         fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
@@ -1084,24 +1982,17 @@ export class BattleScene extends Phaser.Scene {
 
     // 添加拖拽功能（当手牌超出屏幕时）
     if (totalWidth > width - 40) {
-      // 创建拖拽区域背景
-      const dragBg = this.add.graphics()
-      dragBg.fillStyle(0x000000, 0.001)
-      dragBg.fillRoundedRect(-trayWidth / 2 + 10, -cardHeight / 2 - 18, trayWidth - 20, cardHeight + 34, 18)
-      this.handContainer.add(dragBg)
-
-      // 设置容器可拖拽
-      this.handContainer.setInteractive(
-        new Phaser.Geom.Rectangle(-trayWidth / 2 + 10, -cardHeight / 2 - 18, trayWidth - 20, cardHeight + 34),
+      // 仅让托盘背景承接拖拽，避免整层透明命中区吞掉卡牌点击。
+      trayBg.setInteractive(
+        new Phaser.Geom.Rectangle(-trayWidth / 2, -trayHeight / 2, trayWidth, trayHeight),
         Phaser.Geom.Rectangle.Contains
       )
-      this.input.setDraggable(this.handContainer)
+      this.input.setDraggable(trayBg)
 
-      // 拖拽事件
-      this.handContainer.on('drag', (pointer: any, dragX: number, dragY: number) => {
-        // 只允许水平拖拽
-        const minX = width / 2 - totalWidth - 20
-        const maxX = width / 2 + 20
+      trayBg.on('drag', (_pointer: any, dragX: number) => {
+        // 只允许水平拖拽，并保持托盘始终覆盖住可见手牌区域。
+        const minX = width / 2 - totalWidth + trayWidth / 2 - 22
+        const maxX = width / 2 + totalWidth - trayWidth / 2 + 22
         const newX = Phaser.Math.Clamp(dragX, minX, maxX)
         this.handContainer.setX(newX)
       })
@@ -1111,26 +2002,60 @@ export class BattleScene extends Phaser.Scene {
       const cardContainer = this.add.container(startX - width / 2 + i * (cardWidth + cardGap), 0)
       const qualityColor = QUALITY_COLORS[card.quality] || QUALITY_COLORS.common
       const qualityCss = QUALITY_CSS[card.quality] || QUALITY_CSS.common
+      const ownerHero = card.ownerHeroId ? this.findUnitByBattleId(card.ownerHeroId) : undefined
+      const ownerName = ownerHero?.name || '江湖客'
+      const footerY = cardHeight / 2 - 18
+      const accentText = this.getMartialAccentText(card)
+
+      const cardGlow = this.add.graphics()
+      cardGlow.fillStyle(qualityColor, 0.14)
+      cardGlow.fillRoundedRect(-cardWidth / 2 - 4, -cardHeight / 2 - 4, cardWidth + 8, cardHeight + 8, 18)
+      cardContainer.add(cardGlow)
+
+      const selectionGlow = this.add.graphics()
+      selectionGlow.fillStyle(qualityColor, 0.18)
+      selectionGlow.fillRoundedRect(-cardWidth / 2 - 8, -cardHeight / 2 - 8, cardWidth + 16, cardHeight + 16, 20)
+      selectionGlow.lineStyle(2, 0xf6e3b7, 0.82)
+      selectionGlow.strokeRoundedRect(-cardWidth / 2 - 6, -cardHeight / 2 - 6, cardWidth + 12, cardHeight + 12, 18)
+      selectionGlow.setAlpha(0)
+      cardContainer.add(selectionGlow)
+      cardContainer.setData('selectionGlow', selectionGlow)
+
+      const selectionSpark = this.add.graphics()
+      selectionSpark.fillStyle(0xf8e6b2, 0.12)
+      selectionSpark.fillRoundedRect(-cardWidth / 2 + 4, -cardHeight / 2 + 4, cardWidth - 8, 18, 12)
+      selectionSpark.setAlpha(0)
+      cardContainer.add(selectionSpark)
+      cardContainer.setData('selectionSpark', selectionSpark)
 
       // 卡牌背景
       const cardBg = this.add.graphics()
       cardBg.fillStyle(0x11162d, 0.97)
-      cardBg.fillRoundedRect(-cardWidth / 2, -cardHeight / 2, cardWidth, cardHeight, 12)
-      cardBg.fillStyle(qualityColor, 0.12)
-      cardBg.fillRoundedRect(-cardWidth / 2 + 2, -cardHeight / 2 + 2, cardWidth - 4, 24, 10)
+      cardBg.fillRoundedRect(-cardWidth / 2, -cardHeight / 2, cardWidth, cardHeight, 14)
+      cardBg.fillStyle(qualityColor, 0.16)
+      cardBg.fillRoundedRect(-cardWidth / 2 + 2, -cardHeight / 2 + 2, cardWidth - 4, Math.round(cardHeight * 0.22), 12)
       cardBg.lineStyle(2, qualityColor, 0.8)
-      cardBg.strokeRoundedRect(-cardWidth / 2, -cardHeight / 2, cardWidth, cardHeight, 12)
+      cardBg.strokeRoundedRect(-cardWidth / 2, -cardHeight / 2, cardWidth, cardHeight, 14)
       cardContainer.add(cardBg)
+
+      const sideStripe = this.add.graphics()
+      sideStripe.fillStyle(qualityColor, 0.28)
+      sideStripe.fillRoundedRect(-cardWidth / 2 + 4, -cardHeight / 2 + 26, 5, cardHeight - 56, 4)
+      cardContainer.add(sideStripe)
+
+      this.drawMartialCardArt(cardContainer, card, qualityColor, qualityCss, cardWidth, cardHeight)
 
       // 费用
       const costBg = this.add.graphics()
-      costBg.fillStyle(0x2196F3, 1)
-      costBg.fillCircle(-cardWidth / 2 + 14, -cardHeight / 2 + 14, 10)
+      costBg.fillStyle(0x1f75d8, 1)
+      costBg.fillCircle(-cardWidth / 2 + 15, -cardHeight / 2 + 15, 10)
+      costBg.lineStyle(2, 0xe5f2ff, 0.75)
+      costBg.strokeCircle(-cardWidth / 2 + 15, -cardHeight / 2 + 15, 10)
       cardContainer.add(costBg)
 
       cardContainer.add(
-        this.add.text(-cardWidth / 2 + 14, -cardHeight / 2 + 14, String(card.cost), {
-          fontSize: '12px',
+        this.add.text(-cardWidth / 2 + 15, -cardHeight / 2 + 15, String(card.cost), {
+          fontSize: `${Phaser.Math.Clamp(cardWidth * 0.17, 11, 13)}px`,
           color: '#ffffff',
           fontStyle: 'bold',
           fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
@@ -1139,8 +2064,8 @@ export class BattleScene extends Phaser.Scene {
 
       // 卡名
       cardContainer.add(
-        this.add.text(0, -14, card.name, {
-          fontSize: '11px',
+        this.add.text(0, -cardHeight / 2 + 14, card.name, {
+          fontSize: `${Phaser.Math.Clamp(cardWidth * 0.15, 10, 12)}px`,
           color: qualityCss,
           fontStyle: 'bold',
           fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
@@ -1149,14 +2074,35 @@ export class BattleScene extends Phaser.Scene {
         }).setOrigin(0.5)
       )
 
-      // 描述
+      const accentPlate = this.add.graphics()
+      accentPlate.fillStyle(0x0b111d, 0.9)
+      accentPlate.fillRoundedRect(-cardWidth / 2 + 10, footerY - 42, cardWidth - 20, 18, 8)
+      accentPlate.lineStyle(1, qualityColor, 0.22)
+      accentPlate.strokeRoundedRect(-cardWidth / 2 + 10, footerY - 42, cardWidth - 20, 18, 8)
+      cardContainer.add(accentPlate)
+
       cardContainer.add(
-        this.add.text(0, 24, card.desc, {
-          fontSize: '8px',
-          color: '#aaaaaa',
+        this.add.text(0, footerY - 33, accentText, {
+          fontSize: `${Phaser.Math.Clamp(cardWidth * 0.1, 8, 9)}px`,
+          color: '#f0ddb1',
+          fontStyle: 'bold',
           fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
-          wordWrap: { width: cardWidth - 16 },
-          align: 'center',
+        }).setOrigin(0.5)
+      )
+
+      const footerBg = this.add.graphics()
+      footerBg.fillStyle(0x090d17, 0.96)
+      footerBg.fillRoundedRect(-cardWidth / 2 + 6, footerY - 12, cardWidth - 12, 24, 10)
+      footerBg.lineStyle(1, qualityColor, 0.3)
+      footerBg.strokeRoundedRect(-cardWidth / 2 + 6, footerY - 12, cardWidth - 12, 24, 10)
+      cardContainer.add(footerBg)
+
+      cardContainer.add(
+        this.add.text(0, footerY, ownerName, {
+          fontSize: `${Phaser.Math.Clamp(cardWidth * 0.12, 8, 10)}px`,
+          color: '#f0ddb1',
+          fontStyle: 'bold',
+          fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
         }).setOrigin(0.5)
       )
 
@@ -1168,7 +2114,7 @@ export class BattleScene extends Phaser.Scene {
 
       cardBg.on('pointerdown', () => {
         if (this.isCardDisabled(card)) {
-          this.showMessage('对应侠客已阵亡，无法使用该武功')
+          this.showMessage(card.cost > this.playerCurrentNeili ? '内力不足，无法施展此式' : WUXIA_UI_TEXT.battle.status.disabledCard)
           return
         }
         this.onSelectCard(i)
@@ -1176,9 +2122,13 @@ export class BattleScene extends Phaser.Scene {
 
       cardBg.on('pointerover', () => {
         if (this.isCardDisabled(card)) return
+        selectionGlow.setAlpha(0.7)
+        selectionSpark.setAlpha(0.82)
         this.tweens.add({
           targets: cardContainer,
-          y: -16,
+          y: -this.handCardHoverLift,
+          scaleX: 1.035,
+          scaleY: 1.035,
           duration: 100,
         })
       })
@@ -1186,9 +2136,13 @@ export class BattleScene extends Phaser.Scene {
       cardBg.on('pointerout', () => {
         if (this.isCardDisabled(card)) return
         if (this.selectedCardIndex !== i) {
+          selectionGlow.setAlpha(0)
+          selectionSpark.setAlpha(0)
           this.tweens.add({
             targets: cardContainer,
             y: 0,
+            scaleX: 1,
+            scaleY: 1,
             duration: 100,
           })
         }
@@ -1200,29 +2154,33 @@ export class BattleScene extends Phaser.Scene {
     })
 
     this.updateHandCardStates()
+    this.refreshTargetHighlights()
   }
 
   /** 绘制操作按钮 */
   private drawActionButtons(width: number, height: number) {
-    const btnY = height - 64
-    const btnWidth = 106
-    const btnHeight = 44
+    const btnY = this.actionDockY
+    const btnWidth = this.actionButtonWidth
+    const btnHeight = this.actionButtonHeight
     const buttons = [
-      { label: '确认出牌', color: 0xD4A843, action: () => this.onConfirmTurn() },
-      { label: this.battleType === 'pvp' ? '超时托管' : '自动战斗', color: 0x4169E1, action: () => this.onAutoBattle() },
-      { label: '跳过本回', color: 0x586174, action: () => this.onSkipTurn() },
+      { label: WUXIA_UI_TEXT.battle.labels.confirm, color: 0xD4A843, action: () => this.onConfirmTurn() },
+      { label: this.battleType === 'pvp' ? WUXIA_UI_TEXT.battle.labels.pvpAuto : WUXIA_UI_TEXT.battle.labels.autoBattle, color: 0x4169E1, action: () => this.onAutoBattle() },
+      { label: WUXIA_UI_TEXT.battle.labels.skip, color: 0x586174, action: () => this.onSkipTurn() },
     ]
 
-    const totalBtnWidth = buttons.length * (btnWidth + 12) - 12
+    const totalBtnWidth = buttons.length * (btnWidth + this.actionButtonGap) - this.actionButtonGap
     const startX = (width - totalBtnWidth) / 2
     const dock = this.add.graphics()
+    const dockHeight = btnHeight + 24
     dock.fillStyle(0x090c1d, 0.92)
-    dock.fillRoundedRect(startX - 18, btnY - 34, totalBtnWidth + 36, 68, 22)
+    dock.fillRoundedRect(startX - 14, btnY - dockHeight / 2, totalBtnWidth + 28, dockHeight, 22)
     dock.lineStyle(1.5, 0xD4A843, 0.14)
-    dock.strokeRoundedRect(startX - 18, btnY - 34, totalBtnWidth + 36, 68, 22)
+    dock.strokeRoundedRect(startX - 14, btnY - dockHeight / 2, totalBtnWidth + 28, dockHeight, 22)
+    dock.setDepth(BATTLE_LAYER_ACTION)
 
     buttons.forEach((btn, i) => {
-      const btnContainer = this.add.container(startX + i * (btnWidth + 12) + btnWidth / 2, btnY)
+      const btnContainer = this.add.container(startX + i * (btnWidth + this.actionButtonGap) + btnWidth / 2, btnY)
+      btnContainer.setDepth(BATTLE_LAYER_ACTION + 1)
 
       const btnBg = this.add.graphics()
       btnBg.fillStyle(btn.color, i === 0 ? 0.92 : 0.78)
@@ -1238,7 +2196,7 @@ export class BattleScene extends Phaser.Scene {
 
       btnContainer.add(
         this.add.text(0, 0, btn.label, {
-          fontSize: '13px',
+          fontSize: `${Phaser.Math.Clamp(btnWidth * 0.14, 11, 13)}px`,
           color: '#ffffff',
           fontStyle: 'bold',
           fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
@@ -1268,16 +2226,22 @@ export class BattleScene extends Phaser.Scene {
 
     const card = this.handCards[index]
     if (!card || this.isCardDisabled(card)) {
-      this.showMessage('对应侠客已阵亡，无法使用该武功')
+      this.showMessage(card?.cost > this.playerCurrentNeili ? '内力不足，无法施展此式' : WUXIA_UI_TEXT.battle.status.disabledCard)
       return
     }
 
     // 清除之前选中的卡牌视觉效果
     if (this.selectedCardIndex >= 0 && this.selectedCardIndex < this.cardContainers.length) {
       const prevCard = this.cardContainers[this.selectedCardIndex]
+      const prevGlow = prevCard.getData('selectionGlow') as Phaser.GameObjects.Graphics | undefined
+      const prevSpark = prevCard.getData('selectionSpark') as Phaser.GameObjects.Graphics | undefined
+      prevGlow?.setAlpha(0)
+      prevSpark?.setAlpha(0)
       this.tweens.add({
         targets: prevCard,
         y: 0,
+        scaleX: 1,
+        scaleY: 1,
         duration: 100,
       })
     }
@@ -1289,14 +2253,23 @@ export class BattleScene extends Phaser.Scene {
 
     // 将新选中的卡牌上移
     const newCard = this.cardContainers[index]
+    const nextGlow = newCard.getData('selectionGlow') as Phaser.GameObjects.Graphics | undefined
+    const nextSpark = newCard.getData('selectionSpark') as Phaser.GameObjects.Graphics | undefined
+    nextGlow?.setAlpha(1)
+    nextSpark?.setAlpha(1)
     this.tweens.add({
       targets: newCard,
-      y: -20,
+      y: -this.handCardHoverLift,
+      scaleX: 1.04,
+      scaleY: 1.04,
       duration: 100,
     })
 
+    this.updateNeiliText()
+    this.refreshTargetHighlights()
+
     // 提示选择目标
-    this.showMessage(this.selectedTargetSide === 'ally' ? '请选择己方目标' : '请选择敌方目标')
+    this.showMessage(this.selectedTargetSide === 'ally' ? WUXIA_UI_TEXT.battle.status.allyTarget : WUXIA_UI_TEXT.battle.status.enemyTarget)
   }
 
   /** 选择目标 */
@@ -1309,16 +2282,19 @@ export class BattleScene extends Phaser.Scene {
     if (index >= 0 && index < targetUnits.length) {
       const target = targetUnits[index]
       if (target.hp <= 0) {
-        this.showMessage('该目标已死亡，请选择其他目标')
+        this.showMessage(WUXIA_UI_TEXT.battle.status.invalidTarget)
         return
       }
     }
 
     this.selectedTargetIndex = index
     this.selectedTargetSide = targetSide
+    this.refreshTargetHighlights()
 
-    // 播放攻击动画
-    this.playAttackAnimation(this.selectedCardIndex, index, targetSide)
+    // 权威战斗模式下等待服务端回包后再播放正式演出，避免本地预播和正式结算重复。
+    if (!this.onTurnSubmit) {
+      this.playAttackAnimation(this.selectedCardIndex, index, targetSide)
+    }
 
     // 优化：点击目标后自动确认（无需再点击确认按钮）
     this.time.delayedCall(300, () => {
@@ -1334,9 +2310,7 @@ export class BattleScene extends Phaser.Scene {
     if (!target || !card) return
 
     // 计算伤害
-    const attacker = (card.ownerHeroId ? this.findUnitByBattleId(card.ownerHeroId) : undefined)
-      || this.playerUnits.find(unit => unit.hp > 0)
-      || this.playerUnits[0]
+    const attacker = this.resolveCardOwnerUnit(card)
     if (!attacker) return
     const baseDamage = attacker.atk * card.value
     const defense = target.def
@@ -1396,9 +2370,8 @@ export class BattleScene extends Phaser.Scene {
 
   /** 根据武功名称播放专属特效 */
   private playNamedEffect(name: string, attacker: BattleUnit, target: BattleUnit) {
-    const { width, height } = this.scale
-    const centerX = width / 2
-    const centerY = height / 2
+    const centerX = attacker.sprite?.x ?? target.sprite?.x ?? this.scale.width / 2
+    const centerY = (attacker.sprite?.y ?? target.sprite?.y ?? this.scale.height / 2) - 24
 
     // 武功名称特效映射
     const namedEffects: Record<string, () => void> = {
@@ -1412,7 +2385,7 @@ export class BattleScene extends Phaser.Scene {
           graphics.moveTo(centerX, centerY - 100)
           graphics.lineTo(centerX + Math.cos(angle) * 150, centerY - 100 + Math.sin(angle) * 150)
           graphics.strokePath()
-          graphics.setDepth(150)
+          graphics.setDepth(BATTLE_LAYER_EFFECT + 5)
 
           this.tweens.add({
             targets: graphics,
@@ -1424,23 +2397,34 @@ export class BattleScene extends Phaser.Scene {
         }
       },
       '降龙十八掌': () => {
-        // 金色龙形特效
-        const dragon = this.add.graphics() as any
-        dragon.lineStyle(4, 0xFFD700, 1)
+        // 金色龙形气劲，用折线模拟龙躯，避免 Graphics 路径 API 兼容问题
+        const dragon = this.add.graphics()
+        dragon.lineStyle(4, 0xFFD700, 0.92)
         dragon.beginPath()
-        dragon.moveTo(centerX - 80, centerY - 80)
-        dragon.quadraticCurveTo(centerX - 40, centerY - 120, centerX, centerY - 80)
-        dragon.quadraticCurveTo(centerX + 40, centerY - 40, centerX + 80, centerY - 80)
+        dragon.moveTo(centerX - 90, centerY - 68)
+        dragon.lineTo(centerX - 48, centerY - 104)
+        dragon.lineTo(centerX - 8, centerY - 86)
+        dragon.lineTo(centerX + 26, centerY - 48)
+        dragon.lineTo(centerX + 72, centerY - 78)
         dragon.strokePath()
-        dragon.setDepth(150)
+        dragon.setDepth(BATTLE_LAYER_EFFECT + 5)
+
+        const dragonGlow = this.add.graphics()
+        dragonGlow.fillStyle(0xFFD25E, 0.16)
+        dragonGlow.fillEllipse(centerX, centerY - 72, 164, 58)
+        dragonGlow.setDepth(BATTLE_LAYER_EFFECT + 4)
 
         this.tweens.add({
-          targets: dragon,
-          scaleX: 1.5,
-          scaleY: 1.5,
+          targets: [dragon, dragonGlow],
+          scaleX: 1.28,
+          scaleY: 1.28,
           alpha: 0,
-          duration: 600,
-          onComplete: () => dragon.destroy(),
+          duration: 420,
+          ease: 'Quad.easeOut',
+          onComplete: () => {
+            dragon.destroy()
+            dragonGlow.destroy()
+          },
         })
       },
       '六脉神剑': () => {
@@ -1456,7 +2440,7 @@ export class BattleScene extends Phaser.Scene {
             centerY - 100 + Math.sin(angle) * 200
           )
           graphics.strokePath()
-          graphics.setDepth(150)
+          graphics.setDepth(BATTLE_LAYER_EFFECT + 5)
 
           this.tweens.add({
             targets: graphics,
@@ -1472,7 +2456,7 @@ export class BattleScene extends Phaser.Scene {
         const ring = this.add.graphics()
         ring.lineStyle(3, 0x00FF00, 0.8)
         ring.strokeCircle(centerX, centerY - 100, 30)
-        ring.setDepth(150)
+        ring.setDepth(BATTLE_LAYER_EFFECT + 5)
 
         this.tweens.add({
           targets: ring,
@@ -1492,6 +2476,130 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
+  private playMartialCastEffect(
+    style: AttackVisualStyle,
+    attacker: BattleUnit,
+    color: number,
+    isHeavyHit: boolean,
+  ) {
+    if (!attacker.sprite) return
+
+    const x = attacker.sprite.x
+    const y = attacker.sprite.y - 10
+
+    switch (style) {
+      case 'sword': {
+        for (let i = 0; i < 3; i++) {
+          const slash = this.add.graphics()
+          slash.lineStyle(isHeavyHit ? 3 : 2, 0xFFF0CC, 0.82)
+          slash.beginPath()
+          slash.moveTo(x - 20 + i * 8, y + 18 - i * 5)
+          slash.lineTo(x + 20 + i * 8, y - 18 - i * 5)
+          slash.strokePath()
+          slash.setDepth(BATTLE_LAYER_EFFECT + 3)
+
+          this.tweens.add({
+            targets: slash,
+            x: slash.x + 12,
+            alpha: 0,
+            duration: 160 + i * 20,
+            ease: 'Quad.easeOut',
+            onComplete: () => slash.destroy(),
+          })
+        }
+        break
+      }
+      case 'palm': {
+        const wave = this.add.graphics()
+        wave.lineStyle(4, color, 0.78)
+        wave.strokeCircle(x, y, 18)
+        wave.setDepth(BATTLE_LAYER_EFFECT + 3)
+
+        const burst = this.add.graphics()
+        burst.fillStyle(color, 0.18)
+        burst.fillCircle(x, y, 14)
+        burst.setDepth(BATTLE_LAYER_EFFECT + 2)
+
+        this.tweens.add({
+          targets: wave,
+          scaleX: isHeavyHit ? 2.3 : 1.9,
+          scaleY: isHeavyHit ? 2.3 : 1.9,
+          alpha: 0,
+          duration: 220,
+          ease: 'Quad.easeOut',
+          onComplete: () => wave.destroy(),
+        })
+        this.tweens.add({
+          targets: burst,
+          scaleX: isHeavyHit ? 1.9 : 1.5,
+          scaleY: isHeavyHit ? 1.9 : 1.5,
+          alpha: 0,
+          duration: 180,
+          ease: 'Quad.easeOut',
+          onComplete: () => burst.destroy(),
+        })
+        break
+      }
+      case 'finger': {
+        const glint = this.add.graphics()
+        glint.lineStyle(isHeavyHit ? 4 : 3, 0xD7F2FF, 0.92)
+        glint.beginPath()
+        glint.moveTo(x - 8, y + 10)
+        glint.lineTo(x + 18, y - 16)
+        glint.strokePath()
+        glint.setDepth(BATTLE_LAYER_EFFECT + 3)
+
+        this.tweens.add({
+          targets: glint,
+          alpha: 0,
+          scaleX: 1.25,
+          scaleY: 1.25,
+          duration: 140,
+          ease: 'Power2',
+          onComplete: () => glint.destroy(),
+        })
+        break
+      }
+      case 'poison': {
+        for (let i = 0; i < 4; i++) {
+          const smoke = this.add.graphics()
+          smoke.fillStyle(0x8AE66C, 0.24)
+          smoke.fillCircle(x + Phaser.Math.Between(-10, 10), y + Phaser.Math.Between(-6, 10), 8)
+          smoke.setDepth(BATTLE_LAYER_EFFECT + 2)
+
+          this.tweens.add({
+            targets: smoke,
+            y: smoke.y - Phaser.Math.Between(10, 20),
+            x: smoke.x + Phaser.Math.Between(-8, 8),
+            scaleX: 1.4,
+            scaleY: 1.4,
+            alpha: 0,
+            duration: 220 + i * 30,
+            ease: 'Quad.easeOut',
+            onComplete: () => smoke.destroy(),
+          })
+        }
+        break
+      }
+      default: {
+        const flare = this.add.graphics()
+        flare.fillStyle(color, 0.18)
+        flare.fillCircle(x, y, 12)
+        flare.setDepth(BATTLE_LAYER_EFFECT + 2)
+
+        this.tweens.add({
+          targets: flare,
+          scaleX: 1.6,
+          scaleY: 1.6,
+          alpha: 0,
+          duration: 170,
+          ease: 'Quad.easeOut',
+          onComplete: () => flare.destroy(),
+        })
+      }
+    }
+  }
+
   /** 攻击类特效 */
   private playAttackEffect(
     attacker: BattleUnit,
@@ -1506,17 +2614,53 @@ export class BattleScene extends Phaser.Scene {
     const style = this.getAttackVisualStyle(martialName)
 
     this.playActorFocus(attacker, quality)
+    this.playCastMarker(attacker, qualityColor)
+    this.playLockMarker(target, qualityColor)
 
-    // 攻击者动画：短促前压，避免抢走命中反馈
+    // ===== 攻击前摇：角色立绘蓄力动画 =====
+    if (attacker.heroImage) {
+      const direction = target.sprite && attacker.sprite && target.sprite.x >= attacker.sprite.x ? 1 : -1
+      // 获取当前缩放值，基于当前值进行相对缩放
+      const currentScaleX = attacker.heroImage.scaleX
+      const currentScaleY = attacker.heroImage.scaleY
+      this.tweens.add({
+        targets: attacker.heroImage,
+        scaleX: currentScaleX * 1.08,  // 在当前缩放基础上增加 8%
+        scaleY: currentScaleY * 1.08,
+        angle: -5 * direction,  // 向后倾斜
+        duration: 100,
+        ease: 'Quad.easeOut',
+        onComplete: () => {
+          if (!attacker.heroImage) return
+          // 蓄力后快速前冲
+          this.tweens.add({
+            targets: attacker.heroImage,
+            scaleX: currentScaleX,  // 恢复原始缩放值
+            scaleY: currentScaleY,
+            angle: 0,
+            duration: 80,
+            ease: 'Power2',
+          })
+        }
+      })
+    }
+
+    // 攻击者动画：沿目标方向短促前压，和受击后仰区分开
     if (attacker.sprite) {
       const originalX = attacker.originX ?? attacker.sprite.x
       const originalY = attacker.originY ?? attacker.sprite.y
+      const direction = target.sprite && target.sprite.x >= originalX ? 1 : -1
+      const lungeX = originalX + (isHeavyHit ? 16 : 10) * direction
+      const lungeY = originalY - (isHeavyHit ? 14 : 10)
+      const lungeAngle = (isHeavyHit ? 5 : 3) * direction
       this.resetUnitPosition(attacker)
       this.tweens.add({
         targets: attacker.sprite,
-        y: originalY - 18,
-        scaleX: 1.04,
-        scaleY: 1.04,
+        x: lungeX,
+        y: lungeY,
+        angle: lungeAngle,
+        scaleX: isHeavyHit ? 1.06 : 1.04,
+        scaleY: isHeavyHit ? 1.06 : 1.04,
         duration: 120,
         ease: 'Power2',
         onComplete: () => {
@@ -1525,30 +2669,76 @@ export class BattleScene extends Phaser.Scene {
             targets: attacker.sprite,
             x: originalX,
             y: originalY,
+            angle: 0,
             scaleX: 1,
             scaleY: 1,
             duration: 140,
             ease: 'Power2',
             onComplete: () => {
               attacker.sprite?.setPosition(originalX, originalY)
+              attacker.sprite?.setAngle(0)
             }
           })
         }
       })
     }
 
-    // 显示武功名称特效
     if (martialName) {
-      this.playMartialNameEffect(martialName, attacker, target, quality)
+      this.playNamedEffect(martialName, attacker, target)
     }
+
+    this.playMartialCastEffect(style, attacker, qualityColor, isHeavyHit)
+    this.playAttackTrail(attacker, target, qualityColor, isHeavyHit, style)
 
     this.playHitStop(isHeavyHit ? HEAVY_HIT_STOP_MS : HIT_STOP_MS)
     this.playCameraShake(isHeavyHit ? 'heavy' : 'light')
-    this.playHitReaction(target, isHeavyHit ? 'heavy' : 'normal')
+    this.playHitReaction(target, attacker, isHeavyHit ? 'heavy' : 'normal')
 
     if (target.sprite) {
       this.playAttackImpactVisual(style, attacker, target, qualityColor, isHeavyHit)
     }
+  }
+
+  private playAttackTrail(
+    attacker: BattleUnit,
+    target: BattleUnit,
+    color: number,
+    isHeavyHit: boolean,
+    style: AttackVisualStyle,
+  ) {
+    if (!attacker.sprite || !target.sprite) return
+
+    const fromX = attacker.sprite.x
+    const fromY = attacker.sprite.y - 10
+    const toX = target.sprite.x
+    const toY = target.sprite.y - 4
+
+    const trail = this.add.graphics()
+    trail.lineStyle(isHeavyHit ? 5 : 3, color, 0.5)
+    trail.beginPath()
+    trail.moveTo(fromX, fromY)
+    trail.lineTo(toX, toY)
+    trail.strokePath()
+    trail.setDepth(BATTLE_LAYER_EFFECT)
+
+    const core = this.add.graphics()
+    core.lineStyle(isHeavyHit ? 3 : 2, style === 'sword' ? 0xFFF3D4 : 0xFFFFFF, 0.78)
+    core.beginPath()
+    core.moveTo(fromX, fromY)
+    core.lineTo(toX, toY)
+    core.strokePath()
+    core.setDepth(BATTLE_LAYER_EFFECT + 1)
+
+    this.tweens.add({
+      targets: [trail, core],
+      alpha: 0,
+      duration: isHeavyHit ? 180 : 130,
+      ease: 'Quad.easeOut',
+      onComplete: () => {
+        trail.destroy()
+        core.destroy()
+      },
+    })
   }
 
   private playActorFocus(unit: BattleUnit, quality: string) {
@@ -1558,7 +2748,7 @@ export class BattleScene extends Phaser.Scene {
     const halo = this.add.graphics()
     halo.lineStyle(2, qualityColor, 0.65)
     halo.strokeCircle(unit.sprite.x, unit.sprite.y, 48)
-    halo.setDepth(146)
+    halo.setDepth(BATTLE_LAYER_EFFECT + 1)
 
     this.tweens.add({
       targets: halo,
@@ -1582,7 +2772,7 @@ export class BattleScene extends Phaser.Scene {
       arc.beginPath()
       arc.arc(unit.sprite.x, baseY, 24, Phaser.Math.DegToRad(200), Phaser.Math.DegToRad(340))
       arc.strokePath()
-      arc.setDepth(145)
+      arc.setDepth(BATTLE_LAYER_EFFECT)
 
       this.tweens.add({
         targets: arc,
@@ -1600,7 +2790,7 @@ export class BattleScene extends Phaser.Scene {
       const mote = this.add.graphics()
       mote.fillStyle(color, 0.56)
       mote.fillCircle(unit.sprite.x + (i - 1) * 14, baseY, 4)
-      mote.setDepth(145)
+      mote.setDepth(BATTLE_LAYER_EFFECT)
 
       this.tweens.add({
         targets: mote,
@@ -1614,32 +2804,46 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private showBattleCallout(x: number, y: number, label: string, color: string) {
-    const text = this.add.text(x, y, label, {
+    const ribbonColor = Phaser.Display.Color.HexStringToColor(color).color
+    const safeY = Math.max(y, this.getFloatingSafeTop())
+    const container = this.add.container(x, safeY).setDepth(BATTLE_LAYER_CALLOUT).setAlpha(0).setScale(0.82)
+
+    const ribbon = this.add.graphics()
+    ribbon.fillStyle(0x090d17, 0.86)
+    ribbon.fillRoundedRect(-42, -16, 84, 30, 14)
+    ribbon.lineStyle(1.5, ribbonColor, 0.4)
+    ribbon.strokeRoundedRect(-42, -16, 84, 30, 14)
+    ribbon.fillStyle(ribbonColor, 0.18)
+    ribbon.fillRoundedRect(-40, -14, 80, 10, 10)
+    container.add(ribbon)
+
+    const text = this.add.text(0, -1, label, {
       fontSize: '18px',
       color,
       fontStyle: 'bold',
-      fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
+      fontFamily: 'STKaiti, KaiTi, PingFang SC, Microsoft YaHei, sans-serif',
       stroke: '#000000',
       strokeThickness: 4,
-    }).setOrigin(0.5).setDepth(157).setAlpha(0).setScale(0.82)
+    }).setOrigin(0.5)
+    container.add(text)
 
     this.tweens.add({
-      targets: text,
+      targets: container,
       alpha: 1,
       scale: 1,
-      y: y - 10,
+      y: safeY - 4,
       duration: 150,
       ease: 'Back.easeOut',
     })
 
     this.tweens.add({
-      targets: text,
+      targets: container,
       alpha: 0,
-      y: y - 34,
+      y: safeY - 10,
       duration: 520,
       delay: 180,
       ease: 'Quad.easeOut',
-      onComplete: () => text.destroy(),
+      onComplete: () => container.destroy(),
     })
   }
 
@@ -1772,8 +2976,11 @@ export class BattleScene extends Phaser.Scene {
       return effect.duration > 0
     }).slice(0, 3)
 
+    const badgeGap = 24
+
     activeEffects.forEach((effect, index) => {
-      const badge = this.add.container(index * -24, 0)
+      const offsetX = (index - (activeEffects.length - 1) / 2) * badgeGap
+      const badge = this.add.container(offsetX, 0)
       const badgeBg = this.add.graphics()
       const badgeColor = Phaser.Display.Color.HexStringToColor(effect.color).color
 
@@ -1925,7 +3132,7 @@ export class BattleScene extends Phaser.Scene {
 
     this.updateUnitStatusEffect(unit, buffType, isAdded, change.stacks, change.duration)
     this.playStatusAccent(unit, buffType.includes('shield') || buffType.includes('def') ? 'shield' : 'buff', Phaser.Display.Color.HexStringToColor(color).color)
-    this.showBattleCallout(unit.sprite.x, unit.sprite.y - 92, label, color)
+    this.showBattleCallout(unit.sprite.x, unit.sprite.y - 52, label, color)
   }
 
   private playComboHitVisual(hit: BattleComboHit) {
@@ -1935,8 +3142,21 @@ export class BattleScene extends Phaser.Scene {
     const unit = this.findUnitByBattleId(targetId)
     if (!unit?.sprite) return
 
-    const label = hit.displayText || hit.display_text || hit.chainName || hit.chain_name || '连击'
-    this.showBattleCallout(unit.sprite.x, unit.sprite.y - 108, label, '#FFD166')
+    const label = hit.displayText || hit.display_text || hit.chainName || hit.chain_name || '连携'
+    const flash = this.add.graphics()
+    flash.fillStyle(0xFFD166, 0.18)
+    flash.fillEllipse(unit.sprite.x, unit.sprite.y - 104, 126, 42)
+    flash.setDepth(BATTLE_LAYER_CALLOUT)
+    this.tweens.add({
+      targets: flash,
+      alpha: 0,
+      scaleX: 1.12,
+      scaleY: 1.12,
+      duration: 280,
+      ease: 'Quad.easeOut',
+      onComplete: () => flash.destroy(),
+    })
+    this.showBattleCallout(unit.sprite.x, unit.sprite.y - 60, label, '#FFD166')
   }
 
   private playWeaknessHitVisual(hit: BattleWeaknessHit) {
@@ -1946,8 +3166,21 @@ export class BattleScene extends Phaser.Scene {
     const unit = this.findUnitByBattleId(targetId)
     if (!unit?.sprite) return
 
-    const label = hit.displayText || hit.display_text || '克制'
-    this.showBattleCallout(unit.sprite.x, unit.sprite.y - 120, label, '#BFE8FF')
+    const label = hit.displayText || hit.display_text || '破绽'
+    const flash = this.add.graphics()
+    flash.lineStyle(2, 0xBFE8FF, 0.65)
+    flash.strokeEllipse(unit.sprite.x, unit.sprite.y - 116, 116, 34)
+    flash.setDepth(BATTLE_LAYER_CALLOUT)
+    this.tweens.add({
+      targets: flash,
+      alpha: 0,
+      scaleX: 1.1,
+      scaleY: 1.1,
+      duration: 260,
+      ease: 'Quad.easeOut',
+      onComplete: () => flash.destroy(),
+    })
+    this.showBattleCallout(unit.sprite.x, unit.sprite.y - 64, label, '#BFE8FF')
   }
 
   private playAttackImpactVisual(
@@ -1986,7 +3219,7 @@ export class BattleScene extends Phaser.Scene {
     slash.moveTo(target.sprite.x - 38, target.sprite.y - 26)
     slash.lineTo(target.sprite.x + 36, target.sprite.y + 24)
     slash.strokePath()
-    slash.setDepth(148)
+    slash.setDepth(BATTLE_LAYER_EFFECT + 2)
 
     this.tweens.add({
       targets: slash,
@@ -2001,7 +3234,7 @@ export class BattleScene extends Phaser.Scene {
     const burst = this.add.graphics()
     burst.fillStyle(color, 0.28)
     burst.fillCircle(target.sprite.x, target.sprite.y, isHeavyHit ? 38 : 28)
-    burst.setDepth(147)
+    burst.setDepth(BATTLE_LAYER_EFFECT + 1)
 
     this.tweens.add({
       targets: burst,
@@ -2023,7 +3256,7 @@ export class BattleScene extends Phaser.Scene {
     slashA.moveTo(target.sprite.x - 42, target.sprite.y - 30)
     slashA.lineTo(target.sprite.x + 40, target.sprite.y + 22)
     slashA.strokePath()
-    slashA.setDepth(148)
+    slashA.setDepth(BATTLE_LAYER_EFFECT + 2)
 
     const slashB = this.add.graphics()
     slashB.lineStyle(3, 0xFFFFFF, 0.72)
@@ -2031,7 +3264,7 @@ export class BattleScene extends Phaser.Scene {
     slashB.moveTo(target.sprite.x - 16, target.sprite.y + 28)
     slashB.lineTo(target.sprite.x + 18, target.sprite.y - 30)
     slashB.strokePath()
-    slashB.setDepth(149)
+    slashB.setDepth(BATTLE_LAYER_EFFECT + 3)
 
     ;[slashA, slashB].forEach((graphics, index) => {
       this.tweens.add({
@@ -2053,12 +3286,12 @@ export class BattleScene extends Phaser.Scene {
     const ring = this.add.graphics()
     ring.lineStyle(4, color, 0.8)
     ring.strokeCircle(target.sprite.x, target.sprite.y, isHeavyHit ? 20 : 14)
-    ring.setDepth(148)
+    ring.setDepth(BATTLE_LAYER_EFFECT + 2)
 
     const wave = this.add.graphics()
     wave.fillStyle(color, 0.2)
     wave.fillCircle(target.sprite.x, target.sprite.y, isHeavyHit ? 18 : 12)
-    wave.setDepth(147)
+    wave.setDepth(BATTLE_LAYER_EFFECT + 1)
 
     this.tweens.add({
       targets: ring,
@@ -2093,12 +3326,12 @@ export class BattleScene extends Phaser.Scene {
     beam.moveTo(attacker.sprite.x, attacker.sprite.y - 6)
     beam.lineTo(target.sprite.x, target.sprite.y)
     beam.strokePath()
-    beam.setDepth(148)
+    beam.setDepth(BATTLE_LAYER_EFFECT + 2)
 
     const impact = this.add.graphics()
     impact.fillStyle(0xE3F6FF, 0.72)
     impact.fillCircle(target.sprite.x, target.sprite.y, isHeavyHit ? 14 : 10)
-    impact.setDepth(149)
+    impact.setDepth(BATTLE_LAYER_EFFECT + 3)
 
     this.tweens.add({
       targets: beam,
@@ -2126,7 +3359,7 @@ export class BattleScene extends Phaser.Scene {
       const smoke = this.add.graphics()
       smoke.fillStyle(0x73D13D, 0.28)
       smoke.fillCircle(target.sprite.x + Phaser.Math.Between(-14, 14), target.sprite.y + Phaser.Math.Between(-10, 10), 12)
-      smoke.setDepth(147)
+      smoke.setDepth(BATTLE_LAYER_EFFECT + 1)
 
       this.tweens.add({
         targets: smoke,
@@ -2144,7 +3377,7 @@ export class BattleScene extends Phaser.Scene {
     const mark = this.add.graphics()
     mark.lineStyle(3, color, 0.8)
     mark.strokeCircle(target.sprite.x, target.sprite.y, isHeavyHit ? 22 : 16)
-    mark.setDepth(148)
+    mark.setDepth(BATTLE_LAYER_EFFECT + 2)
 
     this.tweens.add({
       targets: mark,
@@ -2186,7 +3419,7 @@ export class BattleScene extends Phaser.Scene {
       strokeThickness: 4,
       backgroundColor: '#120B0677',
       padding: { x: 10, y: 4 },
-    }).setOrigin(0.5).setDepth(151).setAlpha(0).setScale(0.92)
+    }).setOrigin(0.5).setDepth(BATTLE_LAYER_EFFECT + 6).setAlpha(0).setScale(0.92)
 
     this.tweens.add({
       targets: label,
@@ -2215,7 +3448,7 @@ export class BattleScene extends Phaser.Scene {
     const centerY = height / 2
 
     const shadow = this.add.rectangle(centerX, centerY - 126, 220, 48, 0x090609, 0.22)
-      .setDepth(149)
+      .setDepth(BATTLE_LAYER_EFFECT + 4)
       .setAlpha(0)
 
     const label = this.add.text(centerX, centerY - 126, martialName, {
@@ -2225,7 +3458,7 @@ export class BattleScene extends Phaser.Scene {
       fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
       stroke: '#000000',
       strokeThickness: 5,
-    }).setOrigin(0.5).setDepth(151).setAlpha(0).setScale(0.85)
+    }).setOrigin(0.5).setDepth(BATTLE_LAYER_EFFECT + 6).setAlpha(0).setScale(0.85)
 
     this.tweens.add({
       targets: [shadow, label],
@@ -2267,7 +3500,7 @@ export class BattleScene extends Phaser.Scene {
     const ring = this.add.graphics()
     ring.lineStyle(3, 0x79E27D, 0.84)
     ring.strokeCircle(x, y, 30)
-    ring.setDepth(150)
+    ring.setDepth(BATTLE_LAYER_EFFECT + 4)
 
     this.tweens.add({
       targets: ring,
@@ -2285,7 +3518,7 @@ export class BattleScene extends Phaser.Scene {
       particle.fillStyle(0xD7F58A, 0.82)
       particle.fillCircle(0, 0, 4)
       particle.setPosition(x + Phaser.Math.Between(-40, 40), y + Phaser.Math.Between(-40, 40))
-      particle.setDepth(150)
+      particle.setDepth(BATTLE_LAYER_EFFECT + 4)
 
       this.tweens.add({
         targets: particle,
@@ -2334,7 +3567,7 @@ export class BattleScene extends Phaser.Scene {
     shield.strokeCircle(x, y, 50)
     shield.fillStyle(qualityColor, 0.18)
     shield.fillCircle(x, y, 50)
-    shield.setDepth(150)
+    shield.setDepth(BATTLE_LAYER_EFFECT + 4)
 
     // 护盾闪烁
     this.tweens.add({
@@ -2356,7 +3589,7 @@ export class BattleScene extends Phaser.Scene {
       fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
       stroke: '#091321',
       strokeThickness: 4,
-    }).setOrigin(0.5)
+    }).setOrigin(0.5).setDepth(BATTLE_LAYER_CALLOUT + 2)
 
     this.tweens.add({
       targets: icon,
@@ -2381,7 +3614,7 @@ export class BattleScene extends Phaser.Scene {
     const glow = this.add.graphics()
     glow.fillStyle(0xFFD700, 0.3)
     glow.fillCircle(x, y, 20)
-    glow.setDepth(150)
+    glow.setDepth(BATTLE_LAYER_EFFECT + 4)
 
     this.tweens.add({
       targets: glow,
@@ -2394,24 +3627,46 @@ export class BattleScene extends Phaser.Scene {
 
     this.playStatusAccent(target, 'buff', 0xFFD700)
 
-    // 增益图标
-    const icon = this.add.text(x, y - 80, `✨ ${skillName}`, {
-      fontSize: '14px',
-      color: '#FFD700',
-      fontStyle: 'bold',
-      fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
-      stroke: '#201308',
-      strokeThickness: 4,
-    }).setOrigin(0.5)
+    const sigil = this.add.graphics()
+    sigil.lineStyle(2.5, 0xF7E7A1, 0.82)
+    sigil.strokeCircle(x, y - 6, 18)
+    sigil.beginPath()
+    sigil.moveTo(x - 10, y - 6)
+    sigil.lineTo(x, y - 18)
+    sigil.lineTo(x + 10, y - 6)
+    sigil.lineTo(x, y + 6)
+    sigil.closePath()
+    sigil.strokePath()
+    sigil.setDepth(BATTLE_LAYER_EFFECT + 4)
 
     this.tweens.add({
-      targets: icon,
-      y: y - 120,
+      targets: sigil,
+      scaleX: 1.65,
+      scaleY: 1.65,
       alpha: 0,
-      duration: 760,
-      ease: 'Power2',
-      onComplete: () => icon.destroy(),
+      duration: 620,
+      ease: 'Quad.easeOut',
+      onComplete: () => sigil.destroy(),
     })
+
+    for (let i = 0; i < 5; i++) {
+      const shard = this.add.graphics()
+      shard.fillStyle(0xFFE38A, 0.72)
+      shard.fillCircle(x + Phaser.Math.Between(-10, 10), y - 10 + Phaser.Math.Between(-8, 8), 3)
+      shard.setDepth(BATTLE_LAYER_EFFECT + 4)
+
+      this.tweens.add({
+        targets: shard,
+        y: shard.y - Phaser.Math.Between(14, 26),
+        x: shard.x + Phaser.Math.Between(-10, 10),
+        alpha: 0,
+        scaleX: 1.4,
+        scaleY: 1.4,
+        duration: 420 + i * 30,
+        ease: 'Quad.easeOut',
+        onComplete: () => shard.destroy(),
+      })
+    }
   }
 
   /** 显示伤害数字 */
@@ -2421,37 +3676,16 @@ export class BattleScene extends Phaser.Scene {
     const prefix = isHeal ? '+' : '-'
     const color = isHeal ? '#4CAF50' : '#ff4444'
     const baseScale = options?.scale ?? 1
+    const safeY = Math.max(y, this.getFloatingSafeTop() + 10)
 
-    const text = this.add.text(x, y, `${prefix}${absDamage}`, {
+    const text = this.add.text(x, safeY, `${prefix}${absDamage}`, {
       fontSize: '32px',
       color: color,
       fontStyle: 'bold',
-      fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
+      fontFamily: 'STKaiti, KaiTi, PingFang SC, Microsoft YaHei, sans-serif',
       stroke: '#000000',
       strokeThickness: 4,
-    }).setOrigin(0.5).setScale(0.42 * baseScale).setAlpha(0).setDepth(155)
-
-    const sourceText = options?.sourceLabel
-      ? this.add.text(x, y - 50, options.sourceLabel, {
-        fontSize: '14px',
-        color: options.sourceColor || (isHeal ? '#DFFFB2' : '#BFE8FF'),
-        fontStyle: 'bold',
-        fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
-        stroke: '#000000',
-        strokeThickness: 4,
-      }).setOrigin(0.5).setAlpha(0).setScale(0.72).setDepth(156)
-      : undefined
-
-    const resultText = options?.resultLabel
-      ? this.add.text(x, y - 28, options.resultLabel, {
-        fontSize: '16px',
-        color: options.resultColor || (isHeal ? '#DFFFB2' : '#FFD166'),
-        fontStyle: 'bold',
-        fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
-        stroke: '#000000',
-        strokeThickness: 4,
-      }).setOrigin(0.5).setAlpha(0).setScale(0.7).setDepth(156)
-      : undefined
+    }).setOrigin(0.5).setScale(0.42 * baseScale).setAlpha(0).setDepth(BATTLE_LAYER_CALLOUT + 2)
 
     // 淡入和放大效果
     this.tweens.add({
@@ -2462,32 +3696,10 @@ export class BattleScene extends Phaser.Scene {
       ease: 'Back.easeOut',
     })
 
-    if (sourceText) {
-      this.tweens.add({
-        targets: sourceText,
-        y: y - 64,
-        alpha: 1,
-        scale: 1,
-        duration: 140,
-        ease: 'Back.easeOut',
-      })
-    }
-
-    if (resultText) {
-      this.tweens.add({
-        targets: resultText,
-        y: y - 46,
-        alpha: 1,
-        scale: 1,
-        duration: 140,
-        ease: 'Back.easeOut',
-      })
-    }
-
     // 向上飘动并淡出
     this.tweens.add({
       targets: text,
-      y: y - 80,
+      y: safeY - 26,
       scale: 0.94 * baseScale,
       alpha: 0,
       duration: 800,
@@ -2495,30 +3707,6 @@ export class BattleScene extends Phaser.Scene {
       ease: 'Power2',
       onComplete: () => text.destroy(),
     })
-
-    if (sourceText) {
-      this.tweens.add({
-        targets: sourceText,
-        y: y - 94,
-        alpha: 0,
-        duration: 520,
-        delay: 180,
-        ease: 'Quad.easeOut',
-        onComplete: () => sourceText.destroy(),
-      })
-    }
-
-    if (resultText) {
-      this.tweens.add({
-        targets: resultText,
-        y: y - 72,
-        alpha: 0,
-        duration: 520,
-        delay: 180,
-        ease: 'Quad.easeOut',
-        onComplete: () => resultText.destroy(),
-      })
-    }
   }
 
   private playHitStop(duration: number) {
@@ -2537,25 +3725,53 @@ export class BattleScene extends Phaser.Scene {
     this.cameras.main.shake(duration, intensity)
   }
 
-  private playHitReaction(target: BattleUnit, strength: 'normal' | 'heavy') {
+  private playHitReaction(target: BattleUnit, attacker: BattleUnit | undefined, strength: 'normal' | 'heavy') {
     if (!target.sprite) return
 
     const originalX = target.originX ?? target.sprite.x
-    const offset = target.isPlayer ? 1 : -1
-    const pushDistance = strength === 'heavy' ? 16 : 9
+    const originalY = target.originY ?? target.sprite.y
+    const attackX = attacker?.sprite?.x
+    const offset = attackX != null ? (target.sprite.x >= attackX ? 1 : -1) : (target.isPlayer ? 1 : -1)
+    const pushDistance = strength === 'heavy' ? 18 : 10
+    const lift = strength === 'heavy' ? 4 : 2
+
+    // ===== 受击反馈：角色立绘闪烁红色 =====
+    if (target.heroImage) {
+      const originalTint = (target.heroImage as any).tintTopLeft ?? 0xFFFFFF
+      const flashColor = strength === 'heavy' ? 0xFF4444 : 0xFF8888
+      this.tweens.add({
+        targets: target.heroImage,
+        tintTop: flashColor,
+        tintBottom: flashColor,
+        tintLeft: flashColor,
+        tintRight: flashColor,
+        duration: 60,
+        yoyo: true,
+        repeat: strength === 'heavy' ? 2 : 1,
+        ease: 'Linear',
+        onComplete: () => {
+          if (!target.heroImage) return
+          target.heroImage.setTint(originalTint || 0xFFFFFF)
+        }
+      })
+    }
 
     this.tweens.killTweensOf(target.sprite)
     this.tweens.add({
       targets: target.sprite,
       x: originalX + pushDistance * offset,
-      angle: strength === 'heavy' ? 5 * offset : 3 * offset,
+      y: originalY - lift,
+      angle: strength === 'heavy' ? 7 * offset : 4 * offset,
+      scaleX: strength === 'heavy' ? 0.97 : 0.985,
+      scaleY: strength === 'heavy' ? 0.97 : 0.985,
       duration: 70,
       yoyo: true,
       repeat: 0,
       ease: 'Quad.easeOut',
       onComplete: () => {
-        target.sprite?.setPosition(originalX, target.originY ?? target.sprite.y)
+        target.sprite?.setPosition(originalX, originalY)
         target.sprite?.setAngle(0)
+        target.sprite?.setScale(1, 1)
       }
     })
   }
@@ -2565,11 +3781,11 @@ export class BattleScene extends Phaser.Scene {
     const { width, height } = this.scale
     const lowerMsg = msg.toLowerCase()
     const isDanger = msg.includes('超时') || msg.includes('失败') || lowerMsg.includes('error')
-    const isSuccess = msg.includes('已提交') || msg.includes('恢复') || msg.includes('完成')
+    const isSuccess = msg.includes('已提交') || msg.includes('已落子') || msg.includes('已收势') || msg.includes('已调息') || msg.includes('恢复') || msg.includes('完成')
     const bgColor = isDanger ? 0x6a1f12 : isSuccess ? 0x15452c : 0x1a1f3a
     const borderColor = isDanger ? 0xFF9F68 : isSuccess ? 0x62D98B : 0xD4A843
     const textColor = isDanger ? '#FFE0D1' : isSuccess ? '#E6FFE9' : '#F6DEB4'
-    const messageY = height * 0.64
+    const messageY = Math.min(height * 0.64, this.handLayoutY - this.handCardHeight * 0.6)
 
     this.hudMessageTimer?.remove(false)
     this.hudMessageTimer = undefined
@@ -2580,7 +3796,7 @@ export class BattleScene extends Phaser.Scene {
       this.hudMessage = undefined
     }
 
-    const container = this.add.container(width / 2, messageY).setDepth(104).setAlpha(0)
+    const container = this.add.container(width / 2, messageY).setDepth(BATTLE_LAYER_MESSAGE).setAlpha(0)
     const metrics = this.add.text(0, 0, msg, {
       fontSize: '14px',
       fontStyle: 'bold',
@@ -2639,37 +3855,38 @@ export class BattleScene extends Phaser.Scene {
     const text = isPlayerTurn ? '我方回合' : '敌方回合'
     const color = isPlayerTurn ? '#4CAF50' : '#F44336'
 
-    // 创建半透明遮罩
+    const panelWidth = Math.min(width * 0.42, 240)
+    const panelHeight = Math.min(height * 0.1, 62)
     const overlay = this.add.graphics()
-    overlay.fillStyle(0x000000, 0.5)
-    overlay.fillRect(0, 0, width, height)
-    overlay.setDepth(150)
+    overlay.fillStyle(0x090d17, 0.72)
+    overlay.fillRoundedRect(width / 2 - panelWidth / 2, height * 0.42 - panelHeight / 2, panelWidth, panelHeight, 24)
+    overlay.lineStyle(1.5, isPlayerTurn ? 0x4CAF50 : 0xF44336, 0.38)
+    overlay.strokeRoundedRect(width / 2 - panelWidth / 2, height * 0.42 - panelHeight / 2, panelWidth, panelHeight, 24)
+    overlay.setDepth(BATTLE_LAYER_OVERLAY).setAlpha(0)
 
-    // 创建回合提示文字
-    const turnText = this.add.text(width / 2, height / 2, text, {
-      fontSize: '48px',
+    const turnText = this.add.text(width / 2, height * 0.42, text, {
+      fontSize: `${Math.round(Phaser.Math.Clamp(Math.min(width, height) * 0.05, 24, 36))}px`,
       color: color,
       fontStyle: 'bold',
-      fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
+      fontFamily: 'STKaiti, KaiTi, PingFang SC, Microsoft YaHei, sans-serif',
       stroke: '#000000',
       strokeThickness: 4,
-    }).setOrigin(0.5).setDepth(151).setScale(0.5).setAlpha(0)
+    }).setOrigin(0.5).setDepth(BATTLE_LAYER_OVERLAY + 1).setScale(0.82).setAlpha(0)
 
-    // 动画：缩放 + 淡入淡出
     this.tweens.add({
-      targets: turnText,
+      targets: [turnText, overlay],
       scaleX: 1,
       scaleY: 1,
       alpha: 1,
-      duration: 300,
+      duration: 220,
       ease: 'Back.easeOut',
       onComplete: () => {
-        // 停留 800ms 后淡出
-        this.time.delayedCall(800, () => {
+        this.time.delayedCall(460, () => {
           this.tweens.add({
             targets: [turnText, overlay],
             alpha: 0,
-            duration: 300,
+            y: '-=8',
+            duration: 240,
             onComplete: () => {
               turnText.destroy()
               overlay.destroy()
@@ -2685,9 +3902,15 @@ export class BattleScene extends Phaser.Scene {
     // 清除之前选中的卡牌视觉效果
     if (this.selectedCardIndex >= 0 && this.selectedCardIndex < this.cardContainers.length) {
       const prevCard = this.cardContainers[this.selectedCardIndex]
+      const prevGlow = prevCard.getData('selectionGlow') as Phaser.GameObjects.Graphics | undefined
+      const prevSpark = prevCard.getData('selectionSpark') as Phaser.GameObjects.Graphics | undefined
+      prevGlow?.setAlpha(0)
+      prevSpark?.setAlpha(0)
       this.tweens.add({
         targets: prevCard,
         y: 0,
+        scaleX: 1,
+        scaleY: 1,
         duration: 200,
         ease: 'Power2',
       })
@@ -2697,6 +3920,8 @@ export class BattleScene extends Phaser.Scene {
     this.selectedCardIndex = -1
     this.selectedTargetIndex = -1
     this.selectedTargetSide = 'enemy'
+    this.updateNeiliText()
+    this.refreshTargetHighlights()
   }
 
   /** 确认出牌 */
@@ -2704,12 +3929,12 @@ export class BattleScene extends Phaser.Scene {
     if (!this.isPlayerTurn || this.battleEnded) return
 
     if (this.selectedCardIndex < 0) {
-      this.showMessage('请先选择手牌')
+      this.showMessage('请先选定招式')
       return
     }
 
     if (this.selectedTargetIndex < 0) {
-      this.showMessage(this.selectedTargetSide === 'ally' ? '请选择己方目标' : '请选择敌方目标')
+      this.showMessage(this.selectedTargetSide === 'ally' ? WUXIA_UI_TEXT.battle.status.allyTarget : WUXIA_UI_TEXT.battle.status.enemyTarget)
       return
     }
 
@@ -2719,7 +3944,7 @@ export class BattleScene extends Phaser.Scene {
       const targetUnits = this.selectedTargetSide === 'ally' ? this.playerUnits : this.enemyUnits
       const targetUnit = targetUnits[this.selectedTargetIndex]
       if (!targetUnit) {
-        this.showMessage('目标无效，请重新选择')
+        this.showMessage(WUXIA_UI_TEXT.battle.status.invalidTarget)
         return
       }
       this.onTurnSubmit([{
@@ -2736,7 +3961,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.battleType === 'pvp') {
       this.isPlayerTurn = false
       this.setPlayerSubmitted(true)  // 标记玩家已提交
-      this.showMessage('✓ 已提交，等待对手...')
+      this.showMessage(WUXIA_UI_TEXT.battle.status.submitted)
       return
     }
 
@@ -2749,7 +3974,7 @@ export class BattleScene extends Phaser.Scene {
     }
 
     // PVE 模式：等待服务端结算
-    this.waitForServerTurnResolution('结算中...')
+    this.waitForServerTurnResolution()
   }
 
   /** 自动战斗 */
@@ -2768,7 +3993,7 @@ export class BattleScene extends Phaser.Scene {
         return
       }
 
-      this.showMessage('⚠️ 超时自动操作')
+      this.showMessage(WUXIA_UI_TEXT.battle.status.timeoutAuto)
       this.isPlayerTurn = false
       this.playerTimedOut = true  // 标记玩家超时
       this.setPlayerSubmitted(true)  // 标记玩家已提交
@@ -2802,7 +4027,7 @@ export class BattleScene extends Phaser.Scene {
       targetId: target.id,
       actionType: 'auto',
     }])
-    this.waitForServerTurnResolution('自动出招中...')
+    this.waitForServerTurnResolution('阵中自行应招...')
   }
 
   /** 跳过回合 */
@@ -2814,17 +4039,17 @@ export class BattleScene extends Phaser.Scene {
     this.selectedTargetSide = 'enemy'
     this.isPlayerTurn = false
 
-    this.showMessage('跳过本回合')
+    this.showMessage(WUXIA_UI_TEXT.battle.status.skipTurn)
 
     // PVP 模式：标记玩家已提交
     if (this.battleType === 'pvp') {
       this.setPlayerSubmitted(true)
-      this.showMessage('✓ 已提交跳过，等待对手...')
+      this.showMessage(WUXIA_UI_TEXT.battle.status.skipped)
       if (this.onTurnSubmit) {
         this.onTurnSubmit([{
           cardId: 0,
           targetId: 0,
-          actionType: 'skip'
+          actionType: 'meditate'
         }])
       }
       return
@@ -2834,7 +4059,7 @@ export class BattleScene extends Phaser.Scene {
       this.onTurnSubmit([{
         cardId: 0,
         targetId: 0,
-        actionType: 'skip'
+        actionType: 'meditate'
       }])
     } else {
       this.time.delayedCall(800, () => {
@@ -2843,7 +4068,7 @@ export class BattleScene extends Phaser.Scene {
       return
     }
 
-    this.waitForServerTurnResolution('已跳过，等待结算...')
+    this.waitForServerTurnResolution('已调息，等待结算...')
   }
 
   /** 敌方回合 */
@@ -2870,7 +4095,7 @@ export class BattleScene extends Phaser.Scene {
       const damage = Math.floor(attacker.atk * (0.8 + Math.random() * 0.4) * (200 / (200 + target.def)))
       const presentation = this.getAttackPresentationMeta(damage, target, 'common', '普通攻击')
 
-      this.showMessage(`${attacker.name} 发动攻击！`)
+      this.showMessage(`${attacker.name}${WUXIA_UI_TEXT.battle.status.attackSuffix}`)
       this.playAttackEffect(attacker, target, damage, 'common', '普通攻击')
 
       target.hp = Math.max(0, target.hp - damage)
@@ -3016,13 +4241,14 @@ export class BattleScene extends Phaser.Scene {
                 const actionActorId = item.actor_id || item.actorId || item.hero_id || item.heroId || item.player_id || item.playerId
                 return actionActorId === actorId
               })
-              let martialName = '普通攻击'
+              const payloadMartialName = damageInfo.martial_name || damageInfo.martialName || action?.martial_name || action?.martialName
+              let martialName = payloadMartialName || '普通攻击'
               let quality: string = 'common'
               const martialId = damageInfo.martial_id || damageInfo.martialId || action?.martial_id || action?.martialId
               const actionType = action?.action_type || action?.actionType
-              if (martialId && actionType !== 'skip') {
+              if (martialId && actionType !== 'skip' && actionType !== 'meditate') {
                 martialName = actionType === 'use_martial' || !actionType
-                  ? this.getMartialName(martialId) : '普通攻击'
+                  ? (payloadMartialName || this.getMartialName(martialId)) : '普通攻击'
                 quality = actionType === 'use_martial' || !actionType
                   ? this.getMartialQualityKey(martialId)
                   : 'common'
@@ -3115,12 +4341,8 @@ export class BattleScene extends Phaser.Scene {
         state.player_a.heroes.forEach((hero: any, idx: number) => {
           if (this.playerUnits[idx] && hero.current_hp !== undefined) {
             this.playerUnits[idx].hp = hero.current_hp
-            // 更新血条显示
-            const hpBar = this.playerUnits[idx].hpBar
-            if (hpBar) {
-              const hpPercent = hero.current_hp / this.playerUnits[idx].maxHp
-              hpBar.setScale(hpPercent, 1)
-            }
+            this.updateHpBar(this.playerUnits[idx], true)
+            this.playerUnits[idx].hpText?.setText(`${this.playerUnits[idx].hp}/${this.playerUnits[idx].maxHp}`)
           }
         })
       }
@@ -3130,12 +4352,8 @@ export class BattleScene extends Phaser.Scene {
         state.player_b.heroes.forEach((hero: any, idx: number) => {
           if (this.enemyUnits[idx] && hero.current_hp !== undefined) {
             this.enemyUnits[idx].hp = hero.current_hp
-            // 更新血条显示
-            const hpBar = this.enemyUnits[idx].hpBar
-            if (hpBar) {
-              const hpPercent = hero.current_hp / this.enemyUnits[idx].maxHp
-              hpBar.setScale(hpPercent, 1)
-            }
+            this.updateHpBar(this.enemyUnits[idx], true)
+            this.enemyUnits[idx].hpText?.setText(`${this.enemyUnits[idx].hp}/${this.enemyUnits[idx].maxHp}`)
           }
         })
       }
@@ -3287,7 +4505,7 @@ export class BattleScene extends Phaser.Scene {
     }
 
     const { width, height } = this.scale
-    const overlay = this.add.container(0, 0).setDepth(200)
+    const overlay = this.add.container(0, 0).setDepth(BATTLE_LAYER_OVERLAY + 20)
 
     // 遮罩
     const mask = this.add.graphics()
@@ -3296,13 +4514,10 @@ export class BattleScene extends Phaser.Scene {
     overlay.add(mask)
 
     // 结果文字
-    const resultText = result === 'win' ? '胜利' : result === 'lose' ? '败北' : '平局'
+    const resultCopy = getBattleResultCopy(result)
+    const resultText = resultCopy.title
     const resultColor = result === 'win' ? '#D4A843' : result === 'lose' ? '#F44336' : '#9E9E9E'
-    const resultDesc = result === 'win'
-      ? '你已压制对手，拿下此战。'
-      : result === 'lose'
-        ? '此战失利，收束阵脚后再来。'
-        : '双方势均力敌，暂未分出高下。'
+    const resultDesc = resultCopy.desc
 
     overlay.add(
       this.add.text(width / 2, height / 2 - 40, resultText, {
@@ -3328,7 +4543,7 @@ export class BattleScene extends Phaser.Scene {
     overlay.add(btnBg)
 
     overlay.add(
-      this.add.text(width / 2, height / 2 + 80, '返回', {
+      this.add.text(width / 2, height / 2 + 80, WUXIA_UI_TEXT.battle.buttons.back, {
         fontSize: '16px',
         color: '#ffffff',
         fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
